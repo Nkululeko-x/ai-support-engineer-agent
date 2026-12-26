@@ -21,6 +21,8 @@ The dashboard pages collect input and show results. All analysis happens in `mod
 | `modules/masking.py` | Hides passwords, tokens, keys and email addresses, and removes invisible characters |
 | `modules/utils.py` | Report IDs, severity order and CSV export |
 
+`scripts/evaluate_tickets.py` measures the app on the labelled tickets in `data/evaluation`. It is not part of the dashboard.
+
 ## Data flow
 
 1. **Guides.** Each file in `data/knowledge_base` holds several issues. On the first search in a run, the app compares the files with the index and embeds only sections that are new or changed. The index in `data/chroma_db` can be deleted at any time, because the app rebuilds it.
@@ -43,6 +45,7 @@ The dashboard pages collect input and show results. All analysis happens in `mod
 - **Never claim that a fault is resolved.** Drafts call causes possible and say that the cause is not confirmed. A test checks every guide at every priority for words such as "fixed" and "restored".
 - **Search long tickets in parts.** The model reads only the start of a long text. Tickets over 120 words are searched in overlapping parts, and each guide keeps its best score.
 - **Ignore filler words in search.** Tickets and guide titles often start with "Customer has". Left in, those words made "Customer has intermittent internet connection" match the "no internet" guide.
+- **Keep a ticket set that is never tuned on.** The tickets in `data/evaluation` were labelled before the app was run on them. Changing the rules to suit them would make the score meaningless.
 - **Use templates instead of a generative model.** The app runs offline after setup, costs nothing per ticket and gives the same result each time. The trade-off is less natural wording.
 
 ## Relevance threshold

@@ -51,14 +51,20 @@ ChromaDB returns distances, and the app shows `1 - distance` as a similarity sco
 
 **Everything else uses rules.** Ticket classification, log severity, suggested fixes and links between tickets and logs come from keywords and patterns. Responses are templates filled with the customer steps of the best guide and the causes it marks as safe to share. Rules are easy to test and explain, and they can't invent a troubleshooting step. No text is sent to an online AI service.
 
-### Search quality
+### Accuracy
 
-`tests/test_search_relevance.py` checks the search with 37 labelled queries:
+The first check uses 50 made-up tickets that were written and labelled before the app was run on them. The app has not been tuned on them, so this is the number to trust:
 
-- For 24 of 27 support queries (89%), the first result is the correct guide.
-- For all 10 unrelated queries, the search returns nothing.
+| Measure on [50 fresh tickets](data/evaluation/README.md) | Result |
+| --- | --- |
+| Search: the correct guide is the first result | 37 of 42 (88%) |
+| Search: nothing is returned for an unrelated ticket | 8 of 8 |
+| Rules: correct category for a fault or request | 13 of 42 (31%) |
+| Rules: correct priority for a fault or request | 4 of 42 (10%) |
 
-The three misses are "I paid last week but my account still says overdue", "The OTP never arrives on my phone" and "Whole neighbourhood has no service". The [threshold was chosen](docs/architecture.md#relevance-threshold) using these same queries, so expect lower accuracy on real tickets.
+The search handles new wording well. The keyword rules do not: they miss most everyday phrases, and they rated two of three critical tickets as Low. Treat the category and priority as a first guess, and check them. The [notes on the ticket set](data/evaluation/README.md) explain the labels and their limits.
+
+The second check is the 37 queries in `tests/test_search_relevance.py`. The correct guide comes first for 24 of 27 support queries (89%), and all 10 unrelated queries return nothing. The [threshold was chosen](docs/architecture.md#relevance-threshold) using these queries, so this check catches a search that gets worse, but does not measure accuracy.
 
 ## Technology
 
@@ -106,7 +112,7 @@ To try it, open **Combined analysis**, enter "Customer reports intermittent inte
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-The 212 tests cover the analysis modules, the security checks and every dashboard page. They include empty tickets and logs, unknown severity labels, malformed entries, very long tickets, invalid uploads, unrelated searches and missing guides. The search quality tests are skipped if the language model has not been downloaded yet.
+The 217 tests cover the analysis modules, the accuracy check, the security checks and every dashboard page. They include empty tickets and logs, unknown severity labels, malformed entries, very long tickets, invalid uploads, unrelated searches and missing guides. The search quality tests are skipped if the language model has not been downloaded yet.
 
 ## Screenshots
 
@@ -124,7 +130,7 @@ The 212 tests cover the analysis modules, the security checks and every dashboar
 
 ## Known limitations
 
-- Classification depends on English keywords. It understands a few ways to deny an outage or say that it is resolved, such as "there is no outage", but not every wording.
+- Classification depends on English keywords and [misses most everyday wording](#accuracy). It understands a few ways to deny an outage or say that it is resolved, such as "there is no outage", but not every wording.
 - Links between a ticket and a log are based on shared topics. They are possible relationships, not proof of the root cause, and timestamps are not compared.
 - A log entry without a level gets one from its wording, which can be wrong. The dashboard marks these entries as "inferred", and warns you when it finds no problems but some entries have no recognisable level.
 - Passwords, tokens, private keys and email addresses in common formats are hidden in results and reports. Unusual formats can be missed, and names and phone numbers are not hidden, so use synthetic data only and check a report before you share it.
@@ -135,6 +141,7 @@ The 212 tests cover the analysis modules, the security checks and every dashboar
 
 ## Future improvements
 
+- Improve category and priority on everyday wording, using new examples and not the fresh ticket set.
 - Compare timestamps when linking tickets and logs.
 - Collect feedback on search results, and use it to recalibrate the threshold with real queries.
 - Save history in a database.
