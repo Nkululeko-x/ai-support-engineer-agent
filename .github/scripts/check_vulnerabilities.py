@@ -1,14 +1,18 @@
 """Read a pip-audit JSON report and fail when a person needs to act.
 
 Known vulnerabilities that were reviewed are listed below. They still fail the
-check once a fixed version is available.
+check once a fixed version is available, or when the review is out of date.
 """
 
 import json
 import sys
+from datetime import date
+
+# After this day the check fails until a person reviews the list below again.
+REVIEW_BY = date(2027, 3, 26)
 
 # Reviewed on 26 December 2026: no fixed version, and the app does not use the
-# affected parts. Review an entry again if the app starts to use them.
+# affected parts. tests/test_security.py checks that it doesn't start to.
 REVIEWED = {
     "chromadb": {
         # ChromaDB's web server. The app opens a local database instead.
@@ -25,10 +29,13 @@ REVIEWED = {
 }
 
 
-def find_problems(report):
+def find_problems(report, today=None):
     """Return one line for each vulnerability that needs attention."""
 
     problems = set()
+
+    if (today or date.today()) > REVIEW_BY:
+        problems.add("The list of reviewed vulnerabilities is due for a new review")
 
     for package in report["dependencies"]:
         name = package["name"]

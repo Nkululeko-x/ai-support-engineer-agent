@@ -3,6 +3,7 @@ import streamlit as st
 
 from modules.dashboard import (
     HISTORY_COLUMNS,
+    MAX_HISTORY_ITEMS,
     clear_history,
     download_csv,
     download_reports,
@@ -118,5 +119,8 @@ with st.container(horizontal=True):
         key="clear_history",
     )
 
-st.caption("History is kept until you close or reload this browser tab.")
+st.caption(
+    f"The newest {MAX_HISTORY_ITEMS} analyses are kept until you close or reload this "
+    "browser tab."
+)
 show_credit()

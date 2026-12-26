@@ -1,7 +1,13 @@
 import re
 
 from modules.log_suggestions import suggest_fixes
-from modules.utils import make_report_id, mask_sensitive, utc_now
+from modules.masking import HIDDEN, mask_for_level, mask_lines
+from modules.utils import make_report_id, utc_now
+
+# Longer lines are cut. Real entries are far shorter, and a crafted line of several
+# megabytes could otherwise keep the app busy for hours.
+MAX_LINE_LENGTH = 10_000
+CUT = " [line shortened]"
 
 LEVELS = ("critical", "error", "warning", "info", "unclassified")
 
@@ -209,6 +215,30 @@ def _infer_level(message):
     return "unclassified"
 
 
+def _prepare_lines(lines):
+    """Return (original, masked) pairs, with very long lines shortened.
+
+    Each line is masked before its final cut, so that no part of a password is left
+    at the end. The word that the first cut may have split is dropped as well.
+    """
+
+    originals = [line[:2 * MAX_LINE_LENGTH] for line in lines]
+    pairs = []
+
+    for line, original, masked in zip(lines, originals, mask_lines(originals)):
+        if len(line) > len(original):
+            if not masked.endswith(HIDDEN):
+                masked = masked[:max(masked.rfind(" ") + 1, len(masked) - 500)]
+        if len(line) > len(original) or len(masked) > MAX_LINE_LENGTH:
+            masked = masked[:MAX_LINE_LENGTH].rstrip()
+            # Without text before it, a space would join this to the entry above.
+            masked = masked + CUT if masked else CUT.lstrip()
+
+        pairs.append((original[:MAX_LINE_LENGTH], masked))
+
+    return pairs
+
+
 def parse_line(line, line_number=1):
     """Turn one log line into a structured entry."""
 
@@ -261,7 +291,7 @@ def normalise_message(message):
 
 
 SETTING = re.compile(
-    r"[\w.-]+(?: [\w.-]+){0,4}\s*[:=]\s*(?:true|false|yes|no|on|off|none|\d+\w*)$",
+    r"[\w.-]+(?: [\w.-]+){0,4}\s*[:=]\s*(?:true|false|yes|no|on|off|none|\d\w*)$",
     re.I,
 )
 
@@ -318,12 +348,19 @@ class LogAnalyser:
         # The lines of the newest entry. Joining them once keeps long entries fast.
         raw_lines = []
 
-        for number, line in enumerate(log_lines, start=1):
+        for number, (original, line) in enumerate(_prepare_lines(log_lines), start=1):
             if not line.strip():
                 continue
 
-            line = mask_sensitive(line)
             entry = parse_line(line, number)
+
+            # Hiding a value can remove the word that shows a problem. Only the
+            # level is taken from this second reading, never its text.
+            if line != original:
+                second = parse_line(mask_for_level(original))
+                if LEVELS.index(second["level"]) < LEVELS.index(entry["level"]):
+                    entry["level"] = second["level"]
+                    entry["level_source"] = second["level_source"]
 
             is_continuation = (
                 entries

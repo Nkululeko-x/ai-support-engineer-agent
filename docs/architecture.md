@@ -18,7 +18,8 @@ The dashboard pages collect input and show results. All analysis happens in `mod
 | `modules/log_suggestions.py` | Names the failure type of a log event and suggests fixes |
 | `modules/incident_correlator.py` | Compares a ticket with its logs, lists possible relationships and recommends an action |
 | `modules/incident_report.py` | Builds the ticket report and the consolidated report |
-| `modules/utils.py` | Report IDs, severity order, hiding of sensitive values and CSV export |
+| `modules/masking.py` | Hides passwords, tokens, keys and email addresses |
+| `modules/utils.py` | Report IDs, severity order and CSV export |
 
 ## Data flow
 
@@ -35,8 +36,9 @@ The dashboard pages collect input and show results. All analysis happens in `mod
 - **Do not let unrelated logs change the reply.** A critical log event raises the severity of the report. It changes the tone of the customer reply only if it shares a topic with the ticket.
 - **Match whole words when linking tickets and logs.** Matching parts of words linked "shipping" to ping and "discarded" to card payments.
 - **Accept connections only from this computer.** The dashboard has no sign-in, so `.streamlit/config.toml` sets the address to `localhost`.
-- **Hide sensitive values before analysis.** Each log line is masked before it is parsed, so a password can't reach a pattern, finding or report. Ticket text is masked when a report or history entry is created.
-- **Pin what is downloaded.** The language model and the GitHub actions use exact versions. A weekly GitHub check compares the packages with known vulnerabilities. It fails for a new one, or when a fix is released for one that was already reviewed.
+- **Hide sensitive values before analysis.** Each log line is masked before it is parsed, and ticket text before it is reported. A line that was masked is read a second time to find its level only, because hiding a value can remove the word that shows a fault. Only common formats are recognised, so a person still has to check a report before sharing it. Text typed into a draft stays as typed on the page and is masked when the report is downloaded.
+- **Limit the work one file can cause.** Lines are cut at 10,000 characters, and the masking patterns have upper limits. A crafted line could otherwise keep the app busy for hours. A test times such lines.
+- **Pin what is downloaded.** The language model and the GitHub actions use exact versions. A weekly GitHub check compares the packages with known vulnerabilities. It fails for a new one, when a fix is released for one that was already reviewed, or when the review is more than three months old. GitHub installs the packages from `requirements-hashed.txt`, which also checks that each download is the published file.
 - **Never claim that a fault is resolved.** Drafts call causes possible and say that the cause is not confirmed. A test checks every guide at every priority for words such as "fixed" and "restored".
 - **Search long tickets in parts.** The model reads only the start of a long text. Tickets over 120 words are searched in overlapping parts, and each guide keeps its best score.
 - **Ignore filler words in search.** Tickets and guide titles often start with "Customer has". Left in, those words made "Customer has intermittent internet connection" match the "no internet" guide.

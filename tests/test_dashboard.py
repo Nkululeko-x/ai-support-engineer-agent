@@ -5,7 +5,7 @@ from unittest.mock import patch
 
 from streamlit.testing.v1 import AppTest
 
-from modules.dashboard import MAX_HISTORY_ENTRIES
+from modules.dashboard import MAX_HISTORY_ENTRIES, MAX_HISTORY_ITEMS
 from modules.knowledge_base import KnowledgeBaseError
 from modules.recommendations import RecommendationEngine
 from tests.fakes import FakeKnowledgeBase
@@ -185,6 +185,22 @@ class TestDashboard(unittest.TestCase):
         self.app.file_uploader(key="log_file").upload(name, SAMPLE).run()
         self.assertIn(f"File: {name}", [item.value for item in self.app.text])
         self.assertFalse(any(name in item.value for item in self.app.caption))
+
+    def test_tables_are_safe_to_download(self):
+        self.open("log_analysis")
+        self.app.file_uploader(key="log_file").upload("a.log", b"ERROR =1+1 failed").run()
+        self.assertEqual(self.app.dataframe[0].value["pattern"][0], "'=1+1 failed")
+        self.assertEqual(self.app.dataframe[1].value["message"][0], "'=1+1 failed")
+
+    def test_history_keeps_the_newest_analyses(self):
+        self.open("ticket_analysis")
+        self.analyse_ticket("Customer reports intermittent connection")
+        first = self.app.session_state["history"][0]
+        self.app.session_state["history"] = [first] * MAX_HISTORY_ITEMS
+        self.analyse_ticket("Customer reports slow internet")
+        history = self.app.session_state["history"]
+        self.assertEqual(len(history), MAX_HISTORY_ITEMS)
+        self.assertIn("slow internet", history[-1]["summary"])
 
     def test_history_hides_passwords(self):
         self.open("ticket_analysis")

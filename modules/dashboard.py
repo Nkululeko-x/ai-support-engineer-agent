@@ -8,7 +8,8 @@ import streamlit as st
 
 from modules.incident_report import generate_incident_report
 from modules.log_analyser import LEVELS, filter_entries
-from modules.utils import SEVERITY_ORDER, mask_sensitive, rows_to_csv, utc_now
+from modules.masking import mask_draft, mask_sensitive
+from modules.utils import SEVERITY_ORDER, rows_to_csv, safe_rows, utc_now
 from modules.validation import (
     MAX_LOG_SIZE_MB,
     MAX_TICKET_LENGTH,
@@ -22,6 +23,12 @@ PROBLEM_LEVELS = ("critical", "error", "warning")
 
 # Longer logs are kept in the history without their entries, to save memory.
 MAX_HISTORY_ENTRIES = 1000
+# Other lists and texts are shortened too when a report is still this long.
+MAX_HISTORY_REPORT = 1_000_000
+MAX_HISTORY_LIST = 100
+MAX_HISTORY_TEXT = 1000
+# The oldest analyses are dropped after this many.
+MAX_HISTORY_ITEMS = 100
 ENTRY_KEYS = ("entries", "critical_logs", "error_logs", "warning_logs")
 
 
@@ -162,7 +169,7 @@ def filter_history(key):
 
 def show_history(items):
     st.dataframe(
-        pd.DataFrame(items)[HISTORY_COLUMNS],
+        pd.DataFrame(safe_rows(items, HISTORY_COLUMNS)),
         column_config={
             "time_utc": "Time (UTC)",
             "type": "Type",
@@ -175,19 +182,39 @@ def show_history(items):
     )
 
 
-def for_history(report):
-    """Leave out the entries of a long log, which can take a lot of memory."""
+def _shorten(value):
+    """Shorten the long lists and texts in part of a report."""
 
-    if len(report.get("entries", ())) <= MAX_HISTORY_ENTRIES:
+    if isinstance(value, dict):
+        return {key: _shorten(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [_shorten(item) for item in value[:MAX_HISTORY_LIST]]
+    if isinstance(value, str) and len(value) > MAX_HISTORY_TEXT:
+        return value[:MAX_HISTORY_TEXT] + " [shortened]"
+    return value
+
+
+def for_history(report):
+    """Return a report that is small enough to keep for the whole session."""
+
+    long_log = len(report.get("entries", ())) > MAX_HISTORY_ENTRIES
+    size = 0 if long_log else len(json.dumps(report))
+
+    if not long_log and size <= MAX_HISTORY_REPORT:
         return report
 
-    return {
-        **{key: value for key, value in report.items() if key not in ENTRY_KEYS},
-        "note": (
-            f"Entries are left out because the log has more than "
-            f"{MAX_HISTORY_ENTRIES:,}. Analyse the file again to download them."
-        ),
-    }
+    kept = {key: value for key, value in report.items() if key not in ENTRY_KEYS}
+    note = "The log entries are left out because the log is long."
+
+    if len(json.dumps(kept)) > MAX_HISTORY_REPORT:
+        # The draft stays the same object, so that edits still reach this copy.
+        kept = {
+            key: value if key == "suggested_response" else _shorten(value)
+            for key, value in kept.items()
+        }
+        note += " Other long lists and texts are shortened."
+
+    return {**kept, "note": f"{note} Analyse the file again to download them."}
 
 
 def clear_history():
@@ -207,6 +234,7 @@ def add_history(kind, report, severity, summary):
         "summary": mask_sensitive(" ".join(summary.split()))[:120],
         "report": for_history(report),
     })
+    del st.session_state.history[:-MAX_HISTORY_ITEMS]
 
 
 def upload_log(key, on_change=None):
@@ -233,7 +261,7 @@ def upload_log(key, on_change=None):
 def download_json(label, report, key):
     st.download_button(
         label,
-        data=json.dumps(report, indent=4, ensure_ascii=False),
+        data=json.dumps(mask_draft(report), indent=4, ensure_ascii=False),
         file_name=f"{report['report_id']}.json",
         mime="application/json",
         icon=":material/download:",
@@ -248,7 +276,9 @@ def download_reports(label, items, file_name, key):
     st.download_button(
         label,
         data=lambda: json.dumps(
-            [item["report"] for item in items], indent=4, ensure_ascii=False
+            [mask_draft(item["report"]) for item in items],
+            indent=4,
+            ensure_ascii=False,
         ),
         file_name=file_name,
         mime="application/json",
@@ -360,9 +390,9 @@ def show_patterns(patterns, unclassified_count=0):
         return
 
     st.dataframe(
-        pd.DataFrame(patterns)[
-            ["level", "pattern", "count", "first_seen", "last_seen"]
-        ],
+        pd.DataFrame(safe_rows(
+            patterns, ["level", "pattern", "count", "first_seen", "last_seen"]
+        )),
         column_config={
             "level": "Level",
             "pattern": st.column_config.TextColumn("Event", width="large"),
@@ -405,7 +435,7 @@ def show_entries(report, key):
 
     if entries:
         st.dataframe(
-            pd.DataFrame(entries)[ENTRY_COLUMNS],
+            pd.DataFrame(safe_rows(entries, ENTRY_COLUMNS)),
             column_config={
                 "line_number": st.column_config.NumberColumn("Line", width="small"),
                 "timestamp": "Time",

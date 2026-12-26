@@ -8,6 +8,7 @@ from modules.dashboard import (
     filter_history,
     show_history,
 )
+from modules.masking import mask_draft
 
 if not st.session_state.history:
     st.info(
@@ -69,4 +70,4 @@ if "note" in report:
 download_json("Download this report (JSON)", report, "report_json")
 
 with st.expander("View the report data"):
-    st.json(report)
+    st.json(mask_draft(report))

@@ -1,5 +1,6 @@
 
-from modules.utils import make_report_id, mask_sensitive, utc_now
+from modules.masking import mask_sensitive
+from modules.utils import make_report_id, utc_now
 
 
 def generate_incident_report(

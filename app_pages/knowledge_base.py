@@ -4,6 +4,7 @@ import pandas as pd
 import streamlit as st
 
 from modules.dashboard import get_engine, load_guides, show_recommendations
+from modules.utils import safe_rows
 
 sections = load_guides()
 
@@ -45,7 +46,7 @@ st.subheader("All guides")
 if sections:
     st.caption(f"{len(sections)} issues in {len({s['source'] for s in sections})} files")
     st.dataframe(
-        pd.DataFrame(sections)[["title", "guide", "source"]],
+        pd.DataFrame(safe_rows(sections, ["title", "guide", "source"])),
         column_config={
             "title": st.column_config.TextColumn("Issue", width="large"),
             "guide": "Guide",

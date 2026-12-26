@@ -7,6 +7,7 @@ from modules.dashboard import (
     show_response,
     ticket_form,
 )
+from modules.masking import mask_draft
 
 submitted, description, customer_name = ticket_form("ticket", "Analyse ticket")
 
@@ -33,4 +34,4 @@ if result:
     st.subheader("Incident report")
     download_json("Download incident report (JSON)", report, "download_ticket_report")
     with st.expander("View the report data"):
-        st.json(report)
+        st.json(mask_draft(report))

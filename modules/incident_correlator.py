@@ -8,6 +8,7 @@ import re
 
 from modules.incident_report import generate_consolidated_report
 from modules.log_analyser import SEVERITY_BY_LEVEL, LogAnalyser
+from modules.masking import mask_sensitive
 from modules.recommendations import ESCALATION_GUIDANCE
 from modules.response_generator import generate_response
 from modules.utils import SIGN_IN, highest_severity
@@ -146,6 +147,10 @@ def find_connections(description, patterns):
     return connections
 
 
+# The start of an event describes it. Longer text only makes the search slow.
+MAX_EVENT_QUERY = 1000
+
+
 def _merge_recommendations(knowledge_base, ticket_matches, patterns, limit=5):
     """Add guidance for the main log events to the ticket's own matches."""
 
@@ -155,7 +160,9 @@ def _merge_recommendations(knowledge_base, ticket_matches, patterns, limit=5):
     }
 
     for pattern in patterns[:5]:
-        for item in knowledge_base.search(pattern["example"], limit=1):
+        for item in knowledge_base.search(
+            pattern["example"][:MAX_EVENT_QUERY], limit=1
+        ):
             key = (item["source"], item["title"])
 
             if key in merged:
@@ -264,7 +271,8 @@ def correlate(classification, description, logs):
 def analyse_incident(engine, ticket, log_lines):
     """Return one consolidated incident report for a ticket and its logs."""
 
-    description = str(ticket.get("description") or "")
+    # Masked first, because connections quote words from the ticket.
+    description = mask_sensitive(str(ticket.get("description") or ""))
     ticket_result = engine.analyse_ticket(ticket)
     classification = ticket_result["classification"]
     logs = LogAnalyser().analyse_logs(log_lines)

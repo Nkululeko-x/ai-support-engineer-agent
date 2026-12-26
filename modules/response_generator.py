@@ -8,6 +8,7 @@ marks what the reviewer has to fill in.
 import re
 
 from modules.knowledge_base import section_lines
+from modules.masking import mask_sensitive
 from modules.utils import SIGN_IN, drop_denied_outage
 
 REVIEW_STATUS = "Draft - requires human review"
@@ -181,7 +182,7 @@ def generate_response(
         )
 
     issue = _describe_issue(str(description or ""), category)
-    name = " ".join(customer_name.split()) or "[customer name]"
+    name = mask_sensitive(" ".join(customer_name.split())) or "[customer name]"
 
     return {
         "status": REVIEW_STATUS,
