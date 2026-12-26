@@ -25,11 +25,12 @@ data/chroma_db/
 # Editor, assistant and operating system files
 .vscode/
 .idea/
-# Only the QA agent is shared from .claude
+# Only the review agents are shared from .claude
 .claude/*
 !.claude/agents/
 .claude/agents/*
 !.claude/agents/qa-reviewer.md
+!.claude/agents/security-auditor.md
 .agents/
 .DS_Store
 Thumbs.db
@@ -37,9 +38,14 @@ Thumbs.db
 # Temporary files and generated reports
 *.tmp
 *.log
-/INC-*.json
-/LOG-*.json
-/CIR-*.json
+INC-*.json
+LOG-*.json
+LOG-*.csv
+CIR-*.json
+analysis_history*.csv
+analysis_reports*.json
+incident_reports*.csv
+incident_reports*.json
 
 # Downloaded model/cache files
 .cache/
