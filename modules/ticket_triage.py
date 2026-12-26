@@ -310,7 +310,7 @@ _AT_PRESENT = re.compile(r"\b(?:is|are|has|have|still|no|nothing|nobody|cannot)\
 # "There are no outages affecting all customers", up to the next clause
 _DENIAL = re.compile(
     rf"(?:\b(?:there )?(?:is|are|was|were) )?(?:{DENIED_OUTAGE.pattern})"
-    r"(?: (?:affecting|for|in|at|near|on)\b(?: \w+){{0,6}})?",
+    r"(?: (?:affecting|for|in|at|near|on)\b(?: \w+){0,6})?",
     DENIED_OUTAGE.flags,
 )
 _PLANNED = re.compile(
