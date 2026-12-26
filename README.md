@@ -100,7 +100,7 @@ To try it, open **Combined analysis**, enter "Customer reports intermittent inte
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-The 133 tests cover the analysis modules and every dashboard page. They include empty tickets and logs, unknown severity labels, malformed entries, very long tickets, invalid uploads, unrelated searches and missing guides. The search quality tests are skipped if the language model has not been downloaded yet.
+The 140 tests cover the analysis modules and every dashboard page. They include empty tickets and logs, unknown severity labels, malformed entries, very long tickets, invalid uploads, unrelated searches and missing guides. The search quality tests are skipped if the language model has not been downloaded yet.
 
 ## Screenshots
 

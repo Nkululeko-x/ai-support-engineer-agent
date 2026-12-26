@@ -100,6 +100,35 @@ class TestUnusualTickets(unittest.TestCase):
             with self.subTest(description=description):
                 self.assertEqual(self.classify(description)[1], "Low")
 
+    def test_bills_and_charges_are_billing(self):
+        self.assert_all(("Billing", "Low"), (
+            "Question about my bill",
+            "I have an unexpected charge on my account",
+            "Why are there two charges this month?",
+            "I was overcharged for my package",
+            "Please send me a breakdown of charges",
+        ))
+
+    def test_lost_service_outranks_a_mention_of_the_bill(self):
+        for description in (
+            "My internet keeps dropping and I want my bill refunded",
+            "My internet is down and my bill shows a charge",
+        ):
+            with self.subTest(description=description):
+                self.assertEqual(self.classify(description)[0], "Connectivity")
+
+    def test_other_meanings_of_charge_are_not_billing(self):
+        for description in (
+            "My phone won't charge",
+            "The battery does not charge",
+            "My phone keeps losing charge",
+            "Who is in charge of installations?",
+            "Is the setup free of charge?",
+            "The billboard outside is broken",
+        ):
+            with self.subTest(description=description):
+                self.assertNotEqual(self.classify(description)[0], "Billing")
+
     def test_portal_fault_is_not_a_connectivity_fault(self):
         self.assertEqual(
             self.classify("The portal service is down")[0], "App/Portal"

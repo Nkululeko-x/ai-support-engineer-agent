@@ -1,3 +1,4 @@
+import time
 import unittest
 from pathlib import Path
 
@@ -82,6 +83,54 @@ class TestLevelDetection(unittest.TestCase):
         ):
             with self.subTest(line=line):
                 self.assert_level(line, "unclassified", "none")
+
+    def test_level_names_used_as_ordinary_words(self):
+        for line in (
+            "Critical update installed successfully",
+            "critical update installed successfully",
+            "Critical maintenance completed",
+            "Alert threshold cleared",
+            "Error rate back to normal",
+            "error rate is back to normal",
+            "Error-free run",
+            "Panic button test completed",
+        ):
+            with self.subTest(line=line):
+                self.assert_level(line, "unclassified", "none")
+
+        self.assert_level("Trace route to core switch failed", "error", "inferred")
+
+    def test_real_problems_that_start_with_a_level_name(self):
+        for line in (
+            "Critical service stopped",
+            "Critical Database stopped",
+            "Critical temperature reached",
+            "Critical [main] Database stopped",
+            "Critical failure on db1",
+            "Critical job not completed",
+            "Critical job never completed",
+            "Critical alarm not yet cleared",
+            "Critical database stopped, failover completed",
+            "Critical path service stopped",
+            "Critical update failed",
+            "Alert threshold exceeded",
+            "Emergency stop activated",
+            "Panic in worker thread",
+        ):
+            with self.subTest(line=line):
+                self.assert_level(line, "critical")
+
+        self.assert_level("Error connecting to db1", "error")
+        self.assert_level("Error rate exceeded 5 percent", "error")
+
+    def test_levels_in_any_case_still_count(self):
+        self.assert_level("CRITICAL update service stopped", "critical")
+        self.assert_level("Critical: update service stopped", "critical")
+        self.assert_level("[Alert] disk check", "critical")
+        self.assert_level("Error - disk check", "error")
+        self.assert_level("critical database stopped", "critical")
+        self.assert_level("error disk check", "error")
+        self.assert_level("Warning disk nearly full", "warning")
 
     def test_message_and_timestamp_are_extracted(self):
         entry = parse_line("2026-12-26 09:00:00 ERROR Router failed", 7)
@@ -199,6 +248,12 @@ class TestMalformedLogs(unittest.TestCase):
         self.assertEqual(result["unclassified_count"], 2)
         self.assertEqual(result["error_count"], 1)
         self.assertEqual(result["entries"][2]["level_source"], "inferred")
+
+    def test_very_long_lines_are_fast(self):
+        for text in ("server " + "1" * 200_000, "server 1" * 25_000):
+            started = time.perf_counter()
+            LogAnalyser().analyse_logs([text])
+            self.assertLess(time.perf_counter() - started, 5)
 
     def test_very_long_line(self):
         result = LogAnalyser().analyse_logs(["ERROR " + "x1" * 100_000])

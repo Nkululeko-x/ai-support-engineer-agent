@@ -134,6 +134,18 @@ _WIDESPREAD = (
 )
 
 CATEGORY_PHRASES = {"Connectivity": [_LOST, _UNRELIABLE]}
+
+# These words count only when no other word for the category was found, so that
+# "my internet is down and I want my bill refunded" stays a connectivity fault.
+# "Charge" also describes batteries, and "in charge" and "free of charge" are not
+# about an amount on an invoice.
+WEAK_PATTERNS = {
+    "Billing": re.compile(
+        r"\bbills?\b|\bover-?charg(?:e|ed|ing)\b"
+        r"|(?<!n't )(?<!not )(?<!\bto )(?<!\bin )(?<!\bfree of )(?<!\bhold )"
+        r"(?<!\blose )(?<!\bloses )(?<!\blosing )\bcharges?\b"
+    ),
+}
 PRIORITY_PHRASES = {
     "Critical": [_WIDESPREAD],
     "High": [_LOST, rf"{_NOT_URGENT}.*{_OUTAGE}"],
@@ -172,6 +184,9 @@ def classify_ticket(ticket):
 
     for name, patterns in CATEGORY_PATTERNS.items():
         score = sum(bool(pattern.search(description)) for pattern in patterns)
+
+        if not score and name in WEAK_PATTERNS:
+            score = int(bool(WEAK_PATTERNS[name].search(description)))
 
         if score > best_score:
             category, best_score = name, score

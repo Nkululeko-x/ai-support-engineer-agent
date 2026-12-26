@@ -47,12 +47,36 @@ TAGGED_LEVEL = re.compile(
 )
 CAPITAL_LEVEL = re.compile(rf"\b(?P<level>{_NAMES})\b[:\s|-]*")
 
+# These level names are also ordinary words, as in "Critical update installed".
+# In capitals or set apart, as in "Critical: ...", they are always a level.
+# Otherwise only the harmless wording below is excluded, because missing a real
+# critical event is worse than reporting one too many.
+ORDINARY_WORDS = {"critical", "alert", "emergency", "panic", "error", "severe", "trace"}
+SET_APART = re.compile(r"[\[\]()<>:|]|\s-")
+ORDINARY_PHRASES = re.compile(
+    r"(critical ((security )?updates?|patch(es)?|path|section)|alert (thresholds?|rules?)"
+    r"|error (rates?|logs?|counts?|handlers?|handling|reporting)"
+    r"|trace ?routes?|panic button|emergency contacts?)\b"
+    r"|\w+-\w"
+    r"|.*\b(successfully|completed|cleared|resolved|back to normal)\W*$",
+    re.I,
+)
+# Any of these words means that the entry is not harmless after all.
+STILL_A_PROBLEM = re.compile(
+    r"\b(not|never|stopped|down|offline|unavailable|unreachable|exceeded|lost"
+    r"|fail(s|ed|ure|ures|ing)?|crash(ed)?|required|pending)\b",
+    re.I,
+)
+
 # Used only when an entry has no level of its own.
 INFERRED_LEVELS = (
     (
         "critical",
         re.compile(
-            r"\b(outage|kernel panic|out of memory|data loss|system down)\b", re.I
+            r"\b(outage|kernel panic|out of memory|data loss|system down)\b"
+            r"|^(critical|alert|emergency|panic)\b.*\b(errors?|fail(ed|ure|ures|s)?"
+            r"|faults?|down|lost|exceeded|full|crash(ed)?|shutdown)\b",
+            re.I,
         ),
     ),
     (
@@ -63,12 +87,12 @@ INFERRED_LEVELS = (
             r"|\w*exceptions?|fail(ed|ure|ures|s)?|refused|denied"
             r"|unreachable|unavailable|rejected|aborted|timed out|timeout"
             r"|crash(ed)?|no space left|no response|not responding|could not"
-            r"|unable to)\b"
+            r"|unable to|severe)\b"
             # "Interface ge-0/0/1 is down", but not "Service shutting down".
             r"|\b(interface|link|port|tunnel|host|node|server|service|site|gateway"
             r"|router|switch|database|network|connection|peer|neighbou?r"
             r"|\w*ethernet[\d/.:]*)\b"
-            r"(.{0,60}\b(is|are|went|state to|state|status)[:=]?( now)?| \S*\d\S*)? down\b"
+            r"(.{0,60}\b(is|are|went|state to|state|status)[:=]?( now)?| (?=\S{0,40}\d)\S{1,60})? down\b"
             r"|\bHTTP/\d(\.\d)?\"? 5\d\d\b",
             re.I,
         ),
@@ -92,7 +116,9 @@ NEGATED = re.compile(
     rf"( (or|and|nor) (\w+ )?{_PROBLEM})*"
     r"|\berrors?( count| rate)?\s*[:=]\s*(none\b|0\b(?!\.\d*[1-9]))"
     r"|\berror[- ]free\b"
-    r"|\berrors? (is |was |were |has been |have been )?(cleared|resolved|fixed)\b",
+    r"|\b(errors?|alerts?|thresholds?) (is |was |were |has been |have been )?"
+    r"(cleared|resolved|fixed)\b"
+    r"|\berror rates? (\w+ ){0,3}normal\b",
     re.I,
 )
 
@@ -103,11 +129,31 @@ SEVERITY_BY_LEVEL = {
 }
 
 
+def _is_ordinary_word(match, text):
+    """Tell "Critical update installed" from "CRITICAL Database stopped"."""
+
+    word = match["level"]
+
+    if (
+        word.isupper()
+        or word.lower() not in ORDINARY_WORDS
+        or SET_APART.search(match[0])
+        or match.end() == len(text)
+    ):
+        return False
+
+    if not ORDINARY_PHRASES.match(text):
+        return False
+
+    # "Trace route ... failed" is a problem, but "trace" is not its level.
+    return word.lower() == "trace" or not STILL_A_PROBLEM.search(text)
+
+
 def _find_level(text):
     """Return (level, message) from an explicit level, or (None, text)."""
 
     match = LEADING_LEVEL.match(text)
-    if match:
+    if match and not _is_ordinary_word(match, text):
         return LEVEL_NAMES[match["level"].upper()], text[match.end():].strip()
 
     match = TAGGED_LEVEL.search(text)
