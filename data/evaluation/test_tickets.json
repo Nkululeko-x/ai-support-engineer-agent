@@ -1,0 +1,422 @@
+[
+  {
+    "id": "N01",
+    "description": "URGENT: Umhlanga ridge is dark. 1 100+ subs offline according to monitoring, phones going crazy here.",
+    "category": "Connectivity",
+    "priority": "Critical",
+    "guide": "Major network outage affecting multiple customers"
+  },
+  {
+    "id": "N02",
+    "description": "whole of Mitchells Plain has got no net since 5, my cousin and my gran too, its on facebook everywhere",
+    "category": "Connectivity",
+    "priority": "Critical",
+    "guide": "Major network outage affecting multiple customers"
+  },
+  {
+    "id": "N03",
+    "description": "A digger went through the main cable on Voortrekker Road and every business along it has gone dark.",
+    "category": "Connectivity",
+    "priority": "Critical",
+    "guide": "Major network outage affecting multiple customers"
+  },
+  {
+    "id": "N04",
+    "description": "Fourteen calls in ten minutes, all from Hillcrest, all saying the same thing: nothing works.",
+    "category": "Connectivity",
+    "priority": "Critical",
+    "guide": "Major network outage affecting multiple customers"
+  },
+  {
+    "id": "N05",
+    "description": "Login is broken for everyone. Agents, customers, the lot. The auth server returns 503.",
+    "category": "App/Portal",
+    "priority": "Critical",
+    "guide": "Authentication service failure"
+  },
+  {
+    "id": "N06",
+    "description": "SSO stopped accepting any credentials at 08:15 and the entire support floor is stuck at the sign-in screen.",
+    "category": "App/Portal",
+    "priority": "Critical",
+    "guide": "Authentication service failure"
+  },
+  {
+    "id": "N07",
+    "description": "Our customers are phoning in droves because the app won't open for any of them.",
+    "category": "App/Portal",
+    "priority": "Critical",
+    "guide": "Portal or mobile app error"
+  },
+  {
+    "id": "N08",
+    "description": "Exchange in Mthatha lost power and the generator didn't start. We expect all lines there to be off until tonight.",
+    "category": "Connectivity",
+    "priority": "Critical",
+    "guide": "Major network outage affecting multiple customers"
+  },
+  {
+    "id": "N09",
+    "description": "no internet pls help",
+    "category": "Connectivity",
+    "priority": "High",
+    "guide": "Customer has no internet connection"
+  },
+  {
+    "id": "N10",
+    "description": "Good day. I am writing to inform you that our household has not had a working connection since the 14th. Kindly attend to it.",
+    "category": "Connectivity",
+    "priority": "High",
+    "guide": "Customer has no internet connection"
+  },
+  {
+    "id": "N11",
+    "description": "Third time I'm writing!!! STILL nothing. No wifi no fibre no nothing. I work from home!!!",
+    "category": "Connectivity",
+    "priority": "High",
+    "guide": "Customer has no internet connection"
+  },
+  {
+    "id": "N12",
+    "description": "Cust says globe on router is orange, no browsing on any device, rebooted x2, no change.",
+    "category": "Connectivity",
+    "priority": "High",
+    "guide": "Customer has no internet connection"
+  },
+  {
+    "id": "N13",
+    "description": "We are a small bakery and since the storm our internet does not exist, we cannot take card payments.",
+    "category": "Connectivity",
+    "priority": "High",
+    "guide": "Customer has no internet connection"
+  },
+  {
+    "id": "N14",
+    "description": "The optical light on the little white unit went from green to red and everything stopped.",
+    "category": "Hardware/Router",
+    "priority": "High",
+    "guide": "ONT loss of signal or red LOS light"
+  },
+  {
+    "id": "N15",
+    "description": "LOS blinking red after builders moved the cabinet. Customer offline.",
+    "category": "Hardware/Router",
+    "priority": "High",
+    "guide": "ONT loss of signal or red LOS light"
+  },
+  {
+    "id": "N16",
+    "description": "The invoicing worker died overnight and does not come back up when we start it.",
+    "category": "App/Portal",
+    "priority": "High",
+    "guide": "Service crash or service not running"
+  },
+  {
+    "id": "N17",
+    "description": "OOMKilled again, the notifications pod has been restarting since 2am.",
+    "category": "App/Portal",
+    "priority": "High",
+    "guide": "Service crash or service not running"
+  },
+  {
+    "id": "N18",
+    "description": "ERROR could not connect to server: Connection refused. Is the server running on port 5432?",
+    "category": "App/Portal",
+    "priority": "High",
+    "guide": "Database connection failure"
+  },
+  {
+    "id": "N19",
+    "description": "CRM can't read or write anything, it says too many connections to the database.",
+    "category": "App/Portal",
+    "priority": "High",
+    "guide": "Database connection failure"
+  },
+  {
+    "id": "N20",
+    "description": "Root partition at 100 percent on the log collector, writes are failing.",
+    "category": "App/Portal",
+    "priority": "High",
+    "guide": "Disk full or low storage space"
+  },
+  {
+    "id": "N21",
+    "description": "Lots of people in Durban North are complaining about buffering tonight.",
+    "category": "Connectivity",
+    "priority": "High",
+    "guide": "Slow internet connection"
+  },
+  {
+    "id": "N22",
+    "description": "Every evening around 7 it cuts out for a minute or two, then comes right by itself.",
+    "category": "Connectivity",
+    "priority": "Medium",
+    "guide": "Intermittent internet connection"
+  },
+  {
+    "id": "N23",
+    "description": "The connection is like a yo-yo today, up down up down.",
+    "category": "Connectivity",
+    "priority": "Medium",
+    "guide": "Intermittent internet connection"
+  },
+  {
+    "id": "N24",
+    "description": "I am supposed to have 100 but the speed test shows 8 on cable.",
+    "category": "Connectivity",
+    "priority": "Medium",
+    "guide": "Slow internet connection"
+  },
+  {
+    "id": "N25",
+    "description": "YouTube only plays in the lowest quality, it is so slow at night.",
+    "category": "Connectivity",
+    "priority": "Medium",
+    "guide": "Slow internet connection"
+  },
+  {
+    "id": "N26",
+    "description": "My son's games jump around and the ping shows 300.",
+    "category": "Connectivity",
+    "priority": "Medium",
+    "guide": "High latency or packet loss"
+  },
+  {
+    "id": "N27",
+    "description": "Voice calls over the internet sound robotic and words go missing.",
+    "category": "Connectivity",
+    "priority": "Medium",
+    "guide": "High latency or packet loss"
+  },
+  {
+    "id": "N28",
+    "description": "Browser says DNS_PROBE_FINISHED_NXDOMAIN for most sites, but typing an IP works.",
+    "category": "Connectivity",
+    "priority": "Medium",
+    "guide": "DNS resolution failure"
+  },
+  {
+    "id": "N29",
+    "description": "My laptop gets a 169.254 address and says limited connectivity. Phone is fine.",
+    "category": "Connectivity",
+    "priority": "Medium",
+    "guide": "DHCP failure or IP address conflict"
+  },
+  {
+    "id": "N30",
+    "description": "Remote access to head office drops me at 'verifying username' every time.",
+    "category": "Connectivity",
+    "priority": "Medium",
+    "guide": "VPN connection failure"
+  },
+  {
+    "id": "N31",
+    "description": "Since I changed laptops the tunnel to the office will not come up.",
+    "category": "Connectivity",
+    "priority": "Medium",
+    "guide": "VPN connection failure"
+  },
+  {
+    "id": "N32",
+    "description": "Upstairs there is hardly any reception, downstairs it's great.",
+    "category": "Hardware/Router",
+    "priority": "Medium",
+    "guide": "Weak Wi-Fi signal or poor wireless coverage"
+  },
+  {
+    "id": "N33",
+    "description": "I have to stand next to the router to get a decent signal.",
+    "category": "Hardware/Router",
+    "priority": "Medium",
+    "guide": "Weak Wi-Fi signal or poor wireless coverage"
+  },
+  {
+    "id": "N34",
+    "description": "The router hangs about twice a day and I have to pull the plug.",
+    "category": "Hardware/Router",
+    "priority": "Medium",
+    "guide": "Router keeps restarting or freezing"
+  },
+  {
+    "id": "N35",
+    "description": "Box reboots by itself whenever we all stream.",
+    "category": "Hardware/Router",
+    "priority": "Medium",
+    "guide": "Router keeps restarting or freezing"
+  },
+  {
+    "id": "N36",
+    "description": "There is an amount of R249 on my statement that I do not recognise.",
+    "category": "Billing",
+    "priority": "Medium",
+    "guide": "Incorrect invoice or unexpected charge"
+  },
+  {
+    "id": "N37",
+    "description": "Why am I paying for a static IP? I never asked for one.",
+    "category": "Billing",
+    "priority": "Medium",
+    "guide": "Incorrect invoice or unexpected charge"
+  },
+  {
+    "id": "N38",
+    "description": "I did an EFT on Monday and you people still sent me a final demand.",
+    "category": "Billing",
+    "priority": "Medium",
+    "guide": "Payment failed or not reflected on the account"
+  },
+  {
+    "id": "N39",
+    "description": "My bank card got declined on your side but there is money in the account.",
+    "category": "Billing",
+    "priority": "Medium",
+    "guide": "Payment failed or not reflected on the account"
+  },
+  {
+    "id": "N40",
+    "description": "I left in September and you still have my deposit. When do I get it?",
+    "category": "Billing",
+    "priority": "Medium",
+    "guide": "Refund request"
+  },
+  {
+    "id": "N41",
+    "description": "Been waiting three weeks for go-live. The installer left and I have heard nothing.",
+    "category": "Provisioning",
+    "priority": "Medium",
+    "guide": "New service not activated"
+  },
+  {
+    "id": "N42",
+    "description": "Signed the contract, got the router, but the account says pending.",
+    "category": "Provisioning",
+    "priority": "Medium",
+    "guide": "New service not activated"
+  },
+  {
+    "id": "N43",
+    "description": "I asked to go from 25 to 100 on the first of the month and nothing changed.",
+    "category": "Provisioning",
+    "priority": "Medium",
+    "guide": "Package upgrade or change not applied"
+  },
+  {
+    "id": "N44",
+    "description": "It says wrong username every time although I copied it from your email.",
+    "category": "App/Portal",
+    "priority": "Medium",
+    "guide": "Customer cannot log in to the portal"
+  },
+  {
+    "id": "N45",
+    "description": "I clicked forgot password four times and there is no mail, not in spam either.",
+    "category": "App/Portal",
+    "priority": "Medium",
+    "guide": "Password reset or verification email not received"
+  },
+  {
+    "id": "N46",
+    "description": "When I tap 'My usage' the screen goes white.",
+    "category": "App/Portal",
+    "priority": "Medium",
+    "guide": "Portal or mobile app error"
+  },
+  {
+    "id": "N47",
+    "description": "Firefox warns me that your site's certificate ran out yesterday.",
+    "category": "App/Portal",
+    "priority": "Medium",
+    "guide": "Expired or invalid SSL certificate"
+  },
+  {
+    "id": "N48",
+    "description": "The reports page takes more than a minute and then gives a 504.",
+    "category": "App/Portal",
+    "priority": "Medium",
+    "guide": "Request timeout or slow application response"
+  },
+  {
+    "id": "N49",
+    "description": "What do I need to do to get my money back if I cancel within the first month?",
+    "category": "Billing",
+    "priority": "Low",
+    "guide": "Refund request"
+  },
+  {
+    "id": "N50",
+    "description": "Can I upgrade to 500 Mbps at my address, and what would it cost?",
+    "category": "Provisioning",
+    "priority": "Low",
+    "guide": null
+  },
+  {
+    "id": "N51",
+    "description": "Which date does my debit order go off?",
+    "category": "Billing",
+    "priority": "Low",
+    "guide": null
+  },
+  {
+    "id": "N52",
+    "description": "Just wanted to say Sipho on the phones was very patient with me.",
+    "category": "Other",
+    "priority": "Low",
+    "guide": null
+  },
+  {
+    "id": "N53",
+    "description": "Do you have coverage in Polokwane?",
+    "category": "Other",
+    "priority": "Low",
+    "guide": null
+  },
+  {
+    "id": "N54",
+    "description": "We fixed it ourselves, it was a loose plug. You can close this.",
+    "category": "Other",
+    "priority": "Low",
+    "guide": null
+  },
+  {
+    "id": "N55",
+    "description": "Please take me off your marketing list.",
+    "category": "Other",
+    "priority": "Low",
+    "guide": null
+  },
+  {
+    "id": "N56",
+    "description": "I would like to move my contract to my wife's name.",
+    "category": "Other",
+    "priority": "Low",
+    "guide": null
+  },
+  {
+    "id": "N57",
+    "description": "Are you open on Heritage Day?",
+    "category": "Other",
+    "priority": "Low",
+    "guide": null
+  },
+  {
+    "id": "N58",
+    "description": "My fridge is making a strange noise.",
+    "category": "Other",
+    "priority": "Low",
+    "guide": null
+  },
+  {
+    "id": "N59",
+    "description": "Looking for a quote on ten office laptops.",
+    "category": "Other",
+    "priority": "Low",
+    "guide": null
+  },
+  {
+    "id": "N60",
+    "description": "Is there a train from Pretoria to Cape Town on Sunday?",
+    "category": "Other",
+    "priority": "Low",
+    "guide": null
+  }
+]
