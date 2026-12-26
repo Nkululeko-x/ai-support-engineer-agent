@@ -6,9 +6,18 @@ import logging
 import pandas as pd
 import streamlit as st
 
+from modules.ai_response import (
+    MAX_AI_REQUESTS,
+    MODEL,
+    TYPICAL_COST,
+    ReplyError,
+    find_api_key,
+    write_wording,
+)
 from modules.incident_report import generate_incident_report
 from modules.log_analyser import LEVELS, filter_entries
 from modules.masking import mask_draft, mask_sensitive, remove_invisible
+from modules.response_generator import TEMPLATE_AUTHOR, generate_response
 from modules.utils import SEVERITY_ORDER, rows_to_csv, safe_rows, utc_now
 from modules.validation import (
     MAX_LOG_SIZE_MB,
@@ -241,6 +250,7 @@ def clear_history():
     """Remove the history and the results that are still shown on the pages."""
 
     st.session_state.history = []
+    st.session_state.ai_replies = {}
     for key in ("ticket_result", "log_result", "combined_result"):
         st.session_state[key] = None
 
@@ -352,15 +362,155 @@ def show_recommendations(recommendations):
             st.text(item["document"])
 
 
-def show_response(reply, report_id):
+def write_ai_body(reply, report, api_key):
+    """Return the draft with AI wording, or raise ReplyError.
+
+    Only the text of the reply changes. The model has no way to change the category,
+    the priority or the status, or to send anything.
+    """
+
+    ticket = report.get("ticket", report)
+    description = report.get("incident_description") or ticket.get("description", "")
+    section = None
+
+    if reply["source"]:
+        section = next(
+            (
+                item for item in load_guides() or ()
+                if (item["title"], item["source"]) == (reply["guide"], reply["source"])
+            ),
+            None,
+        )
+        if section is None:
+            raise ReplyError("The guide for this draft was not found.")
+
+    wording = write_wording(
+        description,
+        ticket["category"],
+        section["document"] if section else "",
+        api_key,
+    )
+    return generate_response(
+        description,
+        {"category": ticket["category"], "priority": reply["priority"]},
+        [section] if section else [],
+        reply["customer_name"],
+        related_log_events=any(
+            item["follow_up"] == "Check first"
+            for item in report.get("connections", ())
+        ),
+        wording=wording,
+    )["body"]
+
+
+def reply_box_key(report_id, version):
+    """Each version has its own text box, so that a new one shows its own text."""
+
+    return f"reply_{report_id}_{version}"
+
+
+def show_ai_option(reply, report):
+    """Offer AI wording if there is an API key. Return the number of the version shown.
+
+    Every AI reply is a new version of the draft. The earlier ones stay available with
+    their edits, so nothing that a person typed is lost.
+    """
+
+    report_id = report["report_id"]
+    state = st.session_state.ai_replies.setdefault(report_id, {
+        "shown": 0,
+        "requests": 0,
+        "versions": [{"body": reply["body"], "written_by": reply["written_by"]}],
+    })
+    versions = state["versions"]
+    api_key = find_api_key()
+
+    # Save edits first. One can be made in the same moment as a press of a button
+    # below, or in the earlier version while a new one is on its way.
+    for number, version in enumerate(versions):
+        version["body"] = remove_invisible(st.session_state.get(
+            reply_box_key(report_id, number), version["body"]
+        ))[0]
+
+    if api_key:
+        with st.container(border=True):
+            st.markdown("**Optional: word this draft with AI**")
+            st.caption(
+                "This sends the ticket text to Anthropic, an outside service, with "
+                "the possible causes and customer steps from the guide. The log and "
+                "the customer name field are not sent. Common formats of passwords, "
+                "keys and email addresses are hidden first, but names, phone, ID, "
+                "card and account numbers in the ticket are not. Use made-up tickets "
+                f"only. Each reply costs an estimated {TYPICAL_COST}, charged to your "
+                "Anthropic account."
+            )
+            full = state["requests"] >= MAX_AI_REQUESTS
+
+            if st.button(
+                "Send ticket and write with AI", key=f"ai_{report_id}", disabled=full
+            ) and not full:
+                # Counted even if it fails, because it can still cost money.
+                state["requests"] += 1
+                try:
+                    with st.spinner("Waiting for the AI reply..."):
+                        body = write_ai_body(reply, report, api_key)
+                        # Saved before any other call to Streamlit. If the user did
+                        # something while waiting, Streamlit stops this run there,
+                        # and a reply that was paid for would be lost.
+                        versions.append({
+                            "body": body, "written_by": f"AI ({MODEL}) and template"
+                        })
+                        state["shown"] = len(versions) - 1
+                except ReplyError as error:
+                    st.warning(f"{error} The draft below has not changed.")
+                except Exception:
+                    logging.exception("The AI reply failed")
+                    st.warning(
+                        "The AI reply failed, so the draft below has not changed. "
+                        "The terminal has the details."
+                    )
+                else:
+                    st.rerun()
+            if full:
+                st.caption(f"The limit of {MAX_AI_REQUESTS} AI requests for a draft is reached.")
+
+    if len(versions) > 1:
+        state["shown"] = st.selectbox(
+            "Version of the draft",
+            range(len(versions)),
+            index=state["shown"],
+            format_func=lambda number: (
+                f"{number + 1}: {'AI' if number else 'Template'}"
+            ),
+            help="Each version keeps your edits. The report uses the one shown here.",
+            # A new version resets the choice to the newest one.
+            key=f"version_{report_id}_{len(versions)}",
+        )
+
+    reply.update(versions[state["shown"]])
+
+    if reply["written_by"] != TEMPLATE_AUTHOR:
+        st.info(
+            "An AI model wrote the opening and the explanation, and chose which "
+            "steps of the guide to include. It can be wrong, or be misled by text in "
+            "the ticket. Check it against the ticket and the guide."
+        )
+
+    return state["shown"]
+
+
+def show_response(reply, report):
     """Show an editable draft. Edits are saved in the reply, and so in its report."""
 
+    report_id = report["report_id"]
     st.subheader("Suggested support response")
     st.warning(
         "This response is not sent automatically. A person must check every "
         "statement and fill in the [bracketed] parts before sending it.",
         title=reply["status"],
     )
+
+    version = show_ai_option(reply, report)
 
     subject = st.text_input(
         "Subject",
@@ -372,7 +522,7 @@ def show_response(reply, report_id):
         "Edit the draft",
         value=reply["body"],
         height=360,
-        key=f"reply_{report_id}",
+        key=reply_box_key(report_id, version),
     )
     reply["body"] = clean_text(body, "the draft")
 

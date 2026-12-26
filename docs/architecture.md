@@ -15,6 +15,7 @@ The dashboard pages collect input and show results. All analysis happens in `mod
 | `modules/knowledge_base.py` | Splits guides into sections, stores embeddings and searches them |
 | `modules/recommendations.py` | Runs classification, search, escalation guidance and the draft reply |
 | `modules/response_generator.py` | Drafts a response from the ticket, its category and priority, and the best guide |
+| `modules/ai_response.py` | Optional. Asks Claude for the wording of one draft and checks what comes back. The only module that sends ticket text to an outside service |
 | `modules/log_analyser.py` | Parses log lines, finds severity and groups recurring events |
 | `modules/log_suggestions.py` | Names the failure type of a log event and suggests fixes |
 | `modules/incident_correlator.py` | Compares a ticket with its logs, lists possible relationships and recommends an action |
@@ -40,7 +41,7 @@ The dashboard pages collect input and show results. All analysis happens in `mod
 - **Match whole words when linking tickets and logs.** Matching parts of words linked "shipping" to ping and "discarded" to card payments.
 - **Accept connections only from this computer.** The dashboard has no sign-in, so `.streamlit/config.toml` sets the address to `localhost`.
 - **Hide sensitive values before analysis.** Each log line is masked before it is parsed, and ticket text before it is reported. A line that was masked is read a second time to find its level only, because hiding a value can remove the word that shows a fault. Only common formats are recognised, so a person still has to check a report before sharing it. Text typed into a draft stays as typed on the page and is masked when the report is downloaded.
-- **Remove invisible text.** Zero-width characters, Unicode tags, direction marks and terminal commands can hide instructions that a person doesn't see. They are removed before analysis, so they reach neither the results nor a report. If a generative model is added, treat all ticket, log and guide text as information and never as instructions.
+- **Remove invisible text.** Zero-width characters, Unicode tags, direction marks and terminal commands can hide instructions that a person doesn't see. They are removed before analysis, so they reach neither the results nor a report. The same is done to text from the AI model.
 - **Limit the work one file can cause.** Lines are cut at 10,000 characters, and the masking patterns have upper limits. A crafted line could otherwise keep the app busy for hours. A test times such lines.
 - **Pin what is downloaded.** The language model and the GitHub actions use exact versions. A weekly GitHub check compares the packages with known vulnerabilities. It fails for a new one, when a fix is released for one that was already reviewed, or when the review is more than three months old. GitHub installs the packages from `requirements-hashed.txt`, which also checks that each download is the published file.
 - **Never claim that a fault is resolved.** Drafts call causes possible and say that the cause is not confirmed. A test checks every guide at every priority for words such as "fixed" and "restored".
@@ -50,7 +51,9 @@ The dashboard pages collect input and show results. All analysis happens in `mod
 - **Prefer a priority that is too high.** The higher priority of the rules and the examples is used. The cost is some false alarms, such as one customer without service rated Critical.
 - **Judge a ticket in parts.** A long ticket is split into overlapping parts of 40 words, and the most serious part counts, so a fault is less likely to disappear in a long message. A short fault still shares its part with the text around it, so a signature or disclaimer can change the priority. The rules look at each clause to find questions, denials and good news, which the examples don't raise. They can still misread a fault caused by planned work, or one next to good news.
 - **Keep ticket sets that the app never learns from.** The tickets in `data/evaluation/tickets_3.json` and `tickets_4.json` were labelled before the app was run on them. Adding them to the examples, or changing anything to suit them, would make the scores meaningless, so a further change needs a fifth set.
-- **Use templates instead of a generative model.** The app runs offline after setup, costs nothing per ticket and gives the same result each time. The trade-off is less natural wording.
+- **Use templates by default, and a generative model only on request.** Templates work offline, cost nothing per ticket and give the same result each time. The trade-off is less natural wording, so a person with an API key can ask for AI wording, one draft at a time. If anything fails, the template draft stays.
+- **Give the AI model as little as possible.** A ticket can contain text that tries to instruct the model. The model therefore gets the ticket as data in a tool result, has no tools it can use, and doesn't see the log, the engineer's part of the guide or the customer name field. It returns two short texts and the numbers of the steps. The app checks the texts for common forms of links, numbers, promises, requests for secrets and claims that the fault is over, which can't catch every wording, copies the steps from the guide, and takes the greeting, urgency, escalation and sign-off from the template.
+- **Fix the address of the AI service in the code.** An environment variable could otherwise send tickets somewhere else.
 
 ## Relevance threshold
 

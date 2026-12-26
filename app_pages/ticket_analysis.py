@@ -29,7 +29,7 @@ if result:
     st.markdown(f"**Escalation:** {result['escalation']}")
 
     show_recommendations(result["recommendations"])
-    show_response(result["suggested_response"], report["report_id"])
+    show_response(report["suggested_response"], report)
 
     st.subheader("Incident report")
     download_json("Download incident report (JSON)", report, "download_ticket_report")

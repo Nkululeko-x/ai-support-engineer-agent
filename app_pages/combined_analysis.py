@@ -117,7 +117,7 @@ if report:
     )
     show_suggestions(report["log_analysis"]["suggestions"])
     show_recommendations(report["troubleshooting_recommendations"])
-    show_response(report["suggested_response"], report["report_id"])
+    show_response(report["suggested_response"], report)
 
     download_json(
         "Download consolidated report (JSON)", report, "download_combined_report"

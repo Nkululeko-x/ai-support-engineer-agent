@@ -33,4 +33,5 @@ choice = st.selectbox(
     key="response_choice",
 )
 
-show_response(drafts[choice]["report"]["suggested_response"], choice)
+report = drafts[choice]["report"]
+show_response(report["suggested_response"], report)

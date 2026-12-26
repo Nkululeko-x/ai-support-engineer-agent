@@ -1,6 +1,7 @@
 import streamlit as st
 
 st.session_state.setdefault("history", [])
+st.session_state.setdefault("ai_replies", {})
 st.session_state.setdefault("ticket_result", None)
 st.session_state.setdefault("log_result", None)
 st.session_state.setdefault("combined_result", None)
@@ -68,5 +69,6 @@ page.run()
 st.divider()
 st.caption(
     "AI Support Engineer Agent. Portfolio prototype that runs on this computer. "
+    "A ticket leaves it only if you add an API key and ask for an AI reply. "
     "Use synthetic data only."
 )

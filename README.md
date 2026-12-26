@@ -21,7 +21,7 @@ This project puts those steps in one place. It does the first pass and shows its
 | **Log analysis** | Finds severity, repeated errors and failure types (network, authentication, application, database or infrastructure), and suggests fixes |
 | **Combined analysis** | Compares a ticket with its log and builds one report with correlated findings and a recommended action |
 | **Knowledge base** | Searches 25 troubleshooting issues by meaning and shows the source file of each result |
-| **Support responses** | Drafts a response that a person must review before sending |
+| **Support responses** | Drafts a response that a person must review before sending. [AI wording](#optional-ai-written-replies) is optional |
 | **Incident reports** | Lists, filters and opens the reports from the session |
 
 Reports download as JSON. Log entries and history also download as CSV.
@@ -58,7 +58,9 @@ ChromaDB returns distances, and the app shows `1 - distance` as a similarity sco
 | Medium | Something works badly or not as it should, or there is a problem with a payment, an account, an order or equipment |
 | Low | A question, a request or a comment. Nothing is broken |
 
-**Everything else uses rules.** Log severity, suggested fixes and links between tickets and logs come from keywords and patterns. Responses are templates filled with the customer steps of the best guide and the causes it marks as safe to share. Rules are easy to test and explain, and they can't invent a troubleshooting step. No text is sent to an online AI service.
+**Everything else uses rules.** Log severity, suggested fixes and links between tickets and logs come from keywords and patterns. Responses are templates filled with the customer steps of the best guide and the causes it marks as safe to share. Rules are easy to test and explain, and they can't invent a troubleshooting step.
+
+**An online AI model is optional and off.** Without an API key, no ticket, log or draft leaves your computer. With a key, you can ask Claude to word one draft at a time, as described below.
 
 ### Accuracy
 
@@ -88,6 +90,7 @@ The second check is the 37 queries in `tests/test_search_relevance.py`. The corr
 | Sentence Transformers | Text embeddings on the local computer |
 | ChromaDB | Storing and searching embeddings |
 | pandas | Tables |
+| Anthropic SDK | Optional AI wording of replies |
 | unittest | Automated tests |
 
 ## Install
@@ -119,13 +122,34 @@ Open <http://localhost:8501>. The first search downloads the language model from
 
 To try it, open **Combined analysis**, enter "Customer reports intermittent internet connection and frequent disconnections." and upload [data/tickets/sample_logs.txt](data/tickets/sample_logs.txt). [This is the report it produces](docs/examples/consolidated_report.json).
 
+## Optional AI-written replies
+
+Drafts come from templates. If you want more natural wording, the app can ask Claude, an online AI model from Anthropic, to write the opening and the explanation of a reply and to choose which steps of the guide fit. This needs your own Anthropic API key and credit.
+
+1. Copy `.env.example` to `.env`:
+
+   ```powershell
+   Copy-Item .env.example .env
+   ```
+
+2. Put your key after `ANTHROPIC_API_KEY=` in `.env`. Git ignores that file. Never put the key anywhere else in this folder. If you already have an `ANTHROPIC_API_KEY` environment variable, the app uses that one.
+3. Restart the dashboard. Each draft now has a **Send ticket and write with AI** button.
+
+**What is sent:** the ticket text, its category, and the possible causes and customer steps of the matching guide, to `api.anthropic.com`. Nothing is sent until you press the button. The log and the customer name field are never sent. Common formats of passwords, keys and email addresses are hidden first, but names, phone, ID, card and account numbers in the ticket are not, so use made-up tickets only. Anthropic keeps requests to this model for 30 days.
+
+**What it costs:** an estimated 1 to 5 US cents for each reply, charged to your Anthropic account. This is calculated from the prices in December 2026 and has not been measured. The app allows 5 AI requests for each draft, and counts those that fail or are refused. Set a spending limit in the Claude Console.
+
+**What the AI can't do:** send a reply, close a ticket, or change the category or priority. It has no tools, and the steps are copied from the guide, so it can't add one. The app refuses common forms of links, long numbers, promises, requests for passwords and claims that the fault is fixed, and then keeps the draft you had. These checks can't catch every wording, and a ticket can mislead the model, so read every reply before you use it. Every version of a draft is kept with your edits until you clear the history or close the tab.
+
+The automated tests use a simulated model. The option has not been tried with a real key yet.
+
 ## Run the tests
 
 ```powershell
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-The 233 tests cover the analysis modules, ticket sorting, the accuracy check, the security checks and every dashboard page. They include empty tickets and logs, unknown severity labels, malformed entries, very long tickets, invalid uploads, unrelated searches and missing guides. The search quality tests are skipped if the language model has not been downloaded yet.
+The 263 tests cover the analysis modules, ticket sorting, the AI option with a simulated model, the accuracy check, the security checks and every dashboard page. They include empty tickets and logs, unknown severity labels, malformed entries, very long tickets, invalid uploads, unrelated searches and missing guides. The search quality tests are skipped if the language model has not been downloaded yet.
 
 ## Screenshots
 

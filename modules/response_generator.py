@@ -1,6 +1,7 @@
 """Draft support responses built from templates and knowledge-base guidance.
 
-No language model writes these responses, and nothing is sent automatically.
+The wording comes from templates. modules/ai_response.py can supply other wording
+for two sentences, if a person asks for it. Nothing is sent automatically.
 Every draft must be read and completed by a person: text in [square brackets]
 marks what the reviewer has to fill in.
 """
@@ -12,6 +13,7 @@ from modules.masking import mask_sensitive
 from modules.utils import SIGN_IN, drop_denied_outage
 
 REVIEW_STATUS = "Draft - requires human review"
+TEMPLATE_AUTHOR = "Template"
 
 MAX_STEPS = 5
 MAX_CAUSES = 3
@@ -113,7 +115,7 @@ def _join(items):
     return f"{', '.join(items[:-1])} or {items[-1]}"
 
 
-def _describe_findings(document, related_log_events):
+def _describe_findings(document, related_log_events, explanation=None):
     """Explain what is known so far without presenting a cause as confirmed.
 
     "Possible causes" in a guide is written for engineers and can name internal
@@ -123,7 +125,9 @@ def _describe_findings(document, related_log_events):
     causes = section_lines(document, "Causes to share with the customer")
     causes = [_lower_first(cause) for cause in causes[:MAX_CAUSES]]
 
-    if causes:
+    if explanation:
+        findings = explanation
+    elif causes:
         noun = "this possible cause" if len(causes) == 1 else "these possible causes"
         findings = (
             "Our first review, based on the details in your report, points to "
@@ -154,10 +158,14 @@ def generate_response(
     recommendations,
     customer_name="",
     related_log_events=False,
+    wording=None,
+    written_by=TEMPLATE_AUTHOR,
 ):
     """Create a draft customer response for a ticket.
 
-    recommendations are knowledge-base results, best match first.
+    recommendations are knowledge-base results, best match first. wording replaces
+    the opening, the explanation and the choice of steps. Everything else, such as
+    the escalation and the sign-off, always comes from the template.
     """
 
     category = classification.get("category")
@@ -170,6 +178,11 @@ def generate_response(
     best = recommendations[0] if recommendations else None
     document = best["document"] if best else ""
     steps = section_lines(document, "Customer steps")[:MAX_STEPS]
+    opening = explanation = None
+
+    if wording:
+        opening, explanation = wording["opening"], wording["explanation"]
+        steps = wording["steps"]
 
     if steps:
         step_text = f"{STEP_INTROS[priority]}\n" + "\n".join(
@@ -181,7 +194,10 @@ def generate_response(
             "were doing at the time, and the exact wording of any error message."
         )
 
-    issue = _describe_issue(str(description or ""), category)
+    if not opening:
+        issue = _describe_issue(str(description or ""), category)
+        opening = f"Thank you for reporting {issue}."
+
     name = mask_sensitive(" ".join(customer_name.split())) or "[customer name]"
 
     return {
@@ -192,11 +208,14 @@ def generate_response(
         ),
         "body": "\n\n".join([
             f"Dear {name},",
-            f"Thank you for reporting {issue}.{URGENCY[priority]}",
-            _describe_findings(document, related_log_events),
+            f"{opening}{URGENCY[priority]}",
+            _describe_findings(document, related_log_events, explanation),
             step_text,
             ESCALATION[priority],
             "Kind regards,\n[agent name]\nTechnical Support",
         ]),
         "source": best["source"] if best else None,
+        "guide": best["title"] if best else None,
+        "customer_name": name,
+        "written_by": written_by,
     }

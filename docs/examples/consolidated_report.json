@@ -194,6 +194,9 @@
     "priority": "High",
     "subject": "Your internet connection - [ticket number]",
     "body": "Dear [customer name],\n\nThank you for reporting the intermittent connectivity issue. We are sorry for the disruption and are treating this as a high priority.\n\nOur first review, based on the details in your report, points to these possible causes: loose or damaged fibre cable, router instability or wireless interference. Our system logs also show events that may be connected, and these need to be checked. We have not confirmed the cause yet.\n\nThese steps will help us find the cause quickly:\n1. Note the times when the connection drops and how long each drop lasts.\n2. Connect one device to the router with a network cable and check whether it also drops.\n3. Check that the fibre cable is firmly connected and is not bent or damaged.\n\nIf these steps do not help, we will escalate your case to our technical team as a priority. We will contact you by [time of next update].\n\nKind regards,\n[agent name]\nTechnical Support",
-    "source": "connectivity_troubleshooting.txt"
+    "source": "connectivity_troubleshooting.txt",
+    "guide": "Intermittent internet connection",
+    "customer_name": "[customer name]",
+    "written_by": "Template"
   }
 }

@@ -21,6 +21,10 @@ class TestDashboard(unittest.TestCase):
         patcher = patch("modules.dashboard.load_engine", return_value=self.engine)
         self.load_engine = patcher.start()
         self.addCleanup(patcher.stop)
+        # A key on this computer must not change these tests.
+        no_key = patch("modules.dashboard.find_api_key", return_value="")
+        no_key.start()
+        self.addCleanup(no_key.stop)
         self.app = AppTest.from_file(str(ROOT / "app.py"), default_timeout=60).run()
 
     def open(self, page):
