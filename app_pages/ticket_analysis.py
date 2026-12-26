@@ -7,7 +7,7 @@ from modules.dashboard import (
     download_json,
     get_engine,
     show_recommendations,
-    show_reply,
+    show_response,
 )
 from modules.incident_report import generate_incident_report
 from modules.validation import MAX_TICKET_LENGTH, validate_ticket
@@ -55,7 +55,7 @@ if submitted:
                     result["classification"],
                     result["recommendations"],
                     result["escalation"],
-                    result["suggested_reply"],
+                    result["suggested_response"],
                 )
         except Exception:
             logging.exception("Ticket analysis failed")
@@ -80,7 +80,7 @@ if result:
     st.markdown(f"**Escalation:** {result['escalation']}")
 
     show_recommendations(result["recommendations"])
-    show_reply(result["suggested_reply"], report["report_id"])
+    show_response(result["suggested_response"], report["report_id"])
 
     st.subheader("Incident report")
     download_json("Download incident report (JSON)", report, "download_ticket_report")

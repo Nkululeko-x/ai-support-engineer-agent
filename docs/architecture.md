@@ -16,8 +16,8 @@ The dashboard pages collect input and show results. All analysis happens in `mod
 | `modules/response_generator.py` | Drafts a response from the ticket, its category and priority, and the best guide |
 | `modules/log_analyser.py` | Parses log lines, finds severity and groups recurring events |
 | `modules/log_suggestions.py` | Names the failure type of a log event and suggests fixes |
-| `modules/combined_analysis.py` | Connects a ticket with its logs and builds one report |
-| `modules/incident_report.py` | Builds the report for a single ticket |
+| `modules/incident_correlator.py` | Compares a ticket with its logs, lists possible relationships and recommends an action |
+| `modules/incident_report.py` | Builds the ticket report and the consolidated report |
 | `modules/utils.py` | Report IDs, severity order and CSV export |
 
 ## Data flow

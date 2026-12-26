@@ -1,26 +1,116 @@
 {
-  "report_id": "CIR-20261226142831-96FC",
-  "created_at": "2026-12-26T14:28:31.372425+00:00",
+  "report_id": "CIR-20261226144336-344C",
+  "created_at": "2026-12-26T14:43:36.483854+00:00",
   "status": "Open",
   "severity": "Critical",
   "severity_reason": "Highest of ticket priority (Medium) and log severity (Critical).",
-  "incident_description": "Customer reports intermittent internet connection and frequent disconnections.",
-  "category": "Connectivity",
-  "ticket_priority": "Medium",
-  "log_severity": "Critical",
-  "log_report_id": "LOG-20261226142831-5D61",
-  "log_counts": {
-    "total": 6,
-    "critical": 1,
-    "error": 2,
-    "warning": 1
+  "ticket": {
+    "description": "Customer reports intermittent internet connection and frequent disconnections.",
+    "category": "Connectivity",
+    "priority": "Medium",
+    "classification_method": "Rule-based"
   },
-  "findings": [
-    "The ticket was classified as Connectivity with Medium priority.",
-    "The logs contain 1 critical, 2 error and 1 warning entries out of 6.",
-    "\"Router connection failed\" occurred 2 times.",
-    "Likely connection: Internet or WAN connection. The ticket mentions connection, disconnections, internet, and the logs show Router connection failed.",
-    "Possible connection: Slow network or packet loss. The ticket mentions intermittent, and the logs show High network latency detected."
+  "log_analysis": {
+    "report_id": "LOG-20261226144336-4532",
+    "severity": "Critical",
+    "total_logs": 6,
+    "critical_count": 1,
+    "error_count": 2,
+    "warning_count": 1,
+    "info_count": 2,
+    "unclassified_count": 0,
+    "repeated_errors": [
+      {
+        "error": "Router connection failed",
+        "count": 2
+      }
+    ],
+    "patterns": [
+      {
+        "level": "critical",
+        "pattern": "Network service outage detected",
+        "example": "Network service outage detected",
+        "count": 1,
+        "first_seen": "2026-12-26 09:03:10",
+        "last_seen": "2026-12-26 09:03:10",
+        "line_numbers": [
+          5
+        ]
+      },
+      {
+        "level": "error",
+        "pattern": "Router connection failed",
+        "example": "Router connection failed",
+        "count": 2,
+        "first_seen": "2026-12-26 09:02:15",
+        "last_seen": "2026-12-26 09:02:30",
+        "line_numbers": [
+          3,
+          4
+        ]
+      },
+      {
+        "level": "warning",
+        "pattern": "High network latency detected",
+        "example": "High network latency detected",
+        "count": 1,
+        "first_seen": "2026-12-26 09:01:12",
+        "last_seen": "2026-12-26 09:01:12",
+        "line_numbers": [
+          2
+        ]
+      }
+    ],
+    "suggestions": [
+      {
+        "area": "Network outage",
+        "failure_type": "Network",
+        "level": "critical",
+        "actions": [
+          "Confirm which sites and customers are affected.",
+          "Check network monitoring, power and recent network changes.",
+          "Open a major incident if more than one customer is affected."
+        ],
+        "evidence": [
+          "Network service outage detected"
+        ],
+        "event_count": 1
+      },
+      {
+        "area": "Router or WAN connection",
+        "failure_type": "Network",
+        "level": "error",
+        "actions": [
+          "Check connectivity to the router with ping and traceroute.",
+          "Check the device status: power, uptime and WAN link.",
+          "Review network monitoring for related alerts.",
+          "Review router configuration and firmware changes."
+        ],
+        "evidence": [
+          "Router connection failed"
+        ],
+        "event_count": 2
+      },
+      {
+        "area": "Latency or packet loss",
+        "failure_type": "Network",
+        "level": "warning",
+        "actions": [
+          "Run ping and traceroute to find where the delay or loss starts.",
+          "Check link utilisation and interface error counters."
+        ],
+        "evidence": [
+          "High network latency detected"
+        ],
+        "event_count": 1
+      }
+    ]
+  },
+  "correlated_findings": [
+    "Single critical: \"Network service outage detected\".",
+    "Repeated error: \"Router connection failed\" (2 times).",
+    "Single warning: \"High network latency detected\".",
+    "Connectivity symptoms are consistent with the log evidence. This is a possible relationship. The root cause has not been proven."
   ],
   "connections": [
     {
@@ -50,43 +140,8 @@
       "event_count": 1
     }
   ],
-  "log_patterns": [
-    {
-      "level": "critical",
-      "pattern": "Network service outage detected",
-      "example": "Network service outage detected",
-      "count": 1,
-      "first_seen": "2026-12-26 09:03:10",
-      "last_seen": "2026-12-26 09:03:10",
-      "line_numbers": [
-        5
-      ]
-    },
-    {
-      "level": "error",
-      "pattern": "Router connection failed",
-      "example": "Router connection failed",
-      "count": 2,
-      "first_seen": "2026-12-26 09:02:15",
-      "last_seen": "2026-12-26 09:02:30",
-      "line_numbers": [
-        3,
-        4
-      ]
-    },
-    {
-      "level": "warning",
-      "pattern": "High network latency detected",
-      "example": "High network latency detected",
-      "count": 1,
-      "first_seen": "2026-12-26 09:01:12",
-      "last_seen": "2026-12-26 09:01:12",
-      "line_numbers": [
-        2
-      ]
-    }
-  ],
-  "recommendations": [
+  "recommended_action": "Investigate router connectivity and network performance. Escalate immediately.",
+  "troubleshooting_recommendations": [
     {
       "document": "Issue: High latency or packet loss\n\nSymptoms:\n- High ping, lag in games, choppy voice and video calls\n- Monitoring reports high network latency or dropped packets\n\nPossible causes:\n- Congested uplink\n- Faulty cable, port or optical module\n- Suboptimal routing\n- Overloaded router CPU\n\nDiagnostic checks:\n1. Run ping and traceroute tests to find the hop where loss or latency starts.\n2. Compare results at busy and quiet times to identify congestion.\n3. Check interface error counters and duplex settings.\n4. Review uplink utilisation and router CPU load.\n\nTroubleshooting steps:\n1. Replace faulty cables or optical modules.\n2. Correct speed and duplex mismatches.\n3. Move traffic away from a congested link where an alternative exists.\n\nCustomer steps:\n1. Test using a device connected to the router with a network cable.\n2. Close downloads, backups and streaming on other devices.\n3. Send us the time of day when the delay is worst.\n\nEscalation:\nEscalate to Network Operations if loss starts inside the provider network or affects several customers.",
       "title": "High latency or packet loss",
@@ -133,52 +188,8 @@
       "matched_on": "Ticket"
     }
   ],
-  "log_suggestions": [
-    {
-      "area": "Network outage",
-      "failure_type": "Network",
-      "level": "critical",
-      "actions": [
-        "Confirm which sites and customers are affected.",
-        "Check network monitoring, power and recent network changes.",
-        "Open a major incident if more than one customer is affected."
-      ],
-      "evidence": [
-        "Network service outage detected"
-      ],
-      "event_count": 1
-    },
-    {
-      "area": "Router or WAN connection",
-      "failure_type": "Network",
-      "level": "error",
-      "actions": [
-        "Check connectivity to the router with ping and traceroute.",
-        "Check the device status: power, uptime and WAN link.",
-        "Review network monitoring for related alerts.",
-        "Review router configuration and firmware changes."
-      ],
-      "evidence": [
-        "Router connection failed"
-      ],
-      "event_count": 2
-    },
-    {
-      "area": "Latency or packet loss",
-      "failure_type": "Network",
-      "level": "warning",
-      "actions": [
-        "Run ping and traceroute to find where the delay or loss starts.",
-        "Check link utilisation and interface error counters."
-      ],
-      "evidence": [
-        "High network latency detected"
-      ],
-      "event_count": 1
-    }
-  ],
   "escalation_guidance": "Escalate immediately to the appropriate incident management or Network Operations team.",
-  "suggested_reply": {
+  "suggested_response": {
     "status": "Draft - requires human review",
     "priority": "High",
     "subject": "Your internet connection - [ticket number]",

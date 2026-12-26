@@ -125,11 +125,11 @@ def show_recommendations(recommendations):
             st.text(item["document"])
 
 
-def show_reply(reply, report_id):
-    st.subheader("Suggested reply")
+def show_response(reply, report_id):
+    st.subheader("Suggested support response")
     st.warning(
-        "Check every statement and fill in the [bracketed] parts before you "
-        "send this reply.",
+        "This response is not sent automatically. A person must check every "
+        "statement and fill in the [bracketed] parts before sending it.",
         title=reply["status"],
     )
 

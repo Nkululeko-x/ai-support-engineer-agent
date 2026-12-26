@@ -2,14 +2,14 @@ import logging
 
 import streamlit as st
 
-from modules.combined_analysis import analyse_incident
+from modules.incident_correlator import analyse_incident
 from modules.dashboard import (
     add_history,
     download_json,
     get_engine,
     show_patterns,
     show_recommendations,
-    show_reply,
+    show_response,
     show_suggestions,
     upload_log,
 )
@@ -75,16 +75,19 @@ if report:
     st.subheader("Consolidated incident report")
     with st.container(horizontal=True):
         st.metric("Overall severity", report["severity"], border=True)
-        st.metric("Ticket priority", report["ticket_priority"], border=True)
-        st.metric("Log severity", report["log_severity"], border=True)
-        st.metric("Category", report["category"], border=True)
+        st.metric("Ticket priority", report["ticket"]["priority"], border=True)
+        st.metric("Log severity", report["log_analysis"]["severity"], border=True)
+        st.metric("Status", report["status"], border=True)
+        st.metric("Category", report["ticket"]["category"], border=True)
     st.caption(report["severity_reason"])
     st.markdown(f"**Escalation:** {report['escalation_guidance']}")
 
-    st.subheader("Findings")
-    for finding in report["findings"]:
+    st.subheader("Correlated findings")
+    for finding in report["correlated_findings"]:
         # Plain text, because findings quote the uploaded log.
         st.text(f"\u2022 {finding}")
+
+    st.markdown(f"**Recommended action:** {report['recommended_action']}")
 
     st.subheader("Possible connections")
     if report["connections"]:
@@ -103,10 +106,10 @@ if report:
             "and time."
         )
 
-    show_patterns(report["log_patterns"])
-    show_suggestions(report["log_suggestions"])
-    show_recommendations(report["recommendations"])
-    show_reply(report["suggested_reply"], report["report_id"])
+    show_patterns(report["log_analysis"]["patterns"])
+    show_suggestions(report["log_analysis"]["suggestions"])
+    show_recommendations(report["troubleshooting_recommendations"])
+    show_response(report["suggested_response"], report["report_id"])
 
     download_json(
         "Download consolidated report (JSON)", report, "download_combined_report"

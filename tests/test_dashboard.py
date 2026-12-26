@@ -43,6 +43,11 @@ class TestDashboard(unittest.TestCase):
         self.assertEqual(self.metrics()["Category"], "Connectivity")
         self.assertEqual(self.metrics()["Priority"], "Medium")
         self.assertIn("Dear [customer name]", self.app.code[0].value)
+        self.assertIn(
+            "Suggested support response",
+            [item.value for item in self.app.subheader],
+        )
+        self.assertIn("A person must check", self.app.warning[0].value)
         self.assertTrue(
             any("test_guide.txt" in item.value for item in self.app.caption)
         )
@@ -122,7 +127,7 @@ class TestDashboard(unittest.TestCase):
         self.assertEqual(self.metrics()["Overall severity"], "Critical")
         self.assertEqual(self.metrics()["Ticket priority"], "Medium")
         self.assertTrue(
-            any("Likely connection" in item.value for item in self.app.text)
+            any("symptoms are consistent" in item.value for item in self.app.text)
         )
 
 

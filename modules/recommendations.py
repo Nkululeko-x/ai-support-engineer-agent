@@ -38,7 +38,7 @@ class RecommendationEngine:
             "classification": classification,
             "recommendations": recommendations,
             "escalation": ESCALATION_GUIDANCE[classification["priority"]],
-            "suggested_reply": generate_response(
+            "suggested_response": generate_response(
                 ticket.get("description"),
                 classification,
                 recommendations,
@@ -74,4 +74,4 @@ if __name__ == "__main__":
     print(result["escalation"])
 
     print("\nSUGGESTED REPLY")
-    print(result["suggested_reply"]["body"])
+    print(result["suggested_response"]["body"])

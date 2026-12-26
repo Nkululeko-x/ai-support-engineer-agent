@@ -3,7 +3,7 @@ from modules.utils import make_report_id, utc_now
 
 
 def generate_incident_report(
-    ticket, classification, recommendations, escalation, suggested_reply=None
+    ticket, classification, recommendations, escalation, suggested_response=None
 ):
     """Generate a structured technical incident report."""
 
@@ -28,11 +28,59 @@ def generate_incident_report(
             for item in recommendations
         ],
         "escalation_guidance": escalation,
-        "suggested_reply": suggested_reply,
+        "suggested_response": suggested_response,
         "status": "Open"
     }
 
     return report
+
+
+def generate_consolidated_report(
+    description,
+    classification,
+    logs,
+    correlation,
+    recommendations,
+    escalation,
+    suggested_response,
+):
+    """Generate one report from a ticket, its logs and their correlation."""
+
+    return {
+        "report_id": make_report_id("CIR"),
+        "created_at": utc_now().isoformat(),
+        "status": "Open",
+        "severity": correlation["severity"],
+        "severity_reason": correlation["severity_reason"],
+        "ticket": {
+            "description": description,
+            "category": classification["category"],
+            "priority": classification["priority"],
+            "classification_method": classification["classification_method"],
+        },
+        "log_analysis": {
+            key: logs[key]
+            for key in (
+                "report_id",
+                "severity",
+                "total_logs",
+                "critical_count",
+                "error_count",
+                "warning_count",
+                "info_count",
+                "unclassified_count",
+                "repeated_errors",
+                "patterns",
+                "suggestions",
+            )
+        },
+        "correlated_findings": correlation["findings"],
+        "connections": correlation["connections"],
+        "recommended_action": correlation["recommended_action"],
+        "troubleshooting_recommendations": recommendations,
+        "escalation_guidance": escalation,
+        "suggested_response": suggested_response,
+    }
 
 
 def display_incident_report(report):

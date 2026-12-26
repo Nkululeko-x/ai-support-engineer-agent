@@ -15,7 +15,7 @@ class TestRecommendationEngine(unittest.TestCase):
         result = self.analyse("Intermittent connection")
         self.assertEqual(
             set(result),
-            {"classification", "recommendations", "escalation", "suggested_reply"},
+            {"classification", "recommendations", "escalation", "suggested_response"},
         )
         self.assertEqual(self.knowledge_base.queries, ["Intermittent connection"])
         self.assertEqual(result["recommendations"][0]["source"], "test_guide.txt")
@@ -36,7 +36,7 @@ class TestRecommendationEngine(unittest.TestCase):
     def test_no_matches(self):
         result = self.analyse("Something unusual", matches=[])
         self.assertEqual(result["recommendations"], [])
-        self.assertIsNone(result["suggested_reply"]["source"])
+        self.assertIsNone(result["suggested_response"]["source"])
 
     def test_missing_description(self):
         result = RecommendationEngine(FakeKnowledgeBase([])).analyse_ticket({})
