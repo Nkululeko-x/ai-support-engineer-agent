@@ -314,6 +314,8 @@ class LogAnalyser:
         """
 
         entries = []
+        # The lines of the newest entry. Joining them once keeps long entries fast.
+        raw_lines = []
 
         for number, line in enumerate(log_lines, start=1):
             if not line.strip():
@@ -334,9 +336,17 @@ class LogAnalyser:
             )
 
             if is_continuation:
-                entries[-1]["raw"] += "\n" + line.rstrip()
-            else:
-                entries.append(entry)
+                raw_lines.append(line.rstrip())
+                continue
+
+            if len(raw_lines) > 1:
+                entries[-1]["raw"] = "\n".join(raw_lines)
+
+            entries.append(entry)
+            raw_lines = [entry["raw"]]
+
+        if len(raw_lines) > 1:
+            entries[-1]["raw"] = "\n".join(raw_lines)
 
         return entries
 

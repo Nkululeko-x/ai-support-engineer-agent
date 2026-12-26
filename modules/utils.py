@@ -48,12 +48,19 @@ def highest_severity(*severities):
     return max(known, key=SEVERITY_ORDER.index, default="Low")
 
 
+# Some spreadsheet settings start a new cell at a semicolon or tab, and quotes
+# don't always prevent it, so a formula there needs the same protection.
+CELL_START = re.compile(r"([;\t\r\n])(?=[ \"]*[=+\-@])")
+
+
 def _safe_cell(value):
     """Stop spreadsheet programs from running log or ticket text as a formula."""
 
-    if isinstance(value, str) and value.lstrip().startswith(("=", "+", "-", "@")):
-        return "'" + value
-    return value
+    if not isinstance(value, str):
+        return value
+    if value.lstrip().startswith(("=", "+", "-", "@")):
+        value = "'" + value
+    return CELL_START.sub(r"\1'", value)
 
 
 def rows_to_csv(rows, columns):

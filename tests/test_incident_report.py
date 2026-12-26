@@ -62,6 +62,23 @@ class TestUtils(unittest.TestCase):
         )
         self.assertEqual(csv_text, 'message\n\'=1+1\n"a,""b"""\n')
 
+    def test_csv_blocks_formulas_after_other_separators(self):
+        # Spreadsheet programs in some regions split cells at semicolons.
+        for text, expected in (
+            ("note;=1+1", "note;'=1+1"),
+            ("note; @x;+1", "note;' @x;'+1"),
+            ("note\t-1", "note\t'-1"),
+            ("a=1; b=2", "a=1; b=2"),
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(
+                    rows_to_csv([{"message": text}], ["message"]),
+                    f"message\n{expected}\n",
+                )
+
+        quoted = rows_to_csv([{"message": 'note;"=1+1"'}], ["message"])
+        self.assertEqual(quoted, 'message\n"note;\'""=1+1"""\n')
+
 
 if __name__ == "__main__":
     unittest.main()

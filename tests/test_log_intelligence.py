@@ -252,6 +252,19 @@ class TestPatterns(unittest.TestCase):
         self.assertEqual(result["error_count"], 1)
         self.assertIn("raise TimeoutError", result["error_logs"][0])
 
+    def test_long_stack_traces_are_joined_quickly_and_in_order(self):
+        steps = [f"  step {number} {'x' * 80}" for number in range(40_000)]
+        started = time.perf_counter()
+        entries = self.analyser.parse_logs(
+            ["ERROR First", *steps, "ERROR Second", "  last step"]
+        )
+
+        # Takes under a second. Adding each line to the text took far longer.
+        self.assertLess(time.perf_counter() - started, 10)
+        self.assertEqual(
+            [entry["raw"] for entry in entries],
+            ["\n".join(["ERROR First", *steps]), "ERROR Second\n  last step"],
+        )
 
     def test_indented_problem_below_a_healthy_entry_is_counted(self):
         result = self.analyser.analyse_logs([
