@@ -49,7 +49,7 @@ flowchart LR
 
 ChromaDB returns distances, and the app shows `1 - distance` as a similarity score. The score ranks the guides. It is not a confidence percentage. A result needs a score of at least 0.35, and at least 60% of the best result's score. To use another threshold, set the `KB_MIN_SIMILARITY` environment variable before you start the app.
 
-**Ticket sorting uses the same model with labelled examples.** The app compares a ticket with the 334 examples in [data/ticket_examples.json](data/ticket_examples.json), and a small classifier picks the category and priority that similar examples have. Keyword rules run as well, and the higher of the two priorities is used, because missing a serious fault costs more than checking a small one. A question, or a fault that the customer says is over, is not raised by the examples. To teach the app new wording, add examples to that file and restart the app.
+**Ticket sorting uses the same model with labelled examples.** The app compares a ticket with the 334 examples in [data/ticket_examples.json](data/ticket_examples.json), and a small classifier picks the category and priority that similar examples have. Keyword rules run as well, and the higher of the two priorities is used, because missing a serious fault costs more than checking a small one. A long ticket is judged in parts, and its most serious part counts. The examples don't raise a ticket that only asks a question, denies an outage or says that a fault is over. To teach the app new wording, add examples to that file and restart the app.
 
 | Priority | Meaning |
 | --- | --- |
@@ -62,16 +62,20 @@ ChromaDB returns distances, and the app shows `1 - distance` as a similarity sco
 
 ### Accuracy
 
-The first check uses 60 made-up tickets that were written and labelled before the app was run on them, and that are not among its examples:
+The first check uses made-up tickets that were written and labelled before the app was run on them, and that are not among its examples. These are the results on the newest set of 55:
 
-| Measure on the [third ticket set](data/evaluation/README.md) | Before the sorting fix | Now |
+| Measure on the [fourth ticket set](data/evaluation/README.md) | Before the sorting fix | Now |
 | --- | --- | --- |
-| Correct category for a fault or request | 18 of 50 (36%) | 43 of 50 (86%) |
-| Correct priority for a fault or request | 5 of 50 (10%) | 42 of 50 (84%) |
-| Critical tickets rated Critical | 0 of 10 | 9 of 10 |
-| Search: the correct guide is the first result | 31 of 50 (62%) | 31 of 50 (62%) |
+| Correct category for a fault or request | 22 of 46 (48%) | 41 of 46 (89%) |
+| Correct priority for a fault or request | 5 of 46 (11%) | 42 of 46 (91%) |
+| Critical tickets rated Critical | 0 of 10 | 10 of 10 |
+| Search: the correct guide is the first result | 30 of 46 (65%) | 30 of 46 (65%) |
 
-**Check the category and priority before you act on them.** One critical ticket, about a truck that cut a trunk fibre, was rated Low. Another 7 of the 60 tickets were rated too high. The search found the correct guide for 88% of the first ticket set but for only 62% of this one, which uses more informal wording. Often it returned no guide. The sets are small, and an AI model that had seen the guides and examples wrote them. No person has checked the labels. The [notes on the ticket sets](data/evaluation/README.md) explain them.
+**Check the category and priority before you act on them.** On this set, 2 of the 55 tickets were rated too low and 2 too high, and one Medium ticket was rated Critical. The third set, which was also unseen, gave a lower score: 86% for the category, 84% for the priority, and 9 of 10 critical tickets. The app rated the tenth, about a truck that cut a trunk fibre, Low.
+
+**The search often finds nothing for informal wording.** It found the correct guide for 88% of the first ticket set, but for only 62% to 65% of the two newest ones.
+
+The sets are small. An AI model that had seen the guides, rules and examples wrote them, and no person has checked the labels. The [notes on the ticket sets](data/evaluation/README.md) explain them.
 
 The second check is the 37 queries in `tests/test_search_relevance.py`. The correct guide comes first for 24 of 27 support queries (89%), and all 10 unrelated queries return nothing. The [threshold was chosen](docs/architecture.md#relevance-threshold) using these queries, so this check catches a search that gets worse, but does not measure accuracy.
 
@@ -121,7 +125,7 @@ To try it, open **Combined analysis**, enter "Customer reports intermittent inte
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-The 231 tests cover the analysis modules, ticket sorting, the accuracy check, the security checks and every dashboard page. They include empty tickets and logs, unknown severity labels, malformed entries, very long tickets, invalid uploads, unrelated searches and missing guides. The search quality tests are skipped if the language model has not been downloaded yet.
+The 233 tests cover the analysis modules, ticket sorting, the accuracy check, the security checks and every dashboard page. They include empty tickets and logs, unknown severity labels, malformed entries, very long tickets, invalid uploads, unrelated searches and missing guides. The search quality tests are skipped if the language model has not been downloaded yet.
 
 ## Screenshots
 
@@ -139,7 +143,7 @@ The 231 tests cover the analysis modules, ticket sorting, the accuracy check, th
 
 ## Known limitations
 
-- Category and priority are [wrong for about one ticket in six](#accuracy) and work in English only. A serious fault described in an unusual way can be rated Low. The rules understand a few ways to deny an outage or say that it is resolved, such as "there is no outage", but not every wording.
+- Category and priority are [wrong for some tickets](#accuracy) and work in English only. A serious fault described in an unusual way, or placed next to unrelated text, can be rated Low. The rules understand a few ways to deny an outage or say that it is resolved, such as "there is no outage", but not every wording.
 - Links between a ticket and a log are based on shared topics. They are possible relationships, not proof of the root cause, and timestamps are not compared.
 - A log entry without a level gets one from its wording, which can be wrong. The dashboard marks these entries as "inferred", and warns you when it finds no problems but some entries have no recognisable level.
 - Passwords, tokens, private keys and email addresses in common formats are hidden in results and reports. Unusual formats can be missed, and names and phone numbers are not hidden, so use synthetic data only and check a report before you share it.

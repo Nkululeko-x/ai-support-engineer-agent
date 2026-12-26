@@ -48,7 +48,8 @@ The dashboard pages collect input and show results. All analysis happens in `mod
 - **Ignore filler words in search.** Tickets and guide titles often start with "Customer has". Left in, those words made "Customer has intermittent internet connection" match the "no internet" guide.
 - **Sort by examples, not by more keywords.** Keyword rules tuned on 100 tickets sorted all but a few of those correctly, but rated all 8 critical tickets of the next set too low. A classifier trained on the same model's embeddings handles new wording much better, and new wording is added as an example and not as a pattern.
 - **Prefer a priority that is too high.** The higher priority of the rules and the examples is used. The cost is some false alarms, such as one customer without service rated Critical.
-- **Keep a ticket set that the app never learns from.** The tickets in `data/evaluation/tickets_3.json` were labelled before the app was run on them. Adding them to the examples, or changing anything to suit them, would make the score meaningless, so a further change needs a fourth set.
+- **Judge a ticket in parts.** The most serious part of a long ticket counts, so a greeting or an email signature doesn't hide a fault. A question, a denial or good news keeps a ticket at the priority of the rules only if no other clause may describe a fault.
+- **Keep ticket sets that the app never learns from.** The tickets in `data/evaluation/tickets_3.json` and `tickets_4.json` were labelled before the app was run on them. Adding them to the examples, or changing anything to suit them, would make the scores meaningless, so a further change needs a fifth set.
 - **Use templates instead of a generative model.** The app runs offline after setup, costs nothing per ticket and gives the same result each time. The trade-off is less natural wording.
 
 ## Relevance threshold
