@@ -1,45 +1,55 @@
 # AI Support Engineer Agent
 
-A local dashboard that helps a support engineer work through tickets and technical logs. It classifies a ticket, finds relevant troubleshooting guides by meaning, analyses logs, looks for links between the two, and drafts a reply for a person to review.
+A local dashboard that helps a support engineer work through tickets and technical logs. It classifies a ticket, finds relevant troubleshooting guides by meaning, analyses logs, compares the two, and drafts a response for a person to review.
 
 This is a portfolio prototype. All tickets, logs and guides in this repository are synthetic.
 
-![Combined analysis of a ticket and its log](docs/screenshots/combined_analysis.png)
+![Dashboard overview with session totals, results by severity and history](screenshots/overview.png)
 
-## What it does
+## The problem
 
-| Page | What you get |
+When a customer reports a fault, a support engineer has to judge how urgent it is, search for the right troubleshooting guide, read through logs, and write a clear reply. Each step uses a different source, so it is easy to miss a link between what the customer describes and what the logs show.
+
+This project puts those steps in one place. It does the first pass and shows its evidence. The engineer makes the decisions.
+
+## Features
+
+| Page | What it does |
 | --- | --- |
-| **Ticket analysis** | Category, priority, matching guides with their source file, escalation guidance, a draft reply and a JSON incident report |
-| **Log analysis** | Severity, recurring failures, failure types (network, authentication, application, database or infrastructure), suggested fixes, filters by level, and JSON and CSV exports |
-| **Combined analysis** | One report with overall severity, correlated findings, a recommended action, troubleshooting guides and escalation guidance |
-| **Overview** | Totals, results by severity and the history of the current session, with CSV and JSON exports |
+| **Overview** | Shows totals for tickets, logs, critical incidents and errors, with the history of the current session |
+| **Ticket analysis** | Finds the category and priority, matching guides and escalation guidance |
+| **Log analysis** | Finds severity, repeated errors and failure types (network, authentication, application, database or infrastructure), and suggests fixes |
+| **Combined analysis** | Compares a ticket with its log and builds one report with correlated findings and a recommended action |
+| **Knowledge base** | Searches 25 troubleshooting issues by meaning and shows the source file of each result |
+| **Support responses** | Drafts a response that a person must review before sending |
+| **Incident reports** | Lists, filters and opens the reports from the session |
 
-## Run it
+Reports download as JSON. Log entries and history also download as CSV.
 
-You need Python 3.13, the version this project was built and tested with. The commands are for Windows PowerShell.
+## Architecture
 
-```powershell
-git clone https://github.com/Nkululeko-x/ai-support-engineer-agent.git
-cd ai-support-engineer-agent
-py -3.13 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m streamlit run app.py
+```mermaid
+flowchart LR
+    T[Ticket] --> C[Classify by rules]
+    T --> S[Semantic search]
+    G[Text guides] --> E[Embeddings in ChromaDB] --> S
+    L[Log file] --> P[Parse levels and group events]
+    C --> M[Correlate ticket and log]
+    P --> M
+    C --> R[Draft response and report]
+    S --> R
+    M --> R
 ```
 
-Open <http://localhost:8501>. The first ticket analysis downloads the language model from Hugging Face, so it needs an internet connection. After that, searches run on your computer.
+[docs/architecture.md](docs/architecture.md) describes each module and the main design decisions.
 
-To try it, open **Combined analysis**, enter "Customer reports intermittent internet connection and frequent disconnections." and upload [data/tickets/sample_logs.txt](data/tickets/sample_logs.txt). [This is the report it produces](docs/examples/consolidated_report.json).
+### Where the AI is, and where it is not
 
-## Where the AI is, and where it is not
+**Semantic search uses a language model.** The Sentence Transformers model `all-MiniLM-L6-v2` turns text into a list of 384 numbers (an embedding), so that texts with similar meanings have similar numbers. The app embeds the title and symptoms of each guide section and stores them in ChromaDB. It embeds a new ticket in the same way and returns the closest sections. This is why "Terrible lag and high ping when gaming" finds the guide called "High latency or packet loss", although they share almost no words.
 
-**Semantic search uses a language model.** The Sentence Transformers model `all-MiniLM-L6-v2` turns text into a list of 384 numbers (an embedding), so that texts with similar meanings have similar numbers. The app embeds the title and symptoms of each guide section and stores them in ChromaDB. It embeds a new ticket in the same way and returns the closest sections by cosine similarity. This is why "Terrible lag and high ping when gaming" finds the guide called "High latency or packet loss", although they share almost no words.
+ChromaDB returns distances, and the app shows `1 - distance` as a similarity score. The score ranks the guides. It is not a confidence percentage. A result needs a score of at least 0.35, and at least 60% of the best result's score. To use another threshold, set the `KB_MIN_SIMILARITY` environment variable before you start the app.
 
-ChromaDB returns distances, and the app shows `1 - distance` as a similarity score. The score ranks the guides. It is not a confidence percentage.
-
-Two rules keep unrelated guides out. A match needs a similarity of at least 0.35, and it must reach at least 60% of the best match's similarity. To use another threshold, set the `KB_MIN_SIMILARITY` environment variable before you start the app. [docs/architecture.md](docs/architecture.md#relevance-threshold) shows how the default was chosen.
-
-**Everything else uses rules.** Ticket classification, log severity, suggested fixes and links between tickets and logs come from keywords and patterns. Replies are templates filled with the possible causes and "Customer steps" of the best guide. Rules are easy to test and explain, and they can't invent a troubleshooting step. No text is sent to an online AI service.
+**Everything else uses rules.** Ticket classification, log severity, suggested fixes and links between tickets and logs come from keywords and patterns. Responses are templates filled with the possible causes and customer steps of the best guide. Rules are easy to test and explain, and they can't invent a troubleshooting step. No text is sent to an online AI service.
 
 ### Search quality
 
@@ -48,49 +58,76 @@ Two rules keep unrelated guides out. A match needs a similarity of at least 0.35
 - For 24 of 27 support queries (89%), the first result is the correct guide.
 - For all 10 unrelated queries, the search returns nothing.
 
-The three misses are "I paid last week but my account still says overdue", "The OTP never arrives on my phone" and "Whole neighbourhood has no service". The threshold was chosen using these same queries, so expect lower accuracy on real tickets.
+The three misses are "I paid last week but my account still says overdue", "The OTP never arrives on my phone" and "Whole neighbourhood has no service". The [threshold was chosen](docs/architecture.md#relevance-threshold) using these same queries, so expect lower accuracy on real tickets.
 
-## How it fits together
+## Technology
 
-```mermaid
-flowchart LR
-    T[Ticket] --> C[Classify by rules]
-    T --> S[Semantic search]
-    G[Text guides] --> E[Embeddings in ChromaDB] --> S
-    L[Log file] --> P[Parse levels and group events]
-    C --> R[Draft reply and report]
-    S --> R
-    P --> M[Find connections]
-    C --> M
-    M --> R
-```
+| Tool | Used for |
+| --- | --- |
+| Python 3.13 | All analysis code |
+| Streamlit | Dashboard |
+| Sentence Transformers | Text embeddings on the local computer |
+| ChromaDB | Storing and searching embeddings |
+| pandas | Tables |
+| unittest | Automated tests |
 
-[docs/architecture.md](docs/architecture.md) describes each module and the main design decisions.
+## Install
 
-**Built with:** Python, Streamlit, Sentence Transformers, ChromaDB and pandas.
-
-## Tests
+You need Git and Python 3.13, the version this project was built and tested with on Windows. The commands are for PowerShell.
 
 ```powershell
-.\.venv\Scripts\python.exe -m unittest discover -s tests -t .
+git clone https://github.com/Nkululeko-x/ai-support-engineer-agent.git
+cd ai-support-engineer-agent
+py -3.13 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-The 108 tests cover classification, log parsing, search, replies, reports, file checks and the dashboard pages, including empty files, malformed logs and unusual tickets. The search quality tests are skipped if the language model has not been downloaded yet.
+`requirements.txt` lists the exact version of every installed package.
+
+## Run the dashboard
+
+```powershell
+.\.venv\Scripts\python.exe -m streamlit run app.py
+```
+
+Open <http://localhost:8501>. The first search downloads the language model from Hugging Face, so it needs an internet connection. After that, searches run on your computer.
+
+To try it, open **Combined analysis**, enter "Customer reports intermittent internet connection and frequent disconnections." and upload [data/tickets/sample_logs.txt](data/tickets/sample_logs.txt). [This is the report it produces](docs/examples/consolidated_report.json).
+
+## Run the tests
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+```
+
+The 116 tests cover the analysis modules and every dashboard page. They include empty tickets and logs, unknown severity labels, malformed entries, very long tickets, invalid uploads, unrelated searches and missing guides. The search quality tests are skipped if the language model has not been downloaded yet.
 
 ## Screenshots
 
-| Ticket analysis | Log analysis |
+| Ticket classification | Log analysis |
 | --- | --- |
-| ![Ticket classification, guides and draft reply](docs/screenshots/ticket_analysis.png) | ![Log severity, recurring events and suggested fixes](docs/screenshots/log_analysis.png) |
+| ![Ticket category, priority and matching guides](screenshots/ticket_classification.png) | ![Log severity, recurring events and suggested fixes](screenshots/log_analysis.png) |
 
-![Session overview with totals, a severity chart and history](docs/screenshots/overview.png)
+| Semantic knowledge-base search | Suggested support response |
+| --- | --- |
+| ![A search for lag and high ping finds the latency guide](screenshots/knowledge_base.png) | ![A draft response with a human review notice](screenshots/support_response.png) |
+
+**Consolidated incident report**
+
+![Severity, correlated findings and recommended action for a ticket and its log](screenshots/incident_report.png)
 
 ## Known limitations
 
 - Classification depends on English keywords. It does not understand negation, so "this is not a major outage" is rated Critical.
-- Connections between a ticket and a log are based on shared topics. They are leads to check, not proof of the cause, and timestamps are not compared.
+- Links between a ticket and a log are based on shared topics. They are possible relationships, not proof of the root cause, and timestamps are not compared.
 - A log entry without a level gets one from its wording, which can be wrong. The dashboard marks these entries as "inferred".
 - Log files can be up to 5 MB and 50,000 lines.
 - History is lost when the browser tab is closed or reloaded.
 - There is no sign-in or access control, so run the app only on your own computer.
-- Replies are drafts. A person must check them and fill in the parts in square brackets.
+
+## Future improvements
+
+- Compare timestamps when linking tickets and logs.
+- Collect feedback on search results, and use it to recalibrate the threshold with real queries.
+- Save history in a database.
+- Add sign-in, so that a team can use it.

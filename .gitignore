@@ -1,33 +1,44 @@
 # Python
-.venv/
-venv/
 __pycache__/
 *.py[cod]
-.pytest_cache/
+*.pyo
 
-# Local vector store: rebuilt from data/knowledge_base on first run
-data/chroma_db/
+# Virtual environment
+.venv/
+venv/
 
-# Secrets and local settings
+# Environment variables and secrets
 .env
 .env.*
+!.env.example
 .streamlit/secrets.toml
 *.key
 *.pem
 
-# Temporary files and generated reports
-*.log
-*.tmp
-/INC-*.json
-/LOG-*.json
+# ChromaDB local database: rebuilt from data/knowledge_base
+data/chroma_db/
 
-# Personal career notes
-portfolio/
+# Python testing
+.pytest_cache/
+.coverage
 
-# Editor, assistant and OS files
+# Editor, assistant and operating system files
 .vscode/
 .idea/
 .claude/
 .agents/
 .DS_Store
 Thumbs.db
+
+# Temporary files and generated reports
+*.tmp
+*.log
+/INC-*.json
+/LOG-*.json
+/CIR-*.json
+
+# Downloaded model/cache files
+.cache/
+
+# Personal career notes
+portfolio/

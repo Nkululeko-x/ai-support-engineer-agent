@@ -8,7 +8,7 @@ The dashboard pages collect input and show results. All analysis happens in `mod
 | --- | --- |
 | `app.py` | Starts the dashboard, session state and navigation |
 | `app_pages/` | One file for each page |
-| `modules/dashboard.py` | Display helpers shared by the pages. The only module that uses Streamlit |
+| `modules/dashboard.py` | Display helpers shared by the pages. It contains the session history and is the only module that uses Streamlit |
 | `modules/validation.py` | Checks ticket text and decodes uploaded log files |
 | `modules/ticket_triage.py` | Category and priority from keyword rules |
 | `modules/knowledge_base.py` | Splits guides into sections, stores embeddings and searches them |
