@@ -71,7 +71,7 @@ The first check uses made-up tickets that were written and labelled before the a
 | Critical tickets rated Critical | 0 of 10 | 10 of 10 |
 | Search: the correct guide is the first result | 30 of 46 (65%) | 30 of 46 (65%) |
 
-**Check the category and priority before you act on them.** On this set, 2 of the 55 tickets were rated too low and 2 too high, and one Medium ticket was rated Critical. The third set, which was also unseen, gave a lower score: 86% for the category, 84% for the priority, and 9 of 10 critical tickets. The app rated the tenth, about a truck that cut a trunk fibre, Low.
+**Check the category and priority before you act on them.** On this set, 2 of the 55 tickets were rated too low and 2 too high. One of those two was a Medium ticket rated Critical. The third set, which was also unseen, gave a lower score: 86% for the category, 84% for the priority, and 9 of 10 critical tickets. The app rated the tenth, about a truck that cut a trunk fibre, Low.
 
 **The search often finds nothing for informal wording.** It found the correct guide for 88% of the first ticket set, but for only 62% to 65% of the two newest ones.
 
@@ -143,7 +143,7 @@ The 233 tests cover the analysis modules, ticket sorting, the accuracy check, th
 
 ## Known limitations
 
-- Category and priority are [wrong for some tickets](#accuracy) and work in English only. A serious fault described in an unusual way, or placed next to unrelated text, can be rated Low. The rules understand a few ways to deny an outage or say that it is resolved, such as "there is no outage", but not every wording.
+- Category and priority are [wrong for some tickets](#accuracy) and work in English only. A serious fault described in an unusual way can be rated Low. So can one caused by planned work ("Planned maintenance knocked the entire town off the air") or one next to good news ("The whole town went dark at noon. My TV is working fine now"). Email signatures, disclaimers and quoted messages can make the priority too low or too high, so paste only the customer's own words. The rules understand a few ways to deny an outage or say that it is resolved, such as "there is no outage", but not every wording.
 - Links between a ticket and a log are based on shared topics. They are possible relationships, not proof of the root cause, and timestamps are not compared.
 - A log entry without a level gets one from its wording, which can be wrong. The dashboard marks these entries as "inferred", and warns you when it finds no problems but some entries have no recognisable level.
 - Passwords, tokens, private keys and email addresses in common formats are hidden in results and reports. Unusual formats can be missed, and names and phone numbers are not hidden, so use synthetic data only and check a report before you share it.
@@ -154,6 +154,7 @@ The 233 tests cover the analysis modules, ticket sorting, the accuracy check, th
 
 ## Future improvements
 
+- Judge each sentence of a ticket on its own, so that signatures and disclaimers don't change the priority, and measure it on a fifth ticket set.
 - Improve the search on informal wording.
 - Sort tickets better with examples from real, anonymised tickets, and have a person check the labels.
 - Compare timestamps when linking tickets and logs.
