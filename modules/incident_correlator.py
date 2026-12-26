@@ -193,10 +193,13 @@ def _recommend_action(severity, suggestions, connections):
     """Say what to investigate first and when to escalate."""
 
     related = {event for item in connections for event in item["log_events"]}
+    # Critical events are always included, because they set the severity.
     topics = [
         INVESTIGATION_TOPICS.get(item["area"], "the unrecognised log events")
         for item in suggestions
-        if not related or related.intersection(item["evidence"])
+        if not related
+        or item["level"] == "critical"
+        or related.intersection(item["evidence"])
     ][:MAX_TOPICS]
 
     if not topics:

@@ -75,7 +75,7 @@ flowchart LR
 .\.venv\Scripts\python.exe -m unittest discover -s tests -t .
 ```
 
-The 107 tests cover classification, log parsing, search, replies, reports, file checks and the dashboard pages, including empty files, malformed logs and unusual tickets. The search quality tests are skipped if the language model has not been downloaded yet.
+The 108 tests cover classification, log parsing, search, replies, reports, file checks and the dashboard pages, including empty files, malformed logs and unusual tickets. The search quality tests are skipped if the language model has not been downloaded yet.
 
 ## Screenshots
 

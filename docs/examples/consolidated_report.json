@@ -1,6 +1,6 @@
 {
-  "report_id": "CIR-20261226144336-344C",
-  "created_at": "2026-12-26T14:43:36.483854+00:00",
+  "report_id": "CIR-20261226144417-BAFB",
+  "created_at": "2026-12-26T14:44:17.716342+00:00",
   "status": "Open",
   "severity": "Critical",
   "severity_reason": "Highest of ticket priority (Medium) and log severity (Critical).",
@@ -11,7 +11,7 @@
     "classification_method": "Rule-based"
   },
   "log_analysis": {
-    "report_id": "LOG-20261226144336-4532",
+    "report_id": "LOG-20261226144417-B8F3",
     "severity": "Critical",
     "total_logs": 6,
     "critical_count": 1,
@@ -140,7 +140,7 @@
       "event_count": 1
     }
   ],
-  "recommended_action": "Investigate router connectivity and network performance. Escalate immediately.",
+  "recommended_action": "Investigate the network outage, router connectivity and network performance. Escalate immediately.",
   "troubleshooting_recommendations": [
     {
       "document": "Issue: High latency or packet loss\n\nSymptoms:\n- High ping, lag in games, choppy voice and video calls\n- Monitoring reports high network latency or dropped packets\n\nPossible causes:\n- Congested uplink\n- Faulty cable, port or optical module\n- Suboptimal routing\n- Overloaded router CPU\n\nDiagnostic checks:\n1. Run ping and traceroute tests to find the hop where loss or latency starts.\n2. Compare results at busy and quiet times to identify congestion.\n3. Check interface error counters and duplex settings.\n4. Review uplink utilisation and router CPU load.\n\nTroubleshooting steps:\n1. Replace faulty cables or optical modules.\n2. Correct speed and duplex mismatches.\n3. Move traffic away from a congested link where an alternative exists.\n\nCustomer steps:\n1. Test using a device connected to the router with a network cable.\n2. Close downloads, backups and streaming on other devices.\n3. Send us the time of day when the delay is worst.\n\nEscalation:\nEscalate to Network Operations if loss starts inside the provider network or affects several customers.",

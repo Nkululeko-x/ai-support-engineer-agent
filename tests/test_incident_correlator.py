@@ -76,6 +76,17 @@ class TestIncidentCorrelator(unittest.TestCase):
         self.assertIn("router connectivity", report["recommended_action"])
         self.assertNotIn("storage", report["recommended_action"])
 
+    def test_critical_events_are_always_in_the_action(self):
+        report = analyse(
+            "Customer reports an intermittent connection",
+            ["ERROR Router connection failed", "CRITICAL Network service outage"],
+        )
+        self.assertEqual(
+            report["recommended_action"],
+            "Investigate the network outage and router connectivity. "
+            "Escalate immediately.",
+        )
+
     def test_no_relationship(self):
         report = analyse("Customer wants a copy of an invoice", ["ERROR Disk full"])
         self.assertIn(
