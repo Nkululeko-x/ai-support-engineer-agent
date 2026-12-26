@@ -21,6 +21,9 @@ data/chroma_db/
 /INC-*.json
 /LOG-*.json
 
+# Personal career notes
+portfolio/
+
 # Editor, assistant and OS files
 .vscode/
 .idea/

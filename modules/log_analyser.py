@@ -1,100 +1,282 @@
+import re
 
-from collections import Counter
-from datetime import datetime, timezone
+from modules.log_suggestions import suggest_fixes
+from modules.utils import make_report_id, utc_now
+
+LEVELS = ("critical", "error", "warning", "info", "unclassified")
+
+LEVEL_NAMES = {
+    "CRITICAL": "critical",
+    "CRIT": "critical",
+    "FATAL": "critical",
+    "EMERGENCY": "critical",
+    "EMERG": "critical",
+    "PANIC": "critical",
+    "ALERT": "critical",
+    "ERROR": "error",
+    "ERR": "error",
+    "SEVERE": "error",
+    "WARNING": "warning",
+    "WARN": "warning",
+    "NOTICE": "info",
+    "INFO": "info",
+    "DEBUG": "info",
+    "TRACE": "info",
+}
+
+_NAMES = "|".join(sorted(LEVEL_NAMES, key=len, reverse=True))
+
+TIMESTAMP = re.compile(
+    r"^\[?(?P<timestamp>"
+    r"\d{4}[-/]\d{2}[-/]\d{2}[T ]\d{2}:\d{2}:\d{2}(?:[.,]\d+)?"
+    r"(?:Z|[+-]\d{2}:?\d{2})?"
+    r"|[A-Z][a-z]{2}\s+\d{1,2} \d{2}:\d{2}:\d{2}"
+    r")\]?\s*"
+)
+
+# A level in any letter case counts when it is where a level belongs: at the
+# start of the entry, in brackets, or as level=error. Elsewhere it must be in
+# capitals, so that "No errors found" is not read as an error.
+LEADING_LEVEL = re.compile(rf"^[\[(<]?(?P<level>{_NAMES})\b[\])>]?[:\s|-]*", re.I)
+TAGGED_LEVEL = re.compile(
+    rf"[\[(<](?P<a>{_NAMES})[\])>][:\s|-]*"
+    rf"|\b(?:level|severity)[=:]\s*\"?(?P<b>{_NAMES})\b\"?[,\s]*",
+    re.I,
+)
+CAPITAL_LEVEL = re.compile(rf"\b(?P<level>{_NAMES})\b[:\s|-]*")
+
+# Used only when an entry has no level of its own.
+INFERRED_LEVELS = (
+    (
+        "critical",
+        re.compile(
+            r"\b(outage|kernel panic|out of memory|data loss|system down)\b", re.I
+        ),
+    ),
+    (
+        "error",
+        re.compile(
+            r"\b(fail(ed|ure|s)?|exception|refused|denied|unreachable"
+            r"|timed out|timeout|crash(ed)?|no space left)\b",
+            re.I,
+        ),
+    ),
+    (
+        "warning",
+        re.compile(
+            r"\b(high latency|degraded|retry(ing)?|slow|deprecated"
+            r"|packet loss|threshold)\b",
+            re.I,
+        ),
+    ),
+)
+
+NEGATED = re.compile(
+    r"\b(no|without|zero|0) (\w+ )?"
+    r"(errors?|failures?|failed|exceptions?|timeouts?|outages?|packet loss)\b",
+    re.I,
+)
+
+SEVERITY_BY_LEVEL = {
+    "critical": "Critical",
+    "error": "High",
+    "warning": "Medium",
+}
+
+
+def _find_level(text):
+    """Return (level, message) from an explicit level, or (None, text)."""
+
+    match = LEADING_LEVEL.match(text)
+    if match:
+        return LEVEL_NAMES[match["level"].upper()], text[match.end():].strip()
+
+    match = TAGGED_LEVEL.search(text)
+    if match:
+        name = match["a"] or match["b"]
+    else:
+        match = CAPITAL_LEVEL.search(text)
+        name = match["level"] if match else None
+
+    if name is None:
+        return None, text
+
+    message = f"{text[:match.start()]} {text[match.end():]}"
+    return LEVEL_NAMES[name.upper()], " ".join(message.split())
+
+
+def _infer_level(message):
+    if NEGATED.search(message):
+        return "unclassified"
+
+    for level, pattern in INFERRED_LEVELS:
+        if pattern.search(message):
+            return level
+
+    return "unclassified"
+
+
+def parse_line(line, line_number=1):
+    """Turn one log line into a structured entry."""
+
+    raw = line.strip()
+    timestamp = None
+    text = raw
+
+    match = TIMESTAMP.match(raw)
+    if match:
+        timestamp = match["timestamp"]
+        text = raw[match.end():]
+
+    level, message = _find_level(text)
+    level_source = "explicit"
+
+    if level is None:
+        level = _infer_level(message)
+        level_source = "none" if level == "unclassified" else "inferred"
+
+    return {
+        "line_number": line_number,
+        "timestamp": timestamp,
+        "level": level,
+        "level_source": level_source,
+        "message": message or raw,
+        "raw": raw,
+    }
+
+
+def normalise_message(message):
+    """Replace values that change between repeats of the same event."""
+
+    text = re.sub(r"\b\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?\b", "<ip>", message)
+    text = re.sub(r"\b(?:[0-9a-f]{2}[:-]){5}[0-9a-f]{2}\b", "<mac>", text, flags=re.I)
+    text = re.sub(
+        r"\b[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}\b", "<id>", text, flags=re.I
+    )
+    text = re.sub(r"\b0x[0-9a-f]+\b", "<hex>", text, flags=re.I)
+    return re.sub(r"\d+(?:\.\d+)?", "<n>", text)
+
+
+def filter_entries(entries, levels):
+    """Return only the entries whose level is in levels."""
+
+    wanted = {level.lower() for level in levels}
+    return [entry for entry in entries if entry["level"] in wanted]
+
+
+def find_patterns(entries):
+    """Group warning, error and critical entries that describe the same event."""
+
+    groups = {}
+
+    for entry in filter_entries(entries, ("critical", "error", "warning")):
+        key = (entry["level"], normalise_message(entry["message"]).lower())
+        groups.setdefault(key, []).append(entry)
+
+    patterns = []
+
+    for (level, _), items in groups.items():
+        messages = {item["message"] for item in items}
+        example = items[0]["message"]
+
+        patterns.append({
+            "level": level,
+            "pattern": (
+                example if len(messages) == 1 else normalise_message(example)
+            ),
+            "example": example,
+            "count": len(items),
+            "first_seen": items[0]["timestamp"],
+            "last_seen": items[-1]["timestamp"],
+            "line_numbers": [item["line_number"] for item in items],
+        })
+
+    patterns.sort(key=lambda item: (LEVELS.index(item["level"]), -item["count"]))
+    return patterns
 
 
 class LogAnalyser:
 
+    def parse_logs(self, log_lines):
+        """Parse lines and keep indented stack-trace lines with their entry."""
+
+        entries = []
+
+        for number, line in enumerate(log_lines, start=1):
+            if not line.strip():
+                continue
+
+            entry = parse_line(line, number)
+
+            is_continuation = (
+                entries
+                and line[:1].isspace()
+                and entry["timestamp"] is None
+                and entry["level_source"] != "explicit"
+            )
+
+            if is_continuation:
+                entries[-1]["raw"] += "\n" + line.rstrip()
+            else:
+                entries.append(entry)
+
+        return entries
+
     def analyse_logs(self, log_lines):
         """Analyse technical logs and identify repeated failures."""
 
-        critical_logs = []
-        error_logs = []
-        warning_logs = []
-        info_logs = []
+        entries = self.parse_logs(log_lines)
+        by_level = {level: filter_entries(entries, [level]) for level in LEVELS}
+        patterns = find_patterns(entries)
 
-        for line in log_lines:
-            log = line.strip()
+        severity = "Low"
+        severity_reason = "No warnings, errors or critical events were found."
 
-            if not log:
-                continue
+        for level in ("critical", "error", "warning"):
+            count = len(by_level[level])
 
-            upper_log = log.upper()
-
-            if "CRITICAL" in upper_log:
-                critical_logs.append(log)
-            elif "ERROR" in upper_log:
-                error_logs.append(log)
-            elif "WARNING" in upper_log or "WARN" in upper_log:
-                warning_logs.append(log)
-            elif "INFO" in upper_log:
-                info_logs.append(log)
-
-        # Extract error messages without timestamps
-        error_messages = []
-
-        for error in error_logs:
-            parts = error.split("ERROR", 1)
-
-            if len(parts) == 2:
-                error_messages.append(parts[1].strip())
-
-        # Identify repeated errors
-        error_counts = Counter(error_messages)
-
-        repeated_errors = [
-            {
-                "error": error,
-                "count": count
-            }
-            for error, count in error_counts.items()
-            if count > 1
-        ]
-
-        # Determine overall severity
-        if critical_logs:
-            severity = "Critical"
-        elif error_logs:
-            severity = "High"
-        elif warning_logs:
-            severity = "Medium"
-        else:
-            severity = "Low"
+            if count:
+                severity = SEVERITY_BY_LEVEL[level]
+                noun = "entry" if count == 1 else "entries"
+                severity_reason = (
+                    f"The most serious level found is {level} ({count} {noun})."
+                )
+                break
 
         return {
-            "report_id": (
-                "LOG-" +
-                datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
-            ),
-            "created_at": datetime.now(timezone.utc).isoformat(),
+            "report_id": make_report_id("LOG"),
+            "created_at": utc_now().isoformat(),
             "severity": severity,
-            "total_logs": len(log_lines),
-            "critical_count": len(critical_logs),
-            "error_count": len(error_logs),
-            "warning_count": len(warning_logs),
-            "info_count": len(info_logs),
-            "critical_logs": critical_logs,
-            "error_logs": error_logs,
-            "warning_logs": warning_logs,
-            "repeated_errors": repeated_errors,
-            "status": "Analysis completed"
+            "severity_reason": severity_reason,
+            "total_logs": len(entries),
+            "critical_count": len(by_level["critical"]),
+            "error_count": len(by_level["error"]),
+            "warning_count": len(by_level["warning"]),
+            "info_count": len(by_level["info"]),
+            "unclassified_count": len(by_level["unclassified"]),
+            "critical_logs": [entry["raw"] for entry in by_level["critical"]],
+            "error_logs": [entry["raw"] for entry in by_level["error"]],
+            "warning_logs": [entry["raw"] for entry in by_level["warning"]],
+            "repeated_errors": [
+                {"error": item["pattern"], "count": item["count"]}
+                for item in patterns
+                if item["level"] == "error" and item["count"] > 1
+            ],
+            "patterns": patterns,
+            "suggestions": suggest_fixes(patterns),
+            "entries": entries,
+            "status": "Analysis completed",
         }
 
 
 if __name__ == "__main__":
 
-    analyser = LogAnalyser()
+    from pathlib import Path
 
-    sample_logs = [
-        "2026-12-26 09:00:01 INFO Service monitoring started",
-        "2026-12-26 09:01:12 WARNING High network latency detected",
-        "2026-12-26 09:02:15 ERROR Router connection failed",
-        "2026-12-26 09:02:30 ERROR Router connection failed",
-        "2026-12-26 09:03:10 CRITICAL Network service outage detected",
-        "2026-12-26 09:04:00 INFO Monitoring continues"
-    ]
-
-    result = analyser.analyse_logs(sample_logs)
+    sample = Path(__file__).parents[1] / "sample_data" / "sample_logs.txt"
+    result = LogAnalyser().analyse_logs(
+        sample.read_text(encoding="utf-8").splitlines()
+    )
 
     print("\nLOG ANALYSIS REPORT")
     print("=" * 50)

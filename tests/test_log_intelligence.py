@@ -1,0 +1,147 @@
+import unittest
+from pathlib import Path
+
+from modules.log_analyser import (
+    LogAnalyser,
+    filter_entries,
+    normalise_message,
+    parse_line,
+)
+
+SAMPLE = Path(__file__).parents[1] / "sample_data" / "sample_logs.txt"
+
+
+class TestLevelDetection(unittest.TestCase):
+
+    def assert_level(self, line, level, source="explicit"):
+        entry = parse_line(line)
+        self.assertEqual((entry["level"], entry["level_source"]), (level, source), line)
+
+    def test_common_formats(self):
+        self.assert_level("2026-12-26 09:00:00 ERROR Router failed", "error")
+        self.assert_level("2026-12-26T09:00:00.123Z [error] Router failed", "error")
+        self.assert_level("2026-12-26 09:00:00,123 - app - WARNING - Slow", "warning")
+        self.assert_level("Dec 26 09:00:00 host app[12]: FATAL stopped", "critical")
+        self.assert_level("time=1 level=warn msg=slow", "warning")
+        self.assert_level("notice: configuration loaded", "info")
+
+    def test_word_in_message_does_not_change_level(self):
+        self.assert_level("2026-12-26 09:00:00 INFO No errors found", "info")
+        self.assert_level("2026-12-26 09:00:00 INFO Retry after ERROR cleared", "info")
+        self.assert_level("2026-12-26 09:00:00 WARNING critical path slow", "warning")
+
+    def test_level_is_inferred_when_missing(self):
+        self.assert_level("Connection refused by 10.0.0.1", "error", "inferred")
+        self.assert_level("Kernel panic - not syncing", "critical", "inferred")
+        self.assert_level("Retrying request", "warning", "inferred")
+
+    def test_unknown_and_negated_lines_are_unclassified(self):
+        self.assert_level("Hello there", "unclassified", "none")
+        self.assert_level("Backup finished with 0 errors", "unclassified", "none")
+
+    def test_message_and_timestamp_are_extracted(self):
+        entry = parse_line("2026-12-26 09:00:00 ERROR Router failed", 7)
+        self.assertEqual(entry["timestamp"], "2026-12-26 09:00:00")
+        self.assertEqual(entry["message"], "Router failed")
+        self.assertEqual(entry["line_number"], 7)
+
+
+class TestPatterns(unittest.TestCase):
+
+    def setUp(self):
+        self.analyser = LogAnalyser()
+
+    def test_changing_values_are_grouped(self):
+        result = self.analyser.analyse_logs([
+            "2026-12-26 09:00:00 ERROR Timeout from 10.0.0.1 after 30s",
+            "2026-12-26 09:05:00 ERROR Timeout from 10.0.0.2 after 31s",
+        ])
+
+        self.assertEqual(len(result["patterns"]), 1)
+        pattern = result["patterns"][0]
+        self.assertEqual(pattern["count"], 2)
+        self.assertEqual(pattern["pattern"], "Timeout from <ip> after <n>s")
+        self.assertEqual(pattern["first_seen"], "2026-12-26 09:00:00")
+        self.assertEqual(pattern["last_seen"], "2026-12-26 09:05:00")
+        self.assertEqual(result["repeated_errors"][0]["count"], 2)
+
+    def test_most_serious_patterns_come_first(self):
+        result = self.analyser.analyse_logs([
+            "WARNING Slow", "WARNING Slow", "ERROR Failed", "CRITICAL Down",
+        ])
+        self.assertEqual(
+            [item["level"] for item in result["patterns"]],
+            ["critical", "error", "warning"],
+        )
+
+    def test_normalise_identifiers(self):
+        self.assertEqual(
+            normalise_message("Device aa:bb:cc:dd:ee:ff at 0x1F"),
+            "Device <mac> at <hex>",
+        )
+
+    def test_stack_trace_stays_with_its_error(self):
+        result = self.analyser.analyse_logs([
+            "2026-12-26 09:00:00 ERROR Unhandled exception",
+            '  File "app.py", line 3, in run',
+            "    raise TimeoutError",
+        ])
+        self.assertEqual(result["total_logs"], 1)
+        self.assertEqual(result["error_count"], 1)
+        self.assertIn("raise TimeoutError", result["error_logs"][0])
+
+
+class TestFilterAndSuggestions(unittest.TestCase):
+
+    def setUp(self):
+        lines = SAMPLE.read_text(encoding="utf-8").splitlines()
+        self.result = LogAnalyser().analyse_logs(lines)
+
+    def test_sample_file_counts(self):
+        counts = [
+            self.result[f"{name}_count"]
+            for name in ("critical", "error", "warning", "info", "unclassified")
+        ]
+        self.assertEqual(self.result["total_logs"], 6)
+        self.assertEqual(counts, [1, 2, 1, 2, 0])
+
+    def test_filter(self):
+        entries = self.result["entries"]
+        self.assertEqual(len(filter_entries(entries, ["error"])), 2)
+        self.assertEqual(len(filter_entries(entries, ["Critical", "warning"])), 2)
+        self.assertEqual(filter_entries(entries, []), [])
+
+    def test_suggestions_match_events(self):
+        areas = [item["area"] for item in self.result["suggestions"]]
+        self.assertEqual(areas, [
+            "Network outage", "Router or WAN connection", "Latency or packet loss",
+        ])
+        self.assertTrue(all(item["actions"] for item in self.result["suggestions"]))
+
+    def test_unknown_event_needs_manual_review(self):
+        result = LogAnalyser().analyse_logs(["ERROR Flux capacitor misaligned"])
+        self.assertEqual(result["suggestions"][0]["area"], "Needs manual review")
+
+    def test_no_suggestions_for_a_healthy_log(self):
+        result = LogAnalyser().analyse_logs(["INFO Started", "INFO Ready"])
+        self.assertEqual(result["suggestions"], [])
+        self.assertEqual(result["severity"], "Low")
+
+
+class TestMalformedLogs(unittest.TestCase):
+
+    def test_blank_and_odd_lines(self):
+        result = LogAnalyser().analyse_logs(
+            ["", "   ", "%%%###", "ERROR", "\t", "é漢字 🙂", "[]", "2026-12-26 09:00:00"]
+        )
+        self.assertEqual(result["total_logs"], 5)
+        self.assertEqual(result["error_count"], 1)
+        self.assertEqual(result["unclassified_count"], 4)
+
+    def test_very_long_line(self):
+        result = LogAnalyser().analyse_logs(["ERROR " + "x1" * 100_000])
+        self.assertEqual(result["error_count"], 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

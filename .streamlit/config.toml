@@ -1,0 +1,6 @@
+[server]
+# Matches MAX_LOG_SIZE_MB in modules/validation.py
+maxUploadSize = 5
+
+[browser]
+gatherUsageStats = false

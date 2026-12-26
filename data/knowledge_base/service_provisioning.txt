@@ -1,0 +1,49 @@
+SERVICE PROVISIONING GUIDE
+==========================
+
+Issue: New service not activated
+
+Symptoms:
+- Installation is complete but the service does not work yet
+- Order is still pending, account is inactive
+
+Possible causes:
+- Activation order stuck or failed
+- ONT serial number not registered
+- Wrong service profile or VLAN
+- Outstanding documents or payment
+
+Recommended checks:
+1. Check the status of the activation order.
+2. Confirm that the ONT serial number matches the order.
+3. Verify the service profile, VLAN and speed.
+4. Resubmit the activation and confirm that the ONT comes online.
+5. Escalate to Provisioning if the order fails again.
+
+Customer steps:
+1. Send us your order number.
+2. Send us the serial number printed on the fibre box.
+3. Keep the fibre box and router switched on while we check the activation.
+
+----------------------------------
+
+Issue: Package upgrade or change not applied
+
+Symptoms:
+- Customer upgraded but still gets the old speed
+- Portal shows the new package but the service has not changed
+
+Possible causes:
+- Change scheduled for the next billing cycle
+- Speed profile not updated on the network
+- Router session not renewed
+
+Recommended checks:
+1. Confirm the effective date of the change.
+2. Compare the billing package with the network speed profile.
+3. Push the profile again and renew the router session.
+4. Run a wired speed test to confirm.
+
+Customer steps:
+1. Restart your router so that it picks up the new package.
+2. Run a speed test on a device connected with a network cable and send us the result.

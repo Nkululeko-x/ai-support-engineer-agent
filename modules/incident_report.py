@@ -1,15 +1,15 @@
 
-from datetime import datetime, timezone
+from modules.utils import make_report_id, utc_now
 
 
-def generate_incident_report(ticket, classification, recommendations, escalation):
+def generate_incident_report(
+    ticket, classification, recommendations, escalation, suggested_reply=None
+):
     """Generate a structured technical incident report."""
 
     report = {
-        "report_id": (
-            "INC-" + datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
-        ),
-        "created_at": datetime.now(timezone.utc).isoformat(),
+        "report_id": make_report_id("INC"),
+        "created_at": utc_now().isoformat(),
         "incident_description": ticket.get("description", ""),
         "category": classification.get("category", "Unknown"),
         "priority": classification.get("priority", "Unknown"),
@@ -19,7 +19,16 @@ def generate_incident_report(ticket, classification, recommendations, escalation
         "troubleshooting_recommendations": [
             item["document"] for item in recommendations
         ],
+        "recommendation_sources": [
+            {
+                "title": item.get("title", ""),
+                "source": item.get("source", ""),
+                "similarity": item.get("similarity")
+            }
+            for item in recommendations
+        ],
         "escalation_guidance": escalation,
+        "suggested_reply": suggested_reply,
         "status": "Open"
     }
 

@@ -1,0 +1,184 @@
+{
+  "report_id": "CIR-20261226140826-7BB8",
+  "created_at": "2026-12-26T14:08:26.967091+00:00",
+  "status": "Open",
+  "severity": "Critical",
+  "severity_reason": "Highest of ticket priority (Medium) and log severity (Critical).",
+  "incident_description": "Customer reports intermittent internet connection and frequent disconnections.",
+  "category": "Connectivity",
+  "ticket_priority": "Medium",
+  "log_severity": "Critical",
+  "log_report_id": "LOG-20261226140826-E1EB",
+  "log_counts": {
+    "total": 6,
+    "critical": 1,
+    "error": 2,
+    "warning": 1
+  },
+  "findings": [
+    "The ticket was classified as Connectivity with Medium priority.",
+    "The logs contain 1 critical, 2 error and 1 warning entries out of 6.",
+    "\"Router connection failed\" occurred 2 times.",
+    "Likely connection: Internet or WAN connection. The ticket mentions connection, disconnections, internet, and the logs show Router connection failed.",
+    "Possible connection: Slow network or packet loss. The ticket mentions intermittent, and the logs show High network latency detected."
+  ],
+  "connections": [
+    {
+      "theme": "Internet or WAN connection",
+      "strength": "Likely",
+      "severity": "High",
+      "ticket_terms": [
+        "connection",
+        "disconnections",
+        "internet"
+      ],
+      "log_events": [
+        "Router connection failed"
+      ],
+      "event_count": 2
+    },
+    {
+      "theme": "Slow network or packet loss",
+      "strength": "Possible",
+      "severity": "Medium",
+      "ticket_terms": [
+        "intermittent"
+      ],
+      "log_events": [
+        "High network latency detected"
+      ],
+      "event_count": 1
+    }
+  ],
+  "log_patterns": [
+    {
+      "level": "critical",
+      "pattern": "Network service outage detected",
+      "example": "Network service outage detected",
+      "count": 1,
+      "first_seen": "2026-12-26 09:03:10",
+      "last_seen": "2026-12-26 09:03:10",
+      "line_numbers": [
+        5
+      ]
+    },
+    {
+      "level": "error",
+      "pattern": "Router connection failed",
+      "example": "Router connection failed",
+      "count": 2,
+      "first_seen": "2026-12-26 09:02:15",
+      "last_seen": "2026-12-26 09:02:30",
+      "line_numbers": [
+        3,
+        4
+      ]
+    },
+    {
+      "level": "warning",
+      "pattern": "High network latency detected",
+      "example": "High network latency detected",
+      "count": 1,
+      "first_seen": "2026-12-26 09:01:12",
+      "last_seen": "2026-12-26 09:01:12",
+      "line_numbers": [
+        2
+      ]
+    }
+  ],
+  "recommendations": [
+    {
+      "document": "Issue: Major network outage affecting multiple customers\n\nSymptoms:\n- Many customers in the same area are offline\n- Monitoring shows a network service outage or several devices down\n\nPossible causes:\n- Fibre break\n- Power failure at a network site\n- Core router or switch failure\n- Failed network change\n\nRecommended checks:\n1. Confirm the affected area, services and number of customers.\n2. Check network monitoring and power status at the sites involved.\n3. Review network changes made in the last 24 hours.\n4. Open a major incident and link related tickets to it.\n5. Publish a status update and agree on the time of the next one.\n\nCustomer steps:\n1. You do not need to change or reset your equipment.\n2. Tell us your area and when the service stopped, if you have not already done so.\n\nEscalation:\nEscalate immediately to Network Operations and the incident manager.",
+      "title": "Major network outage affecting multiple customers",
+      "guide": "Outage and escalation guide",
+      "source": "outage_and_escalation.txt",
+      "similarity": 0.5852,
+      "distance": 0.4148,
+      "matched_on": "Ticket and logs"
+    },
+    {
+      "document": "Issue: Intermittent internet connection\n\nSymptoms:\n- Connection drops and comes back several times a day\n- Frequent disconnections during calls or streaming\n- Unstable service that works some of the time\n\nPossible causes:\n- Unstable fibre signal\n- Damaged fibre cable\n- Router instability\n- Network congestion\n- Wireless interference\n\nRecommended checks:\n1. Establish how frequently the connection drops.\n2. Check ONT signal indicators.\n3. Review router uptime.\n4. Check whether the issue occurs over Wi-Fi and wired connections.\n5. Review network monitoring logs.\n6. Escalate suspected fibre faults to Network Operations.\n\nCustomer steps:\n1. Note the times when the connection drops and how long each drop lasts.\n2. Connect one device to the router with a network cable and check whether it also drops.\n3. Check that the fibre cable is firmly connected and is not bent or damaged.",
+      "title": "Intermittent internet connection",
+      "guide": "Connectivity troubleshooting guide",
+      "source": "connectivity_troubleshooting.txt",
+      "similarity": 0.713,
+      "distance": 0.287,
+      "matched_on": "Ticket"
+    },
+    {
+      "document": "Issue: High latency or packet loss\n\nSymptoms:\n- High ping, lag in games, choppy voice and video calls\n- Monitoring reports high network latency or dropped packets\n\nPossible causes:\n- Congested uplink\n- Faulty cable, port or optical module\n- Suboptimal routing\n- Overloaded router CPU\n\nRecommended checks:\n1. Run ping and traceroute tests to find the hop where loss or latency starts.\n2. Compare results at busy and quiet times to identify congestion.\n3. Check interface error counters and duplex settings.\n4. Review uplink utilisation and router CPU load.\n5. Escalate to Network Operations if loss starts inside the provider network.\n\nCustomer steps:\n1. Test using a device connected to the router with a network cable.\n2. Close downloads, backups and streaming on other devices.\n3. Send us the time of day when the delay is worst.",
+      "title": "High latency or packet loss",
+      "guide": "Network performance and routing guide",
+      "source": "network_performance.txt",
+      "similarity": 0.6926,
+      "distance": 0.3074,
+      "matched_on": "Logs"
+    },
+    {
+      "document": "Issue: Customer has no internet connection\n\nSymptoms:\n- No internet at all, customer is completely offline\n- Router shows no WAN connection\n- Every website and app fails to load\n\nPossible causes:\n- Fibre connection interruption\n- ONT device is powered off\n- Router is disconnected\n- Network provisioning issue\n- Authentication failure\n\nRecommended checks:\n1. Confirm whether the ONT device has power.\n2. Check the ONT indicator lights.\n3. Confirm that the router is powered on.\n4. Check whether the router WAN connection is active.\n5. Check whether the issue affects one customer or multiple customers.\n6. Review network monitoring for possible outages.\n7. Verify service provisioning status.\n\nCustomer steps:\n1. Check that the fibre box (ONT) and the router are both plugged in and switched on.\n2. Turn the router off, wait 30 seconds, then turn it back on.\n3. Tell us which lights are on or flashing on the fibre box and the router.\n\nEscalation:\nIf the ONT shows a loss-of-signal condition, escalate to the Network Operations team.\nIf multiple customers are affected, investigate a possible wider network incident.",
+      "title": "Customer has no internet connection",
+      "guide": "Connectivity troubleshooting guide",
+      "source": "connectivity_troubleshooting.txt",
+      "similarity": 0.5698,
+      "distance": 0.4302,
+      "matched_on": "Ticket"
+    },
+    {
+      "document": "Issue: Router keeps restarting or freezing\n\nSymptoms:\n- Router reboots by itself, lights go off and on\n- Router stops responding until it is power cycled\n\nPossible causes:\n- Faulty power supply\n- Overheating\n- Firmware fault\n- Failing hardware\n\nRecommended checks:\n1. Review router uptime and the reboot reason in the system log.\n2. Check the power adapter rating and test another power outlet.\n3. Check ventilation and device temperature.\n4. Update or reinstall the firmware.\n5. Replace the router if restarts continue after these checks.\n\nCustomer steps:\n1. Plug the router directly into a wall outlet instead of an extension or multi-plug.\n2. Make sure air can move around the router and that it is not hot to the touch.\n3. Tell us how often it restarts.",
+      "title": "Router keeps restarting or freezing",
+      "guide": "Router and hardware guide",
+      "source": "router_and_hardware.txt",
+      "similarity": 0.5512,
+      "distance": 0.4488,
+      "matched_on": "Logs"
+    }
+  ],
+  "log_suggestions": [
+    {
+      "area": "Network outage",
+      "level": "critical",
+      "actions": [
+        "Confirm which sites and customers are affected.",
+        "Check network monitoring, power and recent network changes.",
+        "Open a major incident if more than one customer is affected."
+      ],
+      "evidence": [
+        "Network service outage detected"
+      ],
+      "event_count": 1
+    },
+    {
+      "area": "Router or WAN connection",
+      "level": "error",
+      "actions": [
+        "Check router power, uptime and WAN status.",
+        "Test the path with ping and traceroute.",
+        "Review router configuration and firmware changes."
+      ],
+      "evidence": [
+        "Router connection failed"
+      ],
+      "event_count": 2
+    },
+    {
+      "area": "Latency or packet loss",
+      "level": "warning",
+      "actions": [
+        "Run ping and traceroute to find where the delay or loss starts.",
+        "Check link utilisation and interface error counters."
+      ],
+      "evidence": [
+        "High network latency detected"
+      ],
+      "event_count": 1
+    }
+  ],
+  "escalation_guidance": "Escalate immediately to the appropriate incident management or Network Operations team.",
+  "suggested_reply": {
+    "status": "Draft - requires human review",
+    "priority": "High",
+    "subject": "Your internet connection - [ticket number]",
+    "body": "Dear [customer name],\n\nThank you for contacting us. We are sorry for the disruption and are treating your request as high priority.\n\nThese steps will help us find the cause quickly:\n1. Note the times when the connection drops and how long each drop lasts.\n2. Connect one device to the router with a network cable and check whether it also drops.\n3. Check that the fibre cable is firmly connected and is not bent or damaged.\n\nIf the problem continues after these steps, reply to this message and we will escalate it. We will contact you by [time of next update].\n\nKind regards,\n[agent name]\nTechnical Support",
+    "source": "connectivity_troubleshooting.txt"
+  }
+}

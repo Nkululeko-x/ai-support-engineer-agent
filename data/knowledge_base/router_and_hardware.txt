@@ -1,0 +1,80 @@
+ROUTER AND HARDWARE GUIDE
+=========================
+
+Issue: Weak Wi-Fi signal or poor wireless coverage
+
+Symptoms:
+- Wi-Fi is slow or drops in some rooms but works near the router
+- Wired devices work normally
+
+Possible causes:
+- Distance, walls or metal objects between router and device
+- Interference from neighbouring networks
+- Crowded 2.4 GHz channel
+- Outdated router firmware
+
+Recommended checks:
+1. Compare wired and wireless performance to confirm a Wi-Fi problem.
+2. Check signal strength near the router and in the affected room.
+3. Change to a less crowded channel or use the 5 GHz band.
+4. Update the router firmware.
+5. Recommend a mesh or access point if coverage is the limit.
+
+Customer steps:
+1. Place the router in an open, central position away from metal objects and microwaves.
+2. Test close to the router, then in the room with the problem.
+3. If your router offers a 5 GHz network, connect to it and test again.
+
+----------------------------------
+
+Issue: Router keeps restarting or freezing
+
+Symptoms:
+- Router reboots by itself, lights go off and on
+- Router stops responding until it is power cycled
+
+Possible causes:
+- Faulty power supply
+- Overheating
+- Firmware fault
+- Failing hardware
+
+Recommended checks:
+1. Review router uptime and the reboot reason in the system log.
+2. Check the power adapter rating and test another power outlet.
+3. Check ventilation and device temperature.
+4. Update or reinstall the firmware.
+5. Replace the router if restarts continue after these checks.
+
+Customer steps:
+1. Plug the router directly into a wall outlet instead of an extension or multi-plug.
+2. Make sure air can move around the router and that it is not hot to the touch.
+3. Tell us how often it restarts.
+
+----------------------------------
+
+Issue: ONT loss of signal or red LOS light
+
+Symptoms:
+- Red or flashing LOS light on the fibre box
+- Optical power is low or missing
+
+Possible causes:
+- Broken or bent fibre cable
+- Dirty or loose optical connector
+- Fault at the splitter or line card
+- Failed ONT
+
+Recommended checks:
+1. Read the ONT optical receive power and compare it with the accepted range.
+2. Check whether other customers on the same splitter are affected.
+3. Confirm the fibre connector is clean and seated.
+4. Dispatch a field technician if the signal does not return.
+
+Customer steps:
+1. Check that the thin fibre cable is firmly connected to the fibre box.
+2. Do not bend, unplug or look into the end of the fibre cable.
+3. Send us a photo of the lights on the fibre box.
+
+Escalation:
+Escalate a confirmed loss of signal to Network Operations and book a field visit.

@@ -1,0 +1,130 @@
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from streamlit.testing.v1 import AppTest
+
+from modules.recommendations import RecommendationEngine
+from tests.fakes import FakeKnowledgeBase
+
+ROOT = Path(__file__).parents[1]
+SAMPLE = (ROOT / "sample_data" / "sample_logs.txt").read_bytes()
+
+
+class TestDashboard(unittest.TestCase):
+
+    def setUp(self):
+        self.engine = RecommendationEngine(FakeKnowledgeBase())
+        patcher = patch("modules.dashboard.load_engine", return_value=self.engine)
+        self.load_engine = patcher.start()
+        self.addCleanup(patcher.stop)
+        self.app = AppTest.from_file(str(ROOT / "app.py"), default_timeout=60).run()
+
+    def open(self, page):
+        self.app.switch_page(f"app_pages/{page}.py").run()
+        self.assertFalse(self.app.exception)
+
+    def metrics(self):
+        return {item.label: item.value for item in self.app.metric}
+
+    def analyse_ticket(self, text):
+        self.app.text_area(key="ticket_description").set_value(text)
+        self.app.button(key="analyse_ticket").click().run()
+        self.assertFalse(self.app.exception)
+
+    def test_overview_starts_empty(self):
+        self.assertFalse(self.app.exception)
+        self.assertEqual(self.metrics()["Tickets analysed"], "0")
+        self.assertTrue(self.app.info)
+
+    def test_ticket_analysis(self):
+        self.open("ticket_analysis")
+        self.analyse_ticket("Customer reports intermittent connection")
+        self.assertEqual(self.metrics()["Category"], "Connectivity")
+        self.assertEqual(self.metrics()["Priority"], "Medium")
+        self.assertIn("Dear [customer name]", self.app.code[0].value)
+        self.assertTrue(
+            any("test_guide.txt" in item.value for item in self.app.caption)
+        )
+
+        self.open("overview")
+        self.assertEqual(self.metrics()["Tickets analysed"], "1")
+        self.app.button(key="clear_history").click().run()
+        self.assertEqual(self.metrics()["Tickets analysed"], "0")
+
+    def test_edited_reply_is_the_text_to_copy(self):
+        self.open("ticket_analysis")
+        self.analyse_ticket("Customer reports intermittent connection")
+        self.app.text_area[1].set_value("My edited reply").run()
+        self.assertEqual(self.app.code[0].value, "My edited reply")
+
+    def test_invalid_ticket(self):
+        self.open("ticket_analysis")
+        for text in ("", "hi", "1234567890123"):
+            self.analyse_ticket(text)
+            self.assertEqual(len(self.app.warning), 1)
+            self.assertFalse(self.app.metric)
+        self.assertEqual(self.app.session_state["history"], [])
+
+    def test_search_failure_is_reported(self):
+        self.open("ticket_analysis")
+        with (
+            patch.object(self.engine, "analyse_ticket", side_effect=RuntimeError),
+            self.assertLogs(level="ERROR"),
+        ):
+            self.analyse_ticket("Customer reports intermittent connection")
+        self.assertTrue(self.app.error)
+
+    def test_engine_failure_is_reported(self):
+        self.open("ticket_analysis")
+        self.load_engine.side_effect = OSError("no network")
+        with self.assertLogs(level="ERROR"):
+            self.analyse_ticket("Customer reports intermittent connection")
+        self.assertTrue(self.app.error)
+
+    def test_log_analysis_and_filter(self):
+        self.open("log_analysis")
+        self.app.file_uploader(key="log_file").upload("sample_logs.txt", SAMPLE).run()
+        self.assertFalse(self.app.exception)
+        self.assertEqual(self.metrics()["Log entries"], "6")
+        self.assertEqual(self.metrics()["Overall severity"], "Critical")
+        self.assertEqual(len(self.app.dataframe[1].value), 4)
+
+        self.app.pills(key="log_levels").set_value(["critical"]).run()
+        self.assertEqual(len(self.app.dataframe[1].value), 1)
+        self.app.pills(key="log_levels").set_value([]).run()
+        self.assertFalse(self.app.exception)
+
+        # Filtering must not analyse or record the same file again.
+        self.assertEqual(len(self.app.session_state["history"]), 1)
+
+    def test_bad_log_files(self):
+        for name, data in (("empty.txt", b"\n\n"), ("binary.log", b"\x00\x01")):
+            with self.subTest(name):
+                self.open("overview")
+                self.open("log_analysis")
+                self.app.file_uploader(key="log_file").upload(name, data).run()
+                self.assertFalse(self.app.exception)
+                self.assertTrue(self.app.error)
+                self.assertFalse(self.app.metric)
+
+    def test_combined_analysis(self):
+        self.open("combined_analysis")
+        self.app.text_area(key="combined_description").set_value(
+            "Customer reports intermittent connection"
+        )
+        self.app.button(key="analyse_combined").click().run()
+        self.assertEqual(len(self.app.warning), 1)
+
+        self.app.file_uploader(key="combined_log_file").upload("a.log", SAMPLE)
+        self.app.button(key="analyse_combined").click().run()
+        self.assertFalse(self.app.exception)
+        self.assertEqual(self.metrics()["Overall severity"], "Critical")
+        self.assertEqual(self.metrics()["Ticket priority"], "Medium")
+        self.assertTrue(
+            any("Likely connection" in item.value for item in self.app.text)
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()

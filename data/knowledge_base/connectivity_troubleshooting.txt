@@ -1,8 +1,12 @@
-
 CONNECTIVITY TROUBLESHOOTING GUIDE
 ==================================
 
 Issue: Customer has no internet connection
+
+Symptoms:
+- No internet at all, customer is completely offline
+- Router shows no WAN connection
+- Every website and app fails to load
 
 Possible causes:
 - Fibre connection interruption
@@ -20,6 +24,11 @@ Recommended checks:
 6. Review network monitoring for possible outages.
 7. Verify service provisioning status.
 
+Customer steps:
+1. Check that the fibre box (ONT) and the router are both plugged in and switched on.
+2. Turn the router off, wait 30 seconds, then turn it back on.
+3. Tell us which lights are on or flashing on the fibre box and the router.
+
 Escalation:
 If the ONT shows a loss-of-signal condition, escalate to the Network Operations team.
 If multiple customers are affected, investigate a possible wider network incident.
@@ -27,6 +36,11 @@ If multiple customers are affected, investigate a possible wider network inciden
 ----------------------------------
 
 Issue: Intermittent internet connection
+
+Symptoms:
+- Connection drops and comes back several times a day
+- Frequent disconnections during calls or streaming
+- Unstable service that works some of the time
 
 Possible causes:
 - Unstable fibre signal
@@ -43,9 +57,18 @@ Recommended checks:
 5. Review network monitoring logs.
 6. Escalate suspected fibre faults to Network Operations.
 
+Customer steps:
+1. Note the times when the connection drops and how long each drop lasts.
+2. Connect one device to the router with a network cable and check whether it also drops.
+3. Check that the fibre cable is firmly connected and is not bent or damaged.
+
 ----------------------------------
 
 Issue: Slow internet connection
+
+Symptoms:
+- Low download or upload speed, below the subscribed package
+- Pages load slowly, video buffers
 
 Possible causes:
 - Network congestion
@@ -60,3 +83,8 @@ Recommended checks:
 4. Check whether multiple devices experience the issue.
 5. Review network monitoring for congestion.
 6. Escalate persistent network performance issues.
+
+Customer steps:
+1. Run a speed test on a device connected to the router with a network cable.
+2. Pause large downloads and streaming, then run the test again.
+3. Send us both results and the time you ran each test.

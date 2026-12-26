@@ -1,0 +1,103 @@
+NETWORK PERFORMANCE AND ROUTING GUIDE
+=====================================
+
+Issue: High latency or packet loss
+
+Symptoms:
+- High ping, lag in games, choppy voice and video calls
+- Monitoring reports high network latency or dropped packets
+
+Possible causes:
+- Congested uplink
+- Faulty cable, port or optical module
+- Suboptimal routing
+- Overloaded router CPU
+
+Recommended checks:
+1. Run ping and traceroute tests to find the hop where loss or latency starts.
+2. Compare results at busy and quiet times to identify congestion.
+3. Check interface error counters and duplex settings.
+4. Review uplink utilisation and router CPU load.
+5. Escalate to Network Operations if loss starts inside the provider network.
+
+Customer steps:
+1. Test using a device connected to the router with a network cable.
+2. Close downloads, backups and streaming on other devices.
+3. Send us the time of day when the delay is worst.
+
+----------------------------------
+
+Issue: DNS resolution failure
+
+Symptoms:
+- Websites do not open by name but some apps still work
+- Errors such as "server IP address could not be found" or "name resolution failed"
+
+Possible causes:
+- DNS server unavailable
+- Incorrect DNS settings on the router or device
+- Stale DNS cache
+- Firewall blocking port 53
+
+Recommended checks:
+1. Compare nslookup results from the configured DNS server and a second resolver.
+2. Confirm the DNS servers assigned by DHCP.
+3. Check that UDP and TCP port 53 are reachable.
+4. Review DNS server health and recent record changes.
+5. Flush the resolver cache and test again.
+
+Customer steps:
+1. Restart the device and the router.
+2. Check whether the problem happens on more than one device.
+3. Send us the exact error message and the website address you tried.
+
+----------------------------------
+
+Issue: DHCP failure or IP address conflict
+
+Symptoms:
+- Device shows a 169.254 address or "no IP address"
+- "IP address conflict" message
+- New devices cannot join the network
+
+Possible causes:
+- DHCP address pool exhausted
+- DHCP service stopped
+- Static address overlapping the DHCP range
+- Second DHCP server on the network
+
+Recommended checks:
+1. Check that the DHCP service is running and the pool has free addresses.
+2. Look for duplicate addresses in the ARP table and lease list.
+3. Move static addresses outside the DHCP range or reserve them.
+4. Check for an unauthorised DHCP server.
+
+Customer steps:
+1. Disconnect the affected device from the network and connect it again.
+2. Restart the router, then restart the device.
+
+----------------------------------
+
+Issue: VPN connection failure
+
+Symptoms:
+- Remote worker cannot connect to the company VPN
+- VPN tunnel drops or fails to establish
+
+Possible causes:
+- Expired credentials or certificate
+- Blocked VPN ports
+- Mismatched tunnel settings
+- Unstable internet connection
+
+Recommended checks:
+1. Confirm that the internet connection works without the VPN.
+2. Check the user's credentials, account status and certificate expiry.
+3. Confirm that the VPN ports and protocols are allowed by the firewall.
+4. Compare the encryption and authentication settings at both ends.
+5. Review the VPN gateway log for the failure reason.
+
+Customer steps:
+1. Check that normal websites open while the VPN is off.
+2. Restart the VPN application and sign in again.
+3. Send us the error message or code that the VPN shows.

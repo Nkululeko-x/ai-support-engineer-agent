@@ -1,0 +1,51 @@
+OUTAGE AND ESCALATION GUIDE
+===========================
+
+Issue: Major network outage affecting multiple customers
+
+Symptoms:
+- Many customers in the same area are offline
+- Monitoring shows a network service outage or several devices down
+
+Possible causes:
+- Fibre break
+- Power failure at a network site
+- Core router or switch failure
+- Failed network change
+
+Recommended checks:
+1. Confirm the affected area, services and number of customers.
+2. Check network monitoring and power status at the sites involved.
+3. Review network changes made in the last 24 hours.
+4. Open a major incident and link related tickets to it.
+5. Publish a status update and agree on the time of the next one.
+
+Customer steps:
+1. You do not need to change or reset your equipment.
+2. Tell us your area and when the service stopped, if you have not already done so.
+
+Escalation:
+Escalate immediately to Network Operations and the incident manager.
+
+----------------------------------
+
+Issue: Authentication service failure
+
+Symptoms:
+- Many users cannot sign in at the same time
+- Logs show repeated authentication failed, RADIUS or LDAP errors
+
+Possible causes:
+- RADIUS, LDAP or identity provider down
+- Expired service account password or shared secret
+- Clock difference between servers
+
+Recommended checks:
+1. Check whether one user or many users are affected.
+2. Confirm that the RADIUS, LDAP or identity service is reachable.
+3. Check service account expiry and shared secrets.
+4. Compare server clocks.
+5. Treat repeated failures from one source as a possible security event.
+
+Escalation:
+Escalate to the security team if the failures look like password guessing.

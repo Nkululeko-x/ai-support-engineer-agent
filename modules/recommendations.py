@@ -1,83 +1,76 @@
-
-from modules.ticket_triage import classify_ticket
 from modules.knowledge_base import KnowledgeBase
+from modules.reply_generator import generate_reply
+from modules.ticket_triage import classify_ticket
+
+ESCALATION_GUIDANCE = {
+    "Critical": (
+        "Escalate immediately to the appropriate incident "
+        "management or Network Operations team."
+    ),
+    "High": (
+        "Prioritise investigation and escalate to the "
+        "appropriate technical support team if unresolved."
+    ),
+    "Medium": (
+        "Investigate the issue and monitor for recurring "
+        "or worsening symptoms."
+    ),
+    "Low": "Follow standard troubleshooting procedures.",
+}
 
 
 class RecommendationEngine:
 
-    def __init__(self):
-        self.knowledge_base = KnowledgeBase()
+    def __init__(self, knowledge_base=None):
+        self.knowledge_base = knowledge_base or KnowledgeBase()
 
     def analyse_ticket(self, ticket):
-        """Classify a ticket and retrieve troubleshooting guidance."""
+        """Classify a ticket, find guidance and draft a reply."""
 
         classification = classify_ticket(ticket)
 
-        description = ticket.get("description", "")
-
-        search_results = self.knowledge_base.search(
-            description,
+        recommendations = self.knowledge_base.search(
+            str(ticket.get("description") or ""),
             limit=3
         )
 
-        if classification["priority"] == "Critical":
-            escalation = (
-                "Escalate immediately to the appropriate incident "
-                "management or Network Operations team."
-            )
-
-        elif classification["priority"] == "High":
-            escalation = (
-                "Prioritise investigation and escalate to the "
-                "appropriate technical support team if unresolved."
-            )
-
-        elif classification["priority"] == "Medium":
-            escalation = (
-                "Investigate the issue and monitor for recurring "
-                "or worsening symptoms."
-            )
-
-        else:
-            escalation = (
-                "Follow standard troubleshooting procedures."
-            )
-
         return {
             "classification": classification,
-            "recommendations": search_results,
-            "escalation": escalation
+            "recommendations": recommendations,
+            "escalation": ESCALATION_GUIDANCE[classification["priority"]],
+            "suggested_reply": generate_reply(
+                classification,
+                recommendations,
+                str(ticket.get("customer_name") or "")
+            )
         }
 
 
 if __name__ == "__main__":
 
     engine = RecommendationEngine()
+    engine.knowledge_base.load_documents()
 
     # Synthetic support ticket for testing
-    ticket = {
+    result = engine.analyse_ticket({
         "description": (
             "Customer reports intermittent internet connection "
             "and frequent disconnections."
         )
-    }
-
-    # Load the knowledge base
-    engine.knowledge_base.load_documents()
-
-    result = engine.analyse_ticket(ticket)
+    })
 
     print("\nTICKET CLASSIFICATION")
-    print("---------------------")
     print(result["classification"])
 
     print("\nTROUBLESHOOTING RECOMMENDATIONS")
-    print("--------------------------------")
-
     for recommendation in result["recommendations"]:
-        print("\n", recommendation["document"])
-        print("Distance:", recommendation["distance"])
+        print(
+            f"- {recommendation['title']} "
+            f"({recommendation['source']}, {recommendation['similarity']})"
+        )
 
     print("\nESCALATION GUIDANCE")
-    print("------------------")
     print(result["escalation"])
+
+    print("\nSUGGESTED REPLY")
+    print(result["suggested_reply"]["body"])
