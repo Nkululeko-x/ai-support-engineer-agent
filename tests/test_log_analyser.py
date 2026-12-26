@@ -1,7 +1,7 @@
 
 import unittest
 
-from modules.log_analyser import LogAnalyser
+from modules.log_analyser import LogAnalyser, filter_entries
 
 
 class TestLogAnalyser(unittest.TestCase):
@@ -83,6 +83,65 @@ class TestLogAnalyser(unittest.TestCase):
 
         self.assertEqual(result["total_logs"], 0)
         self.assertEqual(result["severity"], "Low")
+
+    def suggestion_for(self, line):
+        return self.analyser.analyse_logs([line])["suggestions"][0]
+
+    def test_identifies_failure_types(self):
+        cases = {
+            "ERROR Router connection failed": "Network",
+            "ERROR Could not resolve host mail.example.com": "Network",
+            "ERROR RADIUS authentication failed for user": "Authentication",
+            "ERROR Unhandled exception in billing service": "Application",
+            "ERROR Could not connect to database": "Database",
+            "ERROR No space left on device": "Infrastructure",
+            "ERROR Flux capacitor misaligned": "Unknown",
+        }
+
+        for line, failure_type in cases.items():
+            with self.subTest(line=line):
+                self.assertEqual(
+                    self.suggestion_for(line)["failure_type"], failure_type
+                )
+
+    def test_repeated_router_failures_suggest_network_checks(self):
+        logs = [
+            "2026-12-26 09:00:00 ERROR Router connection failed",
+            "2026-12-26 09:00:30 ERROR Router connection failed"
+        ]
+
+        result = self.analyser.analyse_logs(logs)
+        suggestion = result["suggestions"][0]
+        actions = " ".join(suggestion["actions"]).lower()
+
+        self.assertEqual(suggestion["event_count"], 2)
+
+        for topic in ("connectivity", "device status", "network monitoring"):
+            self.assertIn(topic, actions)
+
+    def test_identifies_recurring_pattern_with_changing_values(self):
+        result = self.analyser.analyse_logs([
+            "2026-12-26 09:00:00 ERROR Timeout from 10.0.0.1",
+            "2026-12-26 09:01:00 ERROR Timeout from 10.0.0.2"
+        ])
+
+        self.assertEqual(result["patterns"][0]["count"], 2)
+
+    def test_filters_logs_by_severity(self):
+        result = self.analyser.analyse_logs([
+            "INFO Started", "WARNING Slow", "ERROR Failed", "CRITICAL Down"
+        ])
+
+        for level in ("critical", "error", "warning", "info"):
+            with self.subTest(level=level):
+                entries = filter_entries(result["entries"], [level])
+                self.assertEqual([item["level"] for item in entries], [level])
+
+    def test_info_message_about_errors_is_not_an_error(self):
+        result = self.analyser.analyse_logs(["INFO No errors found"])
+
+        self.assertEqual(result["error_count"], 0)
+        self.assertEqual(result["info_count"], 1)
 
 
 if __name__ == "__main__":

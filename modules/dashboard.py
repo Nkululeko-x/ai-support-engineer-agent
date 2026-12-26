@@ -189,6 +189,7 @@ def show_suggestions(suggestions):
     for item in suggestions:
         with st.container(border=True):
             st.markdown(f"**{item['area']}** ({item['level']})")
+            st.caption(f"Possible failure type: {item['failure_type'].lower()}")
             st.text("Seen in the log: " + "; ".join(item["evidence"]))
             st.markdown("\n".join(f"- {action}" for action in item["actions"]))
 

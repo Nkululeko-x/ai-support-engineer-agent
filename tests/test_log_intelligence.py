@@ -8,7 +8,7 @@ from modules.log_analyser import (
     parse_line,
 )
 
-SAMPLE = Path(__file__).parents[1] / "sample_data" / "sample_logs.txt"
+SAMPLE = Path(__file__).parents[1] / "data" / "tickets" / "sample_logs.txt"
 
 
 class TestLevelDetection(unittest.TestCase):

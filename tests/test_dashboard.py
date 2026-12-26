@@ -8,7 +8,7 @@ from modules.recommendations import RecommendationEngine
 from tests.fakes import FakeKnowledgeBase
 
 ROOT = Path(__file__).parents[1]
-SAMPLE = (ROOT / "sample_data" / "sample_logs.txt").read_bytes()
+SAMPLE = (ROOT / "data" / "tickets" / "sample_logs.txt").read_bytes()
 
 
 class TestDashboard(unittest.TestCase):

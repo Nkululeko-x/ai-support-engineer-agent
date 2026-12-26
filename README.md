@@ -11,7 +11,7 @@ This is a portfolio prototype. All tickets, logs and guides in this repository a
 | Page | What you get |
 | --- | --- |
 | **Ticket analysis** | Category, priority, matching guides with their source file, escalation guidance, a draft reply and a JSON incident report |
-| **Log analysis** | Severity, recurring failures, suggested fixes, filters by level, and JSON and CSV exports |
+| **Log analysis** | Severity, recurring failures, failure types (network, authentication, application, database or infrastructure), suggested fixes, filters by level, and JSON and CSV exports |
 | **Combined analysis** | One report with overall severity, findings, possible connections, recommendations and escalation guidance |
 | **Overview** | Totals, results by severity and the history of the current session, with CSV and JSON exports |
 
@@ -29,7 +29,7 @@ py -3.13 -m venv .venv
 
 Open <http://localhost:8501>. The first ticket analysis downloads the language model from Hugging Face, so it needs an internet connection. After that, searches run on your computer.
 
-To try it, open **Combined analysis**, enter "Customer reports intermittent internet connection and frequent disconnections." and upload [sample_data/sample_logs.txt](sample_data/sample_logs.txt). [This is the report it produces](docs/examples/consolidated_report.json).
+To try it, open **Combined analysis**, enter "Customer reports intermittent internet connection and frequent disconnections." and upload [data/tickets/sample_logs.txt](data/tickets/sample_logs.txt). [This is the report it produces](docs/examples/consolidated_report.json).
 
 ## Where the AI is, and where it is not
 
@@ -73,7 +73,7 @@ flowchart LR
 .\.venv\Scripts\python.exe -m unittest discover -s tests -t .
 ```
 
-The 85 tests cover classification, log parsing, search, replies, reports, file checks and the dashboard pages, including empty files, malformed logs and unusual tickets. The search quality tests are skipped if the language model has not been downloaded yet.
+The 91 tests cover classification, log parsing, search, replies, reports, file checks and the dashboard pages, including empty files, malformed logs and unusual tickets. The search quality tests are skipped if the language model has not been downloaded yet.
 
 ## Screenshots
 

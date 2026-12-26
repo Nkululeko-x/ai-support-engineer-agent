@@ -1,6 +1,6 @@
 {
-  "report_id": "CIR-20261226140826-7BB8",
-  "created_at": "2026-12-26T14:08:26.967091+00:00",
+  "report_id": "CIR-20261226141639-EA10",
+  "created_at": "2026-12-26T14:16:39.789140+00:00",
   "status": "Open",
   "severity": "Critical",
   "severity_reason": "Highest of ticket priority (Medium) and log severity (Critical).",
@@ -8,7 +8,7 @@
   "category": "Connectivity",
   "ticket_priority": "Medium",
   "log_severity": "Critical",
-  "log_report_id": "LOG-20261226140826-E1EB",
+  "log_report_id": "LOG-20261226141639-057B",
   "log_counts": {
     "total": 6,
     "critical": 1,
@@ -136,6 +136,7 @@
   "log_suggestions": [
     {
       "area": "Network outage",
+      "failure_type": "Network",
       "level": "critical",
       "actions": [
         "Confirm which sites and customers are affected.",
@@ -149,10 +150,12 @@
     },
     {
       "area": "Router or WAN connection",
+      "failure_type": "Network",
       "level": "error",
       "actions": [
-        "Check router power, uptime and WAN status.",
-        "Test the path with ping and traceroute.",
+        "Check connectivity to the router with ping and traceroute.",
+        "Check the device status: power, uptime and WAN link.",
+        "Review network monitoring for related alerts.",
         "Review router configuration and firmware changes."
       ],
       "evidence": [
@@ -162,6 +165,7 @@
     },
     {
       "area": "Latency or packet loss",
+      "failure_type": "Network",
       "level": "warning",
       "actions": [
         "Run ping and traceroute to find where the delay or loss starts.",

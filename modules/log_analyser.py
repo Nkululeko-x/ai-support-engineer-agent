@@ -273,7 +273,7 @@ if __name__ == "__main__":
 
     from pathlib import Path
 
-    sample = Path(__file__).parents[1] / "sample_data" / "sample_logs.txt"
+    sample = Path(__file__).parents[1] / "data" / "tickets" / "sample_logs.txt"
     result = LogAnalyser().analyse_logs(
         sample.read_text(encoding="utf-8").splitlines()
     )

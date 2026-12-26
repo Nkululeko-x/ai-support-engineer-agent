@@ -33,6 +33,17 @@ class TestUnusualTickets(unittest.TestCase):
             self.classify("CUSTOMER HAS   NO\nINTERNET"), ("Connectivity", "High")
         )
 
+    def test_many_customers_with_intermittent_service(self):
+        self.assertEqual(
+            self.classify(
+                "Multiple customers are reporting intermittent internet "
+                "connectivity. Customers are experiencing frequent disconnections "
+                "and some cannot access the internet. The issue appears to affect "
+                "multiple users."
+            ),
+            ("Connectivity", "High"),
+        )
+
     def test_missing_or_odd_descriptions(self):
         for ticket in ({}, {"description": None}, {"description": ""},
                        {"description": 12345}, {"description": "🙂🙂"}):
