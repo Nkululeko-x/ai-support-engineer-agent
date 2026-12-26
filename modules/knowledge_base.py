@@ -1,9 +1,10 @@
 import hashlib
 import os
 import re
+import threading
 from pathlib import Path
 
-from modules.ticket_examples import ExampleSorter
+from modules.ticket_examples import ExampleSorter, ExamplesError
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 GUIDES_PATH = PROJECT_ROOT / "data" / "knowledge_base"
@@ -204,6 +205,7 @@ class KnowledgeBase:
         )
         self.model = model or load_model()
         self.sorter = None
+        self.sorter_lock = threading.Lock()
 
     def load_documents(self):
         """Bring the search index in line with the text files on disk."""
@@ -262,11 +264,15 @@ class KnowledgeBase:
         if not description.strip():
             return None
 
-        if self.sorter is None:
-            # Takes a few seconds, once for each run of the app.
-            self.sorter = ExampleSorter(self.model)
+        with self.sorter_lock:
+            if self.sorter is None:
+                # Takes a few seconds, once for each run of the app.
+                try:
+                    self.sorter = ExampleSorter(self.model)
+                except ExamplesError as error:
+                    raise KnowledgeBaseError(str(error)) from error
 
-        return self.sorter.sort(split_query(description))
+        return self.sorter.sort(description)
 
     def search(self, query, limit=3, min_similarity=None):
         """Find relevant documentation, best match first."""

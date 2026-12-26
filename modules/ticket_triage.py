@@ -268,25 +268,32 @@ def classify_ticket(ticket):
     }
 
 
-# The checks below decide when a ticket reports nothing that is broken.
+# The checks below decide when a ticket reports nothing that is broken. They look at
+# one clause at a time, so that "Hi, can you help? The whole town is offline" counts as
+# a fault. A clause that no check recognises also counts as one.
+_CLAUSE_END = re.compile(r"[.,;:!?\n]+|\bbut\b|\bhowever\b")
 _FAULT = re.compile(
     r"\b(?:not|never|cannot|cant|broken|wrong|fail(?:s|ed|ing|ure)?|errors?|faulty"
     r"|crash(?:es|ed|ing)?|slow(?:ly|er)?|stuck|stopped|keeps|still|twice|lost|missing"
     r"|problems?|issues?|refuses|rejected|declined|dropp(?:ed|ing)|drops|invalid"
-    r"|kicked|falls? (?:over|away)|cuts? (?:out|off)|cutting|freez(?:es|ing)|hangs"
-    r"|bounced|dead|down|unreachable|refus(?:es|ed|ing)"
-    r"|takes? (?:\w+ ){0,3}(?:minutes|hours|ages|forever))\b|n't\b"
+    r"|kicked|cuts? (?:out|off)|cutting|freez(?:es|ing)|hangs|bounced|dead|down|dark"
+    r"|offline|out|without|none|nothing|nobody|unreachable|locked)\b|n't\b"
+    # "Do you know that the entire town has no line?" is not only a question.
+    r"|\b(?:whole|entire|every|everyone|everybody|all of|no one)\b"
 )
-_SENTENCE = re.compile(r"[^.!?\n]+[.!?]*")
+_GREETING = re.compile(
+    r"(?:(?:hi|hello|hey|dear|good|day|morning|afternoon|evening|please|and|also|so"
+    r"|there|team|all)\b\s*)*"
+)
 # "Why" and "when will" often report a fault, so they are not on the list.
 _REQUEST = re.compile(
-    r"\W*(?:(?:hi|hello|hey|good (?:day|morning|afternoon|evening)|please|and|also|so)\b"
-    r"[\s,]*(?:there|team|all)?[\s,]*)*"
-    r"(?:how (?:do|can|to|much|long|many|does|would)|what|which|where|who"
-    r"|(?:is|are) (?:there|it|you)|do(?:es)? (?:you|i|the|your)"
+    r"(?:how (?:do|can|to|much|long|many|does|would)|what(?! an? )|which|where|who"
+    r"|(?:is|are) (?:there|it|you(?! aware))|do(?:es)? (?:you(?! (?:know|reali[sz]e))"
+    r"|i|the|your)"
     r"|(?:can|could|may|would) (?:i|we|you (?:please )?(?:send|tell|explain|recommend"
     r"|advise|give))|will (?:you|there)"
-    r"|(?:e-?mail|give|forward|resend) me|send|tell|update|change|add|remove|cancel|explain|advise"
+    r"|(?:e-?mail|give|forward|resend|send|tell) me|update|change|add|remove|cancel"
+    r"|explain|advise"
     r"|(?:i|we)(?: would|'d)? (?:want|like|wish|need) to (?:know|ask|update|change|add"
     r"|upgrade|downgrade|cancel|order|sign up|move|buy|apply|compliment|thank)"
     r"|thanks?|thank you|(?:just )?(?:wondering|curious)"
@@ -294,32 +301,55 @@ _REQUEST = re.compile(
     r" (?:about|on|regarding))\b"
 )
 _FINE_NOW = re.compile(
-    r"\b(?:is|are|it's|works?|working|been) (?:all )?(?:fine|ok|okay|good|well|perfectly"
-    r"|normally|again)(?: again)?(?: now| since)\b"
+    r"\b(?:is|are|it's|works?|working) (?:all )?(?:fine|ok|okay|good|well|perfectly"
+    r"|normally|again)(?: again)? now\b"
+)
+_NEGATED = re.compile(r"\b(?:not|never|none|nothing|nobody|no|cannot)\b|n't\b")
+_IN_THE_PAST = re.compile(r"\b(?:was|were|went|had)\b")
+_AT_PRESENT = re.compile(r"\b(?:is|are|has|have|still|no|nothing|nobody|cannot)\b|n't\b")
+# "There are no outages affecting all customers", up to the next clause
+_DENIAL = re.compile(
+    rf"(?:\b(?:there )?(?:is|are|was|were) )?(?:{DENIED_OUTAGE.pattern})"
+    r"(?: (?:affecting|for|in|at|near|on)\b(?: \w+){{0,6}})?",
+    DENIED_OUTAGE.flags,
+)
+_PLANNED = re.compile(
+    r"(?:the |a )?(?:planned|scheduled) (?:outage|maintenance|downtime|work)\b"
 )
 
 
-def is_only_a_request(description):
-    """Tell whether every sentence asks for something and none reports a fault."""
+def _is_harmless(clause):
+    """Tell whether a clause is a courtesy, a question, a denial or good news."""
 
-    sentences = [
-        item for item in _SENTENCE.findall(description) if re.search(r"\w", item)
-    ]
-    return bool(sentences) and all(
-        COURTESY.fullmatch(item)
-        or (_REQUEST.match(item) and not _FAULT.search(item))
-        for item in sentences
+    clause = _GREETING.sub("", clause, count=1)
+    fine = _FINE_NOW.search(clause) and not _NEGATED.search(clause)
+
+    return bool(
+        fine
+        or COURTESY.fullmatch(clause)
+        or COURTESY.fullmatch(RESOLVED.sub(" ", clause))
+        or COURTESY.fullmatch(_DENIAL.sub(" ", clause))
+        or (_PLANNED.match(clause) and not _AT_PRESENT.search(clause))
+        or (_REQUEST.match(clause) and not _FAULT.search(clause))
     )
 
 
 def reports_a_fault(description):
-    """Tell whether a ticket describes something that is wrong now."""
+    """Tell whether a ticket describes something that may be wrong now."""
 
-    over = _FINE_NOW.search(description) or (
-        RESOLVED.search(description)
-        and COURTESY.fullmatch(RESOLVED.sub(" ", description))
-    )
-    return not over and not is_only_a_request(description)
+    text = description.lower().replace("\u2019", "'")
+    clauses = [" ".join(item.split()) for item in _CLAUSE_END.split(text)]
+    clauses = [item for item in clauses if not COURTESY.fullmatch(item)]
+    remaining = [item for item in clauses if not _is_harmless(item)]
+
+    if remaining and _FINE_NOW.search(clauses[-1]) and _is_harmless(clauses[-1]):
+        # "My internet was off this morning, but it is fine now"
+        remaining = [
+            item for item in remaining
+            if _AT_PRESENT.search(item) or not _IN_THE_PAST.search(item)
+        ]
+
+    return bool(remaining)
 
 
 def combine_with_examples(classification, suggestion):
@@ -333,17 +363,18 @@ def combine_with_examples(classification, suggestion):
         return classification
 
     category, priority = suggestion
-    original = str(classification["description"]).lower()
-    description = drop_denied_outage(original)
     ruled = classification["priority"]
 
-    unrelated = category == "Other" and priority != "Critical"
-
-    # "There are no outages affecting all customers" resembles the outage examples.
-    denied = DENIED_OUTAGE.search(original.replace("\u2019", "'"))
-
-    if unrelated or denied or not reports_a_fault(description):
+    if not reports_a_fault(str(classification["description"])):
         priority = ruled
+
+    if (
+        category == "Billing"
+        and classification["category"] == "Connectivity"
+        and ruled in ("High", "Critical")
+    ):
+        # "My internet is down and I want my bill refunded": the fault comes first.
+        category = "Connectivity"
 
     return {
         **classification,

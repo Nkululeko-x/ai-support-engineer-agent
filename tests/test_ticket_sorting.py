@@ -1,17 +1,26 @@
 """Check how labelled examples improve the category and priority of a ticket."""
 
+import json
+import tempfile
 import time
 import unittest
 from collections import Counter
+from pathlib import Path
+from unittest.mock import patch
 
+from modules.knowledge_base import KnowledgeBase, KnowledgeBaseError
 from modules.recommendations import RecommendationEngine
-from modules.ticket_examples import ExampleSorter, load_examples
+from modules.ticket_examples import (
+    ExamplesError,
+    ExampleSorter,
+    load_examples,
+    split_ticket,
+)
 from modules.ticket_triage import (
     CATEGORIES,
     PRIORITY_MEANINGS,
     classify_ticket,
     combine_with_examples,
-    is_only_a_request,
     reports_a_fault,
 )
 from tests.fakes import FakeKnowledgeBase, FakeModel
@@ -42,12 +51,58 @@ class TestExamples(unittest.TestCase):
             {"description": "whole town dark", "category": "Connectivity",
              "priority": "Critical"},
         ])
-        self.assertEqual(sorter.sort(["invoice refund please"]), ("Billing", "Low"))
+        self.assertEqual(sorter.sort("invoice refund please"), ("Billing", "Low"))
+        unrelated = ExampleSorter(FakeModel(), [
+            {"description": "car engine", "category": "Other", "priority": "High"},
+            {"description": "line", "category": "Connectivity", "priority": "Medium"},
+        ])
+        self.assertEqual(unrelated.sort("car engine"), ("Other", "Low"))
+        # One serious sentence counts, however much other text surrounds it.
+        filler = "refund my invoice " * 40
         self.assertEqual(
-            sorter.sort(["the town is dark", "dark town"]), ("Connectivity", "Critical")
+            sorter.sort(f"{filler} {'whole town dark ' * 10} {filler}"),
+            ("Connectivity", "Critical"),
         )
         # A text with no known words must not cause a division by zero.
-        self.assertEqual(len(sorter.sort([""])), 2)
+        self.assertEqual(len(sorter.sort("")), 2)
+
+    def test_every_word_of_a_long_ticket_is_in_a_part(self):
+        for count in (0, 1, 40, 41, 65, 66, 200):
+            words = [f"w{number}" for number in range(count)]
+            parts = split_ticket(" ".join(words))
+            self.assertEqual({word for part in parts for word in part.split()}, set(words))
+            self.assertTrue(parts)
+        self.assertEqual(split_ticket("=-_" * 50 + " line down ____"), ["line down"])
+
+    def test_bad_example_files_are_explained(self):
+        good = {"description": "a", "category": "Billing", "priority": "Low"}
+        for content, message in (
+            ("not json", "could not be read"),
+            ("{}", "needs a description"),
+            (json.dumps([{**good, "category": ""}]), "needs a description"),
+            (json.dumps([{**good, "priority": "Urgent"}]), "unknown priority: Urgent"),
+            (json.dumps([good]), "at least two"),
+            ("[]", "at least two"),
+        ):
+            with self.subTest(content=content), tempfile.TemporaryDirectory() as folder:
+                path = Path(folder) / "examples.json"
+                path.write_text(content, encoding="utf-8")
+                with self.assertRaisesRegex(ExamplesError, message):
+                    load_examples(path)
+
+    def test_knowledge_base_builds_the_sorter_once(self):
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
+            knowledge_base = KnowledgeBase(db_path=folder, model=FakeModel())
+            self.assertIsNone(knowledge_base.suggest_labels("  "))
+            self.assertIsNone(knowledge_base.sorter)
+            with patch(
+                "modules.ticket_examples.load_examples", side_effect=ExamplesError("Bad")
+            ), self.assertRaisesRegex(KnowledgeBaseError, "Bad"):
+                knowledge_base.suggest_labels("line down")
+            self.assertEqual(len(knowledge_base.suggest_labels("line down")), 2)
+            built = knowledge_base.sorter
+            knowledge_base.suggest_labels("refund")
+            self.assertIs(knowledge_base.sorter, built)
 
 
 class TestCombining(unittest.TestCase):
@@ -71,25 +126,42 @@ class TestCombining(unittest.TestCase):
             "The outage has been resolved, thank you",
             "My internet was off this morning but it is fine now",
             "There are no outages affecting all customers",
+            "Planned outage for all customers on Saturday",
+            "Hi, how do I pay my bill? Thanks!",
         ):
             with self.subTest(description=description):
                 self.assertEqual(
                     combine(description, ("Connectivity", "High"))[1], "Low"
                 )
 
-    def test_a_current_fault_is_recognised(self):
-        self.assertTrue(reports_a_fault("the outage is resolved but my line is dead"))
-        self.assertFalse(reports_a_fault("the outage has been resolved, thank you"))
+    def test_harmless_wording_does_not_hide_a_fault(self):
+        for description in (
+            "The outage is resolved but my line is dead",
+            "No outage has been reported but none of our customers can connect",
+            "Without an outage warning the entire town went dark",
+            "There is no planned outage. All of Umhlanga is dark",
+            "Our power is fine now but all of Umhlanga is dark",
+            "Our whole suburb has not been working well since the storm",
+            "It was working fine since January. Today nothing works",
+            "None of the customers in town are working again now",
+            "Please send a technician, our whole estate is dark",
+            "Are you aware the entire town is without fibre",
+            "Do you know the whole company is locked out of email",
+            "What a joke, nothing loads for anybody in the building",
+            "I want to cancel, the connection dies every hour",
+            "How do I pay? The page is broken.",
+            "Who do I call\nall of Umhlanga is dark",
+        ):
+            with self.subTest(description=description):
+                self.assertTrue(reports_a_fault(description))
+                self.assertEqual(
+                    combine(description, ("Connectivity", "Critical"))[1], "Critical"
+                )
 
-    def test_request_is_not_mixed_with_a_fault(self):
-        self.assertTrue(is_only_a_request("hi, how do i pay my bill? thanks!"))
-        self.assertFalse(is_only_a_request("how do i pay? the page is broken."))
-        self.assertFalse(is_only_a_request(""))
-
-    def test_unrelated_ticket_is_raised_only_for_a_critical_match(self):
-        self.assertEqual(combine("My car won't start", ("Other", "High"))[1], "Low")
+    def test_fault_comes_before_the_bill(self):
         self.assertEqual(
-            combine("It has gone dark", ("Other", "Critical"))[1], "Critical"
+            combine("My internet is down and I want my bill refunded", ("Billing", "Medium")),
+            ("Connectivity", "High"),
         )
 
     def test_no_suggestion_keeps_the_rules(self):
@@ -108,11 +180,16 @@ class TestCombining(unittest.TestCase):
         self.assertIn("Escalate immediately", result["escalation"])
 
     def test_long_repeated_text_is_quick(self):
-        for unit in ("hi ", "takes a ", "please, ", "how do i ", "is fine ", "a"):
-            with self.subTest(unit=unit):
-                start = time.perf_counter()
-                combine((unit * 5000)[:5000], ("Billing", "High"))
-                self.assertLess(time.perf_counter() - start, 3)
+        # Thirty of "hi, " once took hours, because the ending did not match.
+        for unit in (
+            "hi, ", "hi ", "please ", ",", "and so ", "how do i ", "no outage ",
+            "is fine now ", "there is no outage in ", "a",
+        ):
+            for end in ("x", " my internet is down"):
+                with self.subTest(unit=unit, end=end):
+                    start = time.perf_counter()
+                    combine((unit * 5000)[:4970] + end, ("Billing", "High"))
+                    self.assertLess(time.perf_counter() - start, 2)
 
 
 if __name__ == "__main__":
