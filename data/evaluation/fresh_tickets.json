@@ -1,0 +1,352 @@
+[
+  {
+    "id": "T01",
+    "description": "Nothing has worked since we woke up this morning. TV, laptops, phones, all dead online. I already switched the box off and on.",
+    "category": "Connectivity",
+    "priority": "High",
+    "guide": "Customer has no internet connection"
+  },
+  {
+    "id": "T02",
+    "description": "My mother is 78 and lives alone. Her line has been dead for two days and she can't reach anyone. Please help urgently.",
+    "category": "Connectivity",
+    "priority": "High",
+    "guide": "Customer has no internet connection"
+  },
+  {
+    "id": "T03",
+    "description": "Every evening from about 7 it cuts out for a minute or two, then comes right on its own. Happens five or six times a night.",
+    "category": "Connectivity",
+    "priority": "Medium",
+    "guide": "Intermittent internet connection"
+  },
+  {
+    "id": "T04",
+    "description": "I keep getting kicked off my Teams meetings because the line falls over and then recovers.",
+    "category": "Connectivity",
+    "priority": "Medium",
+    "guide": "Intermittent internet connection"
+  },
+  {
+    "id": "T05",
+    "description": "I'm paying for 100 Mbps and the speed test says 11. It's been like this all week.",
+    "category": "Connectivity",
+    "priority": "Medium",
+    "guide": "Slow internet connection"
+  },
+  {
+    "id": "T06",
+    "description": "Netflix keeps buffering and a 2 GB download took the whole night.",
+    "category": "Connectivity",
+    "priority": "Medium",
+    "guide": "Slow internet connection"
+  },
+  {
+    "id": "T07",
+    "description": "My son says his shots register half a second late in Fortnite and people on my work calls sound like robots.",
+    "category": "Connectivity",
+    "priority": "Medium",
+    "guide": "High latency or packet loss"
+  },
+  {
+    "id": "T08",
+    "description": "Pinging our Johannesburg office from Cape Town gives 380 ms and about one in ten replies never comes back.",
+    "category": "Connectivity",
+    "priority": "Medium",
+    "guide": "High latency or packet loss"
+  },
+  {
+    "id": "T09",
+    "description": "WhatsApp still works fine but whenever I type a website address the browser says it can't find the server.",
+    "category": "Connectivity",
+    "priority": "Medium",
+    "guide": "DNS resolution failure"
+  },
+  {
+    "id": "T10",
+    "description": "Chrome gives me DNS_PROBE_FINISHED_NXDOMAIN on every site I try, although Spotify keeps playing.",
+    "category": "Connectivity",
+    "priority": "Medium",
+    "guide": "DNS resolution failure"
+  },
+  {
+    "id": "T11",
+    "description": "My new laptop connects but gets an address starting with 169.254 and nothing opens. The other devices are fine.",
+    "category": "Connectivity",
+    "priority": "Medium",
+    "guide": "DHCP failure or IP address conflict"
+  },
+  {
+    "id": "T12",
+    "description": "Windows popped up a message saying another computer on this network has the same IP address as mine.",
+    "category": "Connectivity",
+    "priority": "Medium",
+    "guide": "DHCP failure or IP address conflict"
+  },
+  {
+    "id": "T13",
+    "description": "Working from home today and the office tunnel won't come up. FortiClient sticks at 40 percent. Normal browsing is fine.",
+    "category": "Connectivity",
+    "priority": "Medium",
+    "guide": "VPN connection failure"
+  },
+  {
+    "id": "T14",
+    "description": "Our whole street in Parklands is without service. I've spoken to nine neighbours and they are all down too.",
+    "category": "Connectivity",
+    "priority": "Critical",
+    "guide": "Major network outage affecting multiple customers"
+  },
+  {
+    "id": "T15",
+    "description": "NOC here: 14 access switches in the Durban North ring went unreachable at 03:12 and roughly 2,300 subscribers are down.",
+    "category": "Connectivity",
+    "priority": "Critical",
+    "guide": "Major network outage affecting multiple customers"
+  },
+  {
+    "id": "T16",
+    "description": "The technician finished installing the fibre on Tuesday, but there is still no service and my order says pending.",
+    "category": "Provisioning",
+    "priority": "High",
+    "guide": "New service not activated"
+  },
+  {
+    "id": "T17",
+    "description": "I signed up three weeks ago and the box is on the wall. When will my line go live?",
+    "category": "Provisioning",
+    "priority": "Medium",
+    "guide": "New service not activated"
+  },
+  {
+    "id": "T18",
+    "description": "I moved from the 50 meg plan to the 200 meg plan on the 1st, but I'm still getting 50.",
+    "category": "Provisioning",
+    "priority": "Medium",
+    "guide": "Package upgrade or change not applied"
+  },
+  {
+    "id": "T19",
+    "description": "Your site lists me on the Premium bundle now, yet nothing about my line has actually changed.",
+    "category": "Provisioning",
+    "priority": "Medium",
+    "guide": "Package upgrade or change not applied"
+  },
+  {
+    "id": "T20",
+    "description": "Reception is great in the lounge, but in the back bedroom my phone shows one bar and pages hardly load.",
+    "category": "Hardware/Router",
+    "priority": "Medium",
+    "guide": "Weak Wi-Fi signal or poor wireless coverage"
+  },
+  {
+    "id": "T21",
+    "description": "My desktop on the cable is perfect. Anything wireless upstairs is hopeless.",
+    "category": "Hardware/Router",
+    "priority": "Medium",
+    "guide": "Weak Wi-Fi signal or poor wireless coverage"
+  },
+  {
+    "id": "T22",
+    "description": "The router restarts itself about every hour. All the lights go off and then come on again.",
+    "category": "Hardware/Router",
+    "priority": "Medium",
+    "guide": "Router keeps restarting or freezing"
+  },
+  {
+    "id": "T23",
+    "description": "I have to pull the plug on the router every morning because it hangs and nothing responds until I do.",
+    "category": "Hardware/Router",
+    "priority": "Medium",
+    "guide": "Router keeps restarting or freezing"
+  },
+  {
+    "id": "T24",
+    "description": "The little white fibre box has a red light blinking next to the letters LOS and we have no internet.",
+    "category": "Hardware/Router",
+    "priority": "High",
+    "guide": "ONT loss of signal or red LOS light"
+  },
+  {
+    "id": "T25",
+    "description": "A gardener dug up a cable outside and now the optical light on the wall unit is red.",
+    "category": "Hardware/Router",
+    "priority": "High",
+    "guide": "ONT loss of signal or red LOS light"
+  },
+  {
+    "id": "T26",
+    "description": "Whenever I open the usage tab in your Android app it closes by itself.",
+    "category": "App/Portal",
+    "priority": "Medium",
+    "guide": "Portal or mobile app error"
+  },
+  {
+    "id": "T27",
+    "description": "The customer portal shows a blank white page after I click on My Account.",
+    "category": "App/Portal",
+    "priority": "Medium",
+    "guide": "Portal or mobile app error"
+  },
+  {
+    "id": "T28",
+    "description": "The notification service on app-server-02 exited with code 137 and the health check has been red since 09:40. It keeps trying to start again.",
+    "category": "App/Portal",
+    "priority": "High",
+    "guide": "Service crash or service not running"
+  },
+  {
+    "id": "T29",
+    "description": "The billing web pages load, but everything that needs data shows 'could not connect to database'. The connection pool looks exhausted.",
+    "category": "App/Portal",
+    "priority": "High",
+    "guide": "Database connection failure"
+  },
+  {
+    "id": "T30",
+    "description": "Our reporting server can't write files any more: 'no space left on device'. /var is at 100 percent.",
+    "category": "App/Portal",
+    "priority": "High",
+    "guide": "Disk full or low storage space"
+  },
+  {
+    "id": "T31",
+    "description": "The portal takes over a minute to open each page and sometimes ends in a 504 gateway timeout.",
+    "category": "App/Portal",
+    "priority": "Medium",
+    "guide": "Request timeout or slow application response"
+  },
+  {
+    "id": "T32",
+    "description": "Firefox warns me that your self-service site isn't secure and that the certificate ran out yesterday.",
+    "category": "App/Portal",
+    "priority": "Medium",
+    "guide": "Expired or invalid SSL certificate"
+  },
+  {
+    "id": "T33",
+    "description": "I'm certain my username and password are right, but the portal says they are invalid and now I'm locked out.",
+    "category": "App/Portal",
+    "priority": "Medium",
+    "guide": "Customer cannot log in to the portal"
+  },
+  {
+    "id": "T34",
+    "description": "Can't get into my online account. It keeps rejecting my details.",
+    "category": "App/Portal",
+    "priority": "Medium",
+    "guide": "Customer cannot log in to the portal"
+  },
+  {
+    "id": "T35",
+    "description": "I asked for a link to choose a new password four times and nothing has landed in my inbox or spam.",
+    "category": "App/Portal",
+    "priority": "Medium",
+    "guide": "Password reset or verification email not received"
+  },
+  {
+    "id": "T36",
+    "description": "Since 08:00 nobody in the company can sign in to anything. The RADIUS server logs are full of rejected requests.",
+    "category": "App/Portal",
+    "priority": "Critical",
+    "guide": "Authentication service failure"
+  },
+  {
+    "id": "T37",
+    "description": "You took R899 off my card twice this month.",
+    "category": "Billing",
+    "priority": "Medium",
+    "guide": "Incorrect invoice or unexpected charge"
+  },
+  {
+    "id": "T38",
+    "description": "My March invoice is R240 higher than normal and nobody told me why.",
+    "category": "Billing",
+    "priority": "Medium",
+    "guide": "Incorrect invoice or unexpected charge"
+  },
+  {
+    "id": "T39",
+    "description": "I did an EFT on Friday and you are still sending me SMSes saying that I owe money.",
+    "category": "Billing",
+    "priority": "Medium",
+    "guide": "Payment failed or not reflected on the account"
+  },
+  {
+    "id": "T40",
+    "description": "My debit order bounced even though there was enough in the account. Can you try it again?",
+    "category": "Billing",
+    "priority": "Medium",
+    "guide": "Payment failed or not reflected on the account"
+  },
+  {
+    "id": "T41",
+    "description": "I cancelled in January and you still owe me the deposit. When will I get my money back?",
+    "category": "Billing",
+    "priority": "Medium",
+    "guide": "Refund request"
+  },
+  {
+    "id": "T42",
+    "description": "I overpaid by R500 by mistake. Please send it back to my bank account.",
+    "category": "Billing",
+    "priority": "Medium",
+    "guide": "Refund request"
+  },
+  {
+    "id": "T43",
+    "description": "What time does your Sandton shop close on Saturdays?",
+    "category": "Other",
+    "priority": "Low",
+    "guide": null
+  },
+  {
+    "id": "T44",
+    "description": "I'd like to compliment Thandi, who was so patient with me on the phone yesterday.",
+    "category": "Other",
+    "priority": "Low",
+    "guide": null
+  },
+  {
+    "id": "T45",
+    "description": "Are you hiring at the moment? I'm a junior technician looking for work.",
+    "category": "Other",
+    "priority": "Low",
+    "guide": null
+  },
+  {
+    "id": "T46",
+    "description": "Can I use one of your photos in my school project?",
+    "category": "Other",
+    "priority": "Low",
+    "guide": null
+  },
+  {
+    "id": "T47",
+    "description": "Please take my number off your marketing list.",
+    "category": "Other",
+    "priority": "Low",
+    "guide": null
+  },
+  {
+    "id": "T48",
+    "description": "Do you sponsor local soccer teams? We need new kit for the under-12s.",
+    "category": "Other",
+    "priority": "Low",
+    "guide": null
+  },
+  {
+    "id": "T49",
+    "description": "The driver of one of your vans parked across my driveway this morning.",
+    "category": "Other",
+    "priority": "Low",
+    "guide": null
+  },
+  {
+    "id": "T50",
+    "description": "Which documents do I need to bring to prove where I live?",
+    "category": "Other",
+    "priority": "Low",
+    "guide": null
+  }
+]
