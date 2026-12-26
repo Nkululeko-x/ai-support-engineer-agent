@@ -25,7 +25,11 @@ data/chroma_db/
 # Editor, assistant and operating system files
 .vscode/
 .idea/
-.claude/
+# Only the QA agent is shared from .claude
+.claude/*
+!.claude/agents/
+.claude/agents/*
+!.claude/agents/qa-reviewer.md
 .agents/
 .DS_Store
 Thumbs.db
