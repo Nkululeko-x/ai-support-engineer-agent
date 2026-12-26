@@ -1,0 +1,62 @@
+
+CONNECTIVITY TROUBLESHOOTING GUIDE
+==================================
+
+Issue: Customer has no internet connection
+
+Possible causes:
+- Fibre connection interruption
+- ONT device is powered off
+- Router is disconnected
+- Network provisioning issue
+- Authentication failure
+
+Recommended checks:
+1. Confirm whether the ONT device has power.
+2. Check the ONT indicator lights.
+3. Confirm that the router is powered on.
+4. Check whether the router WAN connection is active.
+5. Check whether the issue affects one customer or multiple customers.
+6. Review network monitoring for possible outages.
+7. Verify service provisioning status.
+
+Escalation:
+If the ONT shows a loss-of-signal condition, escalate to the Network Operations team.
+If multiple customers are affected, investigate a possible wider network incident.
+
+----------------------------------
+
+Issue: Intermittent internet connection
+
+Possible causes:
+- Unstable fibre signal
+- Damaged fibre cable
+- Router instability
+- Network congestion
+- Wireless interference
+
+Recommended checks:
+1. Establish how frequently the connection drops.
+2. Check ONT signal indicators.
+3. Review router uptime.
+4. Check whether the issue occurs over Wi-Fi and wired connections.
+5. Review network monitoring logs.
+6. Escalate suspected fibre faults to Network Operations.
+
+----------------------------------
+
+Issue: Slow internet connection
+
+Possible causes:
+- Network congestion
+- Wireless interference
+- Router performance limitations
+- Device-related problems
+
+Recommended checks:
+1. Confirm the customer's subscribed package.
+2. Run a speed test using a wired connection.
+3. Compare the results against the subscribed package.
+4. Check whether multiple devices experience the issue.
+5. Review network monitoring for congestion.
+6. Escalate persistent network performance issues.

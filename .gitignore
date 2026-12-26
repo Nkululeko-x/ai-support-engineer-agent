@@ -1,0 +1,30 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local vector store: rebuilt from data/knowledge_base on first run
+data/chroma_db/
+
+# Secrets and local settings
+.env
+.env.*
+.streamlit/secrets.toml
+*.key
+*.pem
+
+# Temporary files and generated reports
+*.log
+*.tmp
+/INC-*.json
+/LOG-*.json
+
+# Editor, assistant and OS files
+.vscode/
+.idea/
+.claude/
+.agents/
+.DS_Store
+Thumbs.db
