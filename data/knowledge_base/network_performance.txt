@@ -2,8 +2,6 @@ NETWORK PERFORMANCE AND ROUTING GUIDE
 =====================================
 
 Issue: High latency or packet loss
-Category: Connectivity
-Usual priority: Medium
 
 Symptoms:
 - High ping, lag in games, choppy voice and video calls
@@ -42,8 +40,6 @@ Escalate to Network Operations if loss starts inside the provider network or aff
 ----------------------------------
 
 Issue: DNS resolution failure
-Category: Connectivity
-Usual priority: Medium
 
 Symptoms:
 - Websites do not open by name but some apps still work
@@ -82,8 +78,6 @@ Escalate to Network Operations if a provider DNS server does not answer or sever
 ----------------------------------
 
 Issue: DHCP failure or IP address conflict
-Category: Connectivity
-Usual priority: Medium
 
 Symptoms:
 - Device shows a 169.254 address or "no IP address"
@@ -117,8 +111,6 @@ Escalate to the network team if the address pool is exhausted or an unauthorised
 ----------------------------------
 
 Issue: VPN connection failure
-Category: Connectivity
-Usual priority: Medium
 
 Symptoms:
 - Remote worker cannot connect to the company VPN

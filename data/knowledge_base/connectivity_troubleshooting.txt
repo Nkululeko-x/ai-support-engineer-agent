@@ -2,8 +2,6 @@ CONNECTIVITY TROUBLESHOOTING GUIDE
 ==================================
 
 Issue: Customer has no internet connection
-Category: Connectivity
-Usual priority: High
 
 Symptoms:
 - No internet at all, customer is completely offline
@@ -48,8 +46,6 @@ If multiple customers are affected, investigate a possible wider network inciden
 ----------------------------------
 
 Issue: Intermittent internet connection
-Category: Connectivity
-Usual priority: Medium
 
 Symptoms:
 - Connection drops and comes back several times a day
@@ -91,8 +87,6 @@ Escalate to Network Operations if ONT signal is unstable or drops continue on a 
 ----------------------------------
 
 Issue: Slow internet connection
-Category: Connectivity
-Usual priority: Medium
 
 Symptoms:
 - Low download or upload speed, below the subscribed package

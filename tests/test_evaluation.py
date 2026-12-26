@@ -6,6 +6,7 @@ from unittest.mock import patch
 
 from modules.knowledge_base import KnowledgeBase, read_guides
 from modules.recommendations import ESCALATION_GUIDANCE, RecommendationEngine
+from modules.ticket_examples import load_examples
 from modules.ticket_triage import CATEGORIES
 from scripts.evaluate_tickets import (
     TICKET_SETS,
@@ -37,6 +38,11 @@ class TestTicketSet(unittest.TestCase):
         for name, tickets in self.sets.items():
             with self.subTest(ticket_set=name):
                 self.assertEqual({item["guide"] for item in tickets} - {None}, guides)
+
+    def test_latest_set_is_not_among_the_examples(self):
+        learned = {item["description"].lower() for item in load_examples()}
+        for ticket in self.sets["third"]:
+            self.assertNotIn(ticket["description"].lower(), learned)
 
     def test_ids_and_descriptions_are_unique(self):
         for key in ("id", "description"):

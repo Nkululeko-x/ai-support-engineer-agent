@@ -2,8 +2,6 @@ BILLING TROUBLESHOOTING GUIDE
 =============================
 
 Issue: Incorrect invoice or unexpected charge
-Category: Billing
-Usual priority: Medium
 
 Symptoms:
 - Customer disputes an amount on the invoice
@@ -40,8 +38,6 @@ Escalate to Finance if a credit is needed or the same error appears on several a
 ----------------------------------
 
 Issue: Payment failed or not reflected on the account
-Category: Billing
-Usual priority: Medium
 
 Symptoms:
 - Card or debit order payment was declined
@@ -77,8 +73,6 @@ Escalate to the payments team if the gateway reports errors or a confirmed payme
 ----------------------------------
 
 Issue: Refund request
-Category: Billing
-Usual priority: Medium
 
 Symptoms:
 - Customer asks for money back after cancelling or overpaying

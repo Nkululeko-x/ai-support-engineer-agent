@@ -1,7 +1,7 @@
 from modules.knowledge_base import KnowledgeBase
 from modules.masking import remove_invisible
 from modules.response_generator import generate_response
-from modules.ticket_triage import classify_ticket, refine_classification
+from modules.ticket_triage import classify_ticket, combine_with_examples
 from modules.utils import drop_denied_outage
 
 ESCALATION_GUIDANCE = {
@@ -32,14 +32,12 @@ class RecommendationEngine:
         # Invisible characters could split a word such as "outage".
         description, _ = remove_invisible(str(ticket.get("description") or ""))
         ticket = {**ticket, "description": description}
-        classification = classify_ticket(ticket)
-
         # "There is no outage" should not find the outage guide.
-        recommendations = self.knowledge_base.search(
-            drop_denied_outage(description),
-            limit=3
+        wording = drop_denied_outage(description)
+        classification = combine_with_examples(
+            classify_ticket(ticket), self.knowledge_base.suggest_labels(wording)
         )
-        classification = refine_classification(classification, recommendations)
+        recommendations = self.knowledge_base.search(wording, limit=3)
 
         return {
             "classification": classification,

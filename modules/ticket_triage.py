@@ -1,22 +1,16 @@
 """Find the category and priority of a ticket.
 
-classify_ticket uses keywords and patterns only. refine_classification then adds what
-the best matching guide says, because the search understands wording that the
-keywords miss.
+classify_ticket uses keywords and patterns only. combine_with_examples adds the result
+of comparing the ticket with labelled examples (modules/ticket_examples.py), because
+people rarely use the exact keywords.
 
-PRIORITY_MEANINGS is the one definition of each priority. The guides, the ticket sets
+PRIORITY_MEANINGS is the one definition of each priority. The examples, the ticket sets
 in data/evaluation and the README use the same definitions.
 """
 
 import re
 
-from modules.utils import (
-    DENIED_OUTAGE,
-    SEVERITY_ORDER,
-    SIGN_IN,
-    drop_denied_outage,
-    highest_severity,
-)
+from modules.utils import SIGN_IN, drop_denied_outage, highest_severity
 
 PRIORITY_MEANINGS = {
     "Critical": (
@@ -274,110 +268,7 @@ def classify_ticket(ticket):
     }
 
 
-# Used only when neither the keywords nor the search found a category. Single words
-# such as "line" say little, so the first category with a match is used.
-FALLBACK_CATEGORIES = {
-    name: re.compile(pattern) for name, pattern in {
-        "Billing": (
-            r"\b(?:money|owe[sd]?|owing|overdue|paid|bank|eft|deposit|deducted"
-            r"|over-?paid|statement|r ?\d[\d ,.]*)\b.*\b(?:card|account|month|back|paid"
-            r"|owe[sd]?|owing|twice|deducted|statement|overdue)\b"
-            r"|\b(?:deducted|took|taken) (?:r ?\d|money|twice)"
-        ),
-        "Provisioning": (
-            r"\b(?:signed up|go live|gone live|still pending|new (?:line|service|order)"
-            r"|upgraded?|downgraded?)\b"
-            r"|\b(?:plan|package|bundle)\b.*\b(?:still|changed?|moved|switched)\b"
-            r"|\b(?:changed?|moved|switched)\b.*\b(?:plan|package|bundle)\b"
-        ),
-        "Hardware/Router": r"\b(?:wireless|red light|lights? (?:is|are|keeps?)|los|white box)\b",
-        "App/Portal": (
-            r"\b(?:your (?:web)?site|online account|log(?:ged)? (?:in|out)|locked out"
-            r"|certificate|server|database)\b"
-        ),
-        "Connectivity": (
-            r"\b(?:the|my|our|her|his|their) (?:line|net|fibre)\b"
-            r"|\b(?:mbps|speed test|buffer(?:s|ing)?|ping|vpn|dns|streaming"
-            r"|online (?:games?|meetings?)|video calls?|downloads?|downloading"
-            r"|uploads?|uploading|maintenance)\b"
-        ),
-    }.items()
-}
-
-# Several people or homes, whatever has happened to them
-_NUMBER = r"(?:[1-9]\d|\d{1,3}(?:[ ,]\d{3})+|\d{3,})"
-_PEOPLE = (
-    r"(?:customers?|clients?|subscribers?|users?|people|homes|households|houses"
-    r"|neighbours?|neighbors?|residents?|tenants?|employees|colleagues|units)"
-)
-MANY_PEOPLE = re.compile(
-    rf"{_MANY}"
-    rf"|(?<!not )\b(?:multiple|several|many|lots of|all(?: of)?(?: the| our| my)?"
-    rf"|hundreds of|thousands of|dozens of|{_NUMBER}(?: \w+)?) {_PEOPLE}\b"
-    r"|\b(?:nobody|no one|no-one|none of us|everyone|everybody|all of us) (?:here )?"
-    r"(?:in|at|on|from|can|could|is|are|has|have|lost)\b"
-    r"(?! (?:my|our|the) (?:house|home|family|flat|household)\b)"
-    # "Nobody has contacted me" is about our service and not about many people.
-    r"(?! (?:\w+ )?(?:contacted|called|phoned|replied|responded|answered|answering"
-    r"|helped|help|helping|tell|told|come|came|arrived|explain|explained|got back)\b)"
-    r"|(?<!not all )\b(?:customers|users|clients|subscribers) (?:in|at|from|on|across"
-    r"|all over|throughout|cannot|can't|can not|are|have|report|say|get|see|lost)\b"
-    r"|\b(?:whole|entire) (?:region|country|province|complex|block|network|ring)\b"
-    rf"|\b(?:whole|entire) {_AREA}\b"
-    r"|\b(?:the|my|our) neighbou?rs?\b[^.!?]{0,40}\b(?:too|also|same|as well|down|off)\b"
-)
-# "My neighbours are fine" says that the fault is not widespread.
-_OTHERS_FINE = re.compile(
-    r"\b(?:neighbou?rs?|next door|(?:everyone|everybody|everything) else"
-    r"|other (?:people|houses|homes|customers|flats|units))\b[^.!?]{0,50}"
-    r"(?:\b(?:fine|ok|okay|normal(?:ly)?|unaffected|not affected|(?<!not )back)\b"
-    r"|(?<!not )(?<!n't )\bwork(?:s|ing)?\b"
-    r"|\b(?:has|have|got) (?:internet|service|a connection|no (?:problems?|issues?))\b)"
-)
-_POOR_SERVICE = re.compile(
-    r"\b(?:intermittent(?:ly)?|slow(?:ly|er)?|degraded|unstable|poor|drops|dropping"
-    r"|disconnect(?:s|ing|ions?)|on and off|lag(?:s|gy|ging)?|latency|packet loss"
-    r"|comes and goes|coming and going|now and then|from time to time|sometimes"
-    r"|every few (?:minutes|hours))\b"
-)
-# Equipment and software that belong to the provider and not to a customer
-_CORE_NETWORK = re.compile(
-    r"\b(?:(?:core|access|edge|distribution|border) (?:routers?|switch(?:es)?)"
-    r"|backbone|base station|network site)\b"
-)
-_INTERNAL_SYSTEM = re.compile(
-    r"\b(?:nginx|apache|tomcat|mysql|postgres\w*|redis|kafka|rabbitmq|kubernetes"
-    r"|docker|cron ?jobs?|backup jobs?|(?:web|app|db|api|mail|file|billing|reporting)"
-    r"[ -]?servers?(?:-\d+)?|(?:web|app|db|api)-?\d{1,3})\b"
-)
-_OWN_WEBSITE = re.compile(
-    r"\b(?:your|the|self-service|customer) (?:\w+[ -])?(?:website|site|portal|app)\b"
-)
-# Everyone needs this, like the portal, the app and sign-in.
-_PAYMENT_SYSTEM = re.compile(r"\bpayment (?:gateway|system|service|page|provider)\b")
-_EVERYONE = re.compile(
-    r"\b(?:all|every|nobody|no one|everyone|everybody|whole|entire|across)\b"
-)
-_PLANNED = re.compile(
-    r"\b(?:planned|scheduled) (?:\w+ )?(?:outages?|maintenance|work|downtime|upgrades?)\b"
-    r"|\boutage notifications?\b|\bnewsletter\b"
-)
-_REPAYMENT = re.compile(r"\b(?:refund(?:s|ed)?|credit(?:s|ed)?|compensat(?:e|ed|ion))\b")
-# Without one of these words, "I have no service" is a fault and not an order.
-_ORDER = re.compile(
-    r"\b(?:install\w*|order\w*|activat\w*|sign(?:ed)? up|new|upgrad\w*|downgrad\w*"
-    r"|packages?|plans?|bundles?|moved|switch(?:ed)?|changed?|go live|gone live"
-    r"|technician|applied|joined|provision\w*)\b"
-)
-# One customer who has nothing at all
-_NOTHING_WORKS = re.compile(
-    r"\bnothing (?:works|worked|has worked|is working|connects|will connect)\b"
-    r"(?! on (?:the|your|my) (?:app|page|portal|site|website)\b)"
-    r"|\b(?:line|internet|fibre|connection|service)\b[^.!?]{0,30}\b(?:dead|gone)\b"
-    r"|\b(?:completely|totally) (?:cut off|dead|down)\b"
-    r"|\blost (?:its|our|my|their|the|all) (?:internet|connection|service|signal)\b"
-    r"(?! (?:password|agreement|details|account|number|contract)\b)"
-)
+# The checks below decide when a ticket reports nothing that is broken.
 _FAULT = re.compile(
     r"\b(?:not|never|cannot|cant|broken|wrong|fail(?:s|ed|ing|ure)?|errors?|faulty"
     r"|crash(?:es|ed|ing)?|slow(?:ly|er)?|stuck|stopped|keeps|still|twice|lost|missing"
@@ -421,151 +312,38 @@ def is_only_a_request(description):
     )
 
 
-def guide_field(document, name):
-    """Return a value such as 'Category' from the top of a guide section."""
-
-    match = re.search(rf"^{re.escape(name)}: *(.+?) *$", document, re.M)
-    return match[1] if match else None
-
-
-def _usable_guide(classification, description, document):
-    """Return the category and usual priority of a guide, or (None, None).
-
-    The search compares meaning and not facts, so its best match can describe a
-    different kind of problem. These are the cases where the rules know better.
-    """
-
-    category = guide_field(document, "Category")
-    usual = guide_field(document, "Usual priority")
-    ruled = classification["category"]
-    urgent = classification["priority"] != "Low"
-
-    if category not in CATEGORIES or usual not in SEVERITY_ORDER:
-        return None, None
-
-    unusable = (
-        # A stated loss of service for a whole area
-        (classification["priority"] == "Critical" and category != ruled)
-        # A fault that is also about the bill: the fault comes first.
-        or (category == "Billing" and urgent and ruled == "Connectivity")
-        or (category == "Provisioning" and not _ORDER.search(description))
-        # "No internet" is worse than the weak signal the guide describes.
-        or (
-            category == "Hardware/Router" and usual == "Medium"
-            and ruled == "Connectivity" and classification["priority"] == "High"
-        )
-        or (category != "App/Portal" and _INTERNAL_SYSTEM.search(description))
-        or (category == "Hardware/Router" and _CORE_NETWORK.search(description))
-        # A slow website of ours is not a slow line.
-        or (
-            category == "Connectivity" and ruled == "App/Portal"
-            and _OWN_WEBSITE.search(description)
-        )
-        # A battery, or a bank's website
-        or (ruled == "Other" and NOT_A_CHARGE.search(description))
-        or re.search(r"\b(?:internet|online) banking\b", description)
-    )
-
-    current_outage = re.search(_OUTAGE, description) and not RESOLVED.search(description)
-
-    if usual == "Critical" and not (_is_widespread(description) or current_outage):
-        # "My wifi is down" is close in meaning to an outage, but it is one customer.
-        unusable = unusable or ruled not in ("Other", category)
-        usual = "High"
-
-    return (None, None) if unusable else (category, usual)
-
-
-def _is_widespread(description):
-    return bool(
-        MANY_PEOPLE.search(description) and not _OTHERS_FINE.search(description)
-    )
-
-
-def _refine_priority(description, priority, usual, category):
-    """Return the priority for a ticket that reports something."""
-
-    has_category = category != "Other"
-    poor_service = _POOR_SERVICE.search(description)
-    levels = [priority, usual or "Low"]
-
-    if usual == "High" and category == "Connectivity" and poor_service:
-        # "The internet comes and goes" is close to the guide for no internet.
-        levels[1] = "Medium"
-    if has_category and _FAULT.search(description) and (
-        _CORE_NETWORK.search(description) or _INTERNAL_SYSTEM.search(description)
-    ):
-        levels.append("High")
-
-    if has_category and _FAULT.search(description):
-        levels.append("Medium")
-    if has_category and _NOTHING_WORKS.search(description):
-        levels.append("High")
-
-    found = highest_severity(*levels)
-
-    if _PLANNED.search(description):
-        return priority
-    if _REPAYMENT.search(description):
-        # Money back for a fault that is over. A current fault has its own priority.
-        return highest_severity(priority, "Medium" if found != "Low" else "Low")
-    if _is_widespread(description):
-        # A poor service for many people is High, and a lost one is Critical.
-        found = {"Medium": "High", "High": "Critical"}.get(found, found)
-        shared_system = category == "App/Portal" or _PAYMENT_SYSTEM.search(description)
-
-        if found == "High" and shared_system and _EVERYONE.search(description):
-            found = "Critical"
-    if found == "Critical" and priority != "Critical" and poor_service:
-        return "High"
-
-    return found
-
-
-def refine_classification(classification, matches):
-    """Improve a rule-based result with the best matching guide.
-
-    matches are knowledge-base results, best match first.
-    """
-
-    original = str(classification["description"]).lower()
-    description = drop_denied_outage(original)
-    category, priority = classification["category"], classification["priority"]
-    document = matches[0]["document"] if matches else ""
-    guide_category, usual = _usable_guide(classification, description, document)
-    method = classification["classification_method"]
-
-    if usual in ("High", "Critical") and DENIED_OUTAGE.search(original):
-        # "There are no outages affecting all customers"
-        usual = None
-
-    if guide_category:
-        category = guide_category
-        method = "Search and rules"
-    elif _INTERNAL_SYSTEM.search(description):
-        category = "App/Portal"
-    elif _CORE_NETWORK.search(description):
-        category = "Connectivity"
-    elif category == "Other":
-        category = next(
-            (
-                name for name, pattern in FALLBACK_CATEGORIES.items()
-                if pattern.search(description)
-            ),
-            "Other",
-        )
+def reports_a_fault(description):
+    """Tell whether a ticket describes something that is wrong now."""
 
     over = _FINE_NOW.search(description) or (
         RESOLVED.search(description)
         and COURTESY.fullmatch(RESOLVED.sub(" ", description))
     )
+    return not over and not is_only_a_request(description)
 
-    if not over and not is_only_a_request(description):
-        priority = _refine_priority(description, priority, usual, category)
+
+def combine_with_examples(classification, suggestion):
+    """Return the classification with the category and priority of similar examples.
+
+    suggestion is a (category, priority) pair, or None. The higher priority wins,
+    because missing a serious fault costs more than checking a small one.
+    """
+
+    if not suggestion:
+        return classification
+
+    category, priority = suggestion
+    description = drop_denied_outage(str(classification["description"]).lower())
+    ruled = classification["priority"]
+
+    unrelated = category == "Other" and priority != "Critical"
+
+    if unrelated or not reports_a_fault(description):
+        priority = ruled
 
     return {
         **classification,
         "category": category,
-        "priority": priority,
-        "classification_method": method,
+        "priority": highest_severity(ruled, priority),
+        "classification_method": "Rules and examples",
     }

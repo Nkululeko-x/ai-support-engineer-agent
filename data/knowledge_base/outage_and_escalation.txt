@@ -2,8 +2,6 @@ OUTAGE AND ESCALATION GUIDE
 ===========================
 
 Issue: Major network outage affecting multiple customers
-Category: Connectivity
-Usual priority: Critical
 
 Symptoms:
 - Many customers in the same area are offline

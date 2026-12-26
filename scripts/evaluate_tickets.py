@@ -4,7 +4,8 @@ Run from the project folder:
 
     .\\.venv\\Scripts\\python.exe -m scripts.evaluate_tickets
 
-Add "practice" to use the practice tickets, which the rules were tuned on.
+Add "first" or "second" to use an older set. The app has since learned from those, so
+only the third set shows how it handles new wording.
 """
 
 import json
@@ -18,12 +19,13 @@ from modules.utils import SEVERITY_ORDER
 
 FOLDER = Path(__file__).resolve().parent.parent / "data" / "evaluation"
 TICKET_SETS = {
-    "test": FOLDER / "test_tickets.json",
-    "practice": FOLDER / "practice_tickets.json",
+    "first": FOLDER / "tickets_1.json",
+    "second": FOLDER / "tickets_2.json",
+    "third": FOLDER / "tickets_3.json",
 }
 
 
-def load_tickets(path=TICKET_SETS["test"]):
+def load_tickets(path=TICKET_SETS["third"]):
     return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
@@ -122,7 +124,7 @@ def print_report(rows):
                 print(f"  {problem}")
 
 
-def main(name="test"):
+def main(name="third"):
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
         knowledge_base = KnowledgeBase(db_path=folder)
         # Without this the search is empty and every guide counts as missed.

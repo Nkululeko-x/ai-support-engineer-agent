@@ -3,6 +3,8 @@ import os
 import re
 from pathlib import Path
 
+from modules.ticket_examples import ExampleSorter
+
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 GUIDES_PATH = PROJECT_ROOT / "data" / "knowledge_base"
 MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
@@ -201,6 +203,7 @@ class KnowledgeBase:
             metadata={"hnsw:space": "cosine"}
         )
         self.model = model or load_model()
+        self.sorter = None
 
     def load_documents(self):
         """Bring the search index in line with the text files on disk."""
@@ -252,6 +255,18 @@ class KnowledgeBase:
 
         self.section_count = len(sections)
         return self.section_count
+
+    def suggest_labels(self, description):
+        """Return (category, priority) of similar example tickets, or None."""
+
+        if not description.strip():
+            return None
+
+        if self.sorter is None:
+            # Takes a few seconds, once for each run of the app.
+            self.sorter = ExampleSorter(self.model)
+
+        return self.sorter.sort(split_query(description))
 
     def search(self, query, limit=3, min_similarity=None):
         """Find relevant documentation, best match first."""

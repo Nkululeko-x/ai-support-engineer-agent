@@ -1,168 +1,114 @@
-"""Check how the best guide improves the category and priority of a ticket."""
+"""Check how labelled examples improve the category and priority of a ticket."""
 
-import json
 import time
 import unittest
-from pathlib import Path
+from collections import Counter
 
-from modules.knowledge_base import read_guides
+from modules.recommendations import RecommendationEngine
+from modules.ticket_examples import ExampleSorter, load_examples
 from modules.ticket_triage import (
     CATEGORIES,
     PRIORITY_MEANINGS,
     classify_ticket,
-    guide_field,
+    combine_with_examples,
     is_only_a_request,
-    refine_classification,
+    reports_a_fault,
 )
-
-GUIDES = {section["title"]: section for section in read_guides()}
-OUTAGE = "Major network outage affecting multiple customers"
-NO_INTERNET = "Customer has no internet connection"
-INTERMITTENT = "Intermittent internet connection"
-WEAK_WIFI = "Weak Wi-Fi signal or poor wireless coverage"
-LOGIN = "Customer cannot log in to the portal"
-APP_ERROR = "Portal or mobile app error"
-NOT_ACTIVE = "New service not activated"
-REFUND = "Refund request"
-INVOICE = "Incorrect invoice or unexpected charge"
+from tests.fakes import FakeKnowledgeBase, FakeModel
 
 
-def sort(description, guide=None):
-    matches = [GUIDES[guide]] if guide else []
-    return refine_classification(
-        classify_ticket({"description": description}), matches
+def combine(description, suggestion):
+    result = combine_with_examples(
+        classify_ticket({"description": description}), suggestion
     )
+    return result["category"], result["priority"]
 
 
-class TestGuideFields(unittest.TestCase):
+class TestExamples(unittest.TestCase):
 
-    def test_every_guide_has_a_category_and_usual_priority(self):
-        for title, section in GUIDES.items():
-            with self.subTest(guide=title):
-                self.assertIn(guide_field(section["document"], "Category"), CATEGORIES)
-                self.assertIn(
-                    guide_field(section["document"], "Usual priority"),
-                    PRIORITY_MEANINGS,
-                )
+    def test_labels_are_valid_and_descriptions_unique(self):
+        examples = load_examples()
+        for item in examples:
+            with self.subTest(description=item["description"]):
+                self.assertEqual(set(item), {"description", "category", "priority"})
+                self.assertIn(item["category"], {*CATEGORIES, "Other"})
+                self.assertIn(item["priority"], PRIORITY_MEANINGS)
+        repeated = Counter(item["description"].lower() for item in examples)
+        self.assertEqual([text for text, count in repeated.items() if count > 1], [])
 
-    def test_guide_without_the_fields_changes_nothing(self):
-        before = classify_ticket({"description": "Please write down my new address"})
-        after = refine_classification(before, [{"document": "Issue: Something"}])
-        self.assertEqual(after, before)
-
-    def test_unknown_values_are_ignored(self):
-        document = "Issue: X\nCategory: Nonsense\nUsual priority: Urgent"
-        result = refine_classification(
-            classify_ticket({"description": "Hello"}), [{"document": document}]
-        )
-        self.assertEqual((result["category"], result["priority"]), ("Other", "Low"))
-
-
-class TestSorting(unittest.TestCase):
-
-    def check(self, cases):
-        for description, guide, category, priority in cases:
-            with self.subTest(description=description):
-                result = sort(description, guide)
-                self.assertEqual(
-                    (result["category"], result["priority"]), (category, priority)
-                )
-
-    def test_guide_supplies_what_the_keywords_miss(self):
-        result = sort("You billed me twice", INVOICE)
-        self.assertEqual(result["priority"], "Medium")
-        self.assertEqual(result["classification_method"], "Search and rules")
+    def test_sorter_learns_from_examples(self):
+        sorter = ExampleSorter(FakeModel(), [
+            {"description": "refund my invoice", "category": "Billing", "priority": "Low"},
+            {"description": "whole town dark", "category": "Connectivity",
+             "priority": "Critical"},
+        ])
+        self.assertEqual(sorter.sort(["invoice refund please"]), ("Billing", "Low"))
         self.assertEqual(
-            sort("You billed me twice")["classification_method"], "Rule-based"
+            sorter.sort(["the town is dark", "dark town"]), ("Connectivity", "Critical")
+        )
+        # A text with no known words must not cause a division by zero.
+        self.assertEqual(len(sorter.sort([""])), 2)
+
+
+class TestCombining(unittest.TestCase):
+
+    def test_examples_supply_what_the_keywords_miss(self):
+        self.assertEqual(
+            combine("Umhlanga is dark", ("Connectivity", "Critical")),
+            ("Connectivity", "Critical"),
         )
 
-    def test_critical_needs_many_people(self):
-        self.check([
-            ("My wifi is down", OUTAGE, "Hardware/Router", "Medium"),
-            ("Our business is offline", OUTAGE, "Connectivity", "High"),
-            ("Everybody in our complex lost internet", OUTAGE, "Connectivity", "Critical"),
-            ("Looks like 400 homes have no service", OUTAGE, "Connectivity", "Critical"),
-            ("My neighbours all have internet but I have nothing, the line is dead",
-             OUTAGE, "Connectivity", "High"),
-            ("The outage was resolved for my neighbours, we are offline",
-             OUTAGE, "Connectivity", "High"),
-        ])
+    def test_higher_priority_wins(self):
+        self.assertEqual(
+            combine("My internet is down", ("Connectivity", "Medium")),
+            ("Connectivity", "High"),
+        )
 
-    def test_poor_service_for_many_people_is_high(self):
-        self.check([
-            ("Multiple customers reporting intermittent internet connectivity",
-             INTERMITTENT, "Connectivity", "High"),
-            ("Several customers say the internet is very slow",
-             "Slow internet connection", "Connectivity", "High"),
-        ])
-
-    def test_system_that_everyone_needs_is_critical(self):
-        self.check([
-            ("Nobody can log in to the portal", LOGIN, "App/Portal", "Critical"),
-            ("I can't log in to the portal", LOGIN, "App/Portal", "Medium"),
-            ("All our users get an error page when they open the portal",
-             APP_ERROR, "App/Portal", "Critical"),
-        ])
-
-    def test_requests_and_denied_outages_stay_low(self):
-        self.check([
-            ("Question about my bill", INVOICE, "Billing", "Low"),
-            ("How do I change the name of my wifi network?",
-             WEAK_WIFI, "Hardware/Router", "Low"),
-            ("Planned outage for all customers on Saturday", OUTAGE,
-             "Connectivity", "Low"),
-            ("There are no outages affecting all customers", OUTAGE,
-             "Connectivity", "Low"),
-            ("My internet was off this morning but it is fine now", NO_INTERNET,
-             "Connectivity", "Low"),
-        ])
-
-    def test_fault_comes_before_the_bill_or_the_order(self):
-        self.check([
-            ("My internet is down and my bill shows a charge", INVOICE,
-             "Connectivity", "High"),
-            ("I have been without service since Monday", NOT_ACTIVE,
-             "Connectivity", "High"),
-            ("Refund for the outage that affected all customers last month",
-             REFUND, "Billing", "Medium"),
-        ])
-
-    def test_core_network_and_servers_are_not_home_routers(self):
-        self.check([
-            ("Core router in Pinetown is unreachable and the whole region has dropped",
-             WEAK_WIFI, "Connectivity", "Critical"),
-            ("nginx keeps restarting on web-03", "Router keeps restarting or freezing",
-             "App/Portal", "High"),
-        ])
-
-    def test_words_that_only_look_like_a_telecoms_fault(self):
-        self.check([
-            ("My phone won't charge", INVOICE, "Other", "Low"),
-            ("I cannot access the internet banking", NO_INTERNET, "Other", "Low"),
-        ])
+    def test_question_or_solved_problem_is_not_raised(self):
+        for description in (
+            "How do I change my wifi password?",
+            "Will there be maintenance this weekend?",
+            "The outage has been resolved, thank you",
+            "My internet was off this morning but it is fine now",
+        ):
+            with self.subTest(description=description):
+                self.assertFalse(reports_a_fault(description.lower()))
+                self.assertEqual(
+                    combine(description, ("Connectivity", "High"))[1], "Low"
+                )
 
     def test_request_is_not_mixed_with_a_fault(self):
         self.assertTrue(is_only_a_request("hi, how do i pay my bill? thanks!"))
         self.assertFalse(is_only_a_request("how do i pay? the page is broken."))
         self.assertFalse(is_only_a_request(""))
 
+    def test_unrelated_ticket_is_raised_only_for_a_critical_match(self):
+        self.assertEqual(combine("My car won't start", ("Other", "High"))[1], "Low")
+        self.assertEqual(
+            combine("It has gone dark", ("Other", "Critical"))[1], "Critical"
+        )
+
+    def test_no_suggestion_keeps_the_rules(self):
+        result = combine_with_examples(classify_ticket({"description": ""}), None)
+        self.assertEqual(result["classification_method"], "Rule-based")
+
+    def test_engine_uses_the_suggestion_everywhere(self):
+        engine = RecommendationEngine(
+            FakeKnowledgeBase(labels=("Connectivity", "Critical"))
+        )
+        result = engine.analyse_ticket({"description": "Umhlanga is dark"})
+        self.assertEqual(result["classification"]["priority"], "Critical")
+        self.assertEqual(
+            result["classification"]["classification_method"], "Rules and examples"
+        )
+        self.assertIn("Escalate immediately", result["escalation"])
+
     def test_long_repeated_text_is_quick(self):
-        for unit in ("r 1 ", "customers ", "1 000 ", "hi ", "takes a ", "neighbours "):
+        for unit in ("hi ", "takes a ", "please, ", "how do i ", "is fine ", "a"):
             with self.subTest(unit=unit):
                 start = time.perf_counter()
-                sort((unit * 5000)[:5000], OUTAGE)
+                combine((unit * 5000)[:5000], ("Billing", "High"))
                 self.assertLess(time.perf_counter() - start, 3)
-
-
-class TestPracticeSet(unittest.TestCase):
-
-    def test_labels_are_valid(self):
-        path = Path(__file__).parent.parent / "data/evaluation/practice_extra.json"
-        tickets = json.loads(path.read_text(encoding="utf-8"))
-        self.assertEqual(len({ticket["id"] for ticket in tickets}), len(tickets))
-        for ticket in tickets:
-            self.assertIn(ticket["category"], {*CATEGORIES, "Other"})
-            self.assertIn(ticket["priority"], PRIORITY_MEANINGS)
 
 
 if __name__ == "__main__":

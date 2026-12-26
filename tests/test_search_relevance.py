@@ -9,7 +9,6 @@ import unittest
 
 from modules.knowledge_base import MODEL_NAME, MODEL_REVISION, KnowledgeBase
 from modules.recommendations import RecommendationEngine
-from scripts.evaluate_tickets import TICKET_SETS, load_tickets
 
 RELEVANT = [
     ("Customer has intermittent internet connection",
@@ -121,25 +120,27 @@ class TestSearchRelevance(unittest.TestCase):
             with self.subTest(query=query):
                 self.assertEqual(self.knowledge_base.search(query), [])
 
-    def test_practice_tickets_are_sorted_correctly(self):
-        # The rules were tuned on these, so this only catches a change for the worse.
+    def test_new_wording_is_sorted(self):
+        # The full measurement is scripts/evaluate_tickets.py. These are clear cases.
         engine = RecommendationEngine(self.knowledge_base)
-        folder = TICKET_SETS["practice"].parent
-        tickets = [
-            *load_tickets(TICKET_SETS["practice"]),
-            *load_tickets(folder / "practice_extra.json"),
+        cases = [
+            ("Every home in our suburb lost its internet an hour ago",
+             "Connectivity", "Critical"),
+            ("Multiple customers are reporting intermittent internet connectivity",
+             "Connectivity", "High"),
+            ("My internet is down", "Connectivity", "High"),
+            ("The app shows an error when I open my profile", "App/Portal", "Medium"),
+            ("You took the money off my card two times", "Billing", "Medium"),
+            ("How do I change my wifi password?", "Hardware/Router", "Low"),
+            ("Please recommend a good pizza recipe", "Other", "Low"),
         ]
-        wrong = {"category": [], "priority": []}
-
-        for ticket in tickets:
-            result = engine.analyse_ticket(ticket)["classification"]
-            for label, misses in wrong.items():
-                if result[label] != ticket[label]:
-                    misses.append((ticket["id"], result[label]))
-
-        for label, misses in wrong.items():
-            with self.subTest(label=label):
-                self.assertLessEqual(len(misses), 5, misses)
+        for description, category, priority in cases:
+            with self.subTest(description=description):
+                result = engine.analyse_ticket({"description": description})
+                found = result["classification"]
+                self.assertEqual(
+                    (found["category"], found["priority"]), (category, priority)
+                )
 
 
 if __name__ == "__main__":

@@ -2,8 +2,6 @@ AUTHENTICATION TROUBLESHOOTING GUIDE
 ====================================
 
 Issue: Customer cannot log in to the portal
-Category: App/Portal
-Usual priority: Medium
 
 Symptoms:
 - Login fails, "invalid username or password"
@@ -42,8 +40,6 @@ Escalate to the security team if the account shows login attempts the customer d
 ----------------------------------
 
 Issue: Password reset or verification email not received
-Category: App/Portal
-Usual priority: Medium
 
 Symptoms:
 - Reset email or one-time PIN never arrives
@@ -76,8 +72,6 @@ Escalate to the application team if the mail log shows bounces or delays for sev
 ----------------------------------
 
 Issue: Authentication service failure
-Category: App/Portal
-Usual priority: Critical
 
 Symptoms:
 - Many users cannot sign in at the same time
