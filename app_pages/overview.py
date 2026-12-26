@@ -19,6 +19,11 @@ def clear_history():
     st.session_state.history = []
 
 
+def show_credit():
+    st.divider()
+    st.markdown("Created by **Nkululeko Xelwa**", text_alignment="center")
+
+
 def count(*kinds):
     return sum(item["type"] in kinds for item in history)
 
@@ -61,6 +66,7 @@ if not history:
         st.page_link("app_pages/ticket_analysis.py")
         st.page_link("app_pages/log_analysis.py")
         st.page_link("app_pages/combined_analysis.py")
+    show_credit()
     st.stop()
 
 severities = pd.DataFrame({
@@ -120,3 +126,4 @@ with st.container(horizontal=True):
     )
 
 st.caption("History is kept until you close or reload this browser tab.")
+show_credit()

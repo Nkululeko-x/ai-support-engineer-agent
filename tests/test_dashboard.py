@@ -36,6 +36,7 @@ class TestDashboard(unittest.TestCase):
         self.assertFalse(self.app.exception)
         self.assertEqual(self.metrics()["Tickets analysed"], "0")
         self.assertTrue(self.app.info)
+        self.assertIn("Nkululeko Xelwa", self.app.markdown[-1].value)
 
     def test_ticket_analysis(self):
         self.open("ticket_analysis")
@@ -54,6 +55,7 @@ class TestDashboard(unittest.TestCase):
 
         self.open("overview")
         self.assertEqual(self.metrics()["Tickets analysed"], "1")
+        self.assertIn("Nkululeko Xelwa", self.app.markdown[-1].value)
         self.app.button(key="clear_history").click().run()
         self.assertEqual(self.metrics()["Tickets analysed"], "0")
 
