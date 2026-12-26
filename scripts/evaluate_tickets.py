@@ -4,8 +4,9 @@ Run from the project folder:
 
     .\\.venv\\Scripts\\python.exe -m scripts.evaluate_tickets
 
-Add "first" or "second" to use an older set. The app has since learned from those, so
-only the third set shows how it handles new wording.
+Add "first", "second" or "third" to use an older set. The app has since learned from
+the first two, and was changed after the third was measured, so only the fourth set
+shows how it handles new wording.
 """
 
 import json
@@ -22,10 +23,11 @@ TICKET_SETS = {
     "first": FOLDER / "tickets_1.json",
     "second": FOLDER / "tickets_2.json",
     "third": FOLDER / "tickets_3.json",
+    "fourth": FOLDER / "tickets_4.json",
 }
 
 
-def load_tickets(path=TICKET_SETS["third"]):
+def load_tickets(path=TICKET_SETS["fourth"]):
     return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
@@ -124,7 +126,7 @@ def print_report(rows):
                 print(f"  {problem}")
 
 
-def main(name="third"):
+def main(name="fourth"):
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
         knowledge_base = KnowledgeBase(db_path=folder)
         # Without this the search is empty and every guide counts as missed.

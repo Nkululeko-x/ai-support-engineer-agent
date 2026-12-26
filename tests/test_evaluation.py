@@ -39,9 +39,9 @@ class TestTicketSet(unittest.TestCase):
             with self.subTest(ticket_set=name):
                 self.assertEqual({item["guide"] for item in tickets} - {None}, guides)
 
-    def test_latest_set_is_not_among_the_examples(self):
+    def test_later_sets_are_not_among_the_examples(self):
         learned = {item["description"].lower() for item in load_examples()}
-        for ticket in self.sets["third"]:
+        for ticket in [*self.sets["third"], *self.sets["fourth"]]:
             self.assertNotIn(ticket["description"].lower(), learned)
 
     def test_ids_and_descriptions_are_unique(self):

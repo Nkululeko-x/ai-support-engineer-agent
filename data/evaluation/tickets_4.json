@@ -1,0 +1,387 @@
+[
+  {
+    "id": "X01",
+    "description": "Could someone please look at Kimberley? The entire west side fell off our monitoring ten minutes ago.",
+    "category": "Connectivity",
+    "priority": "Critical",
+    "guide": "Major network outage affecting multiple customers"
+  },
+  {
+    "id": "X02",
+    "description": "Lightning took out the base station in Upington, about 1 400 households have nothing.",
+    "category": "Connectivity",
+    "priority": "Critical",
+    "guide": "Major network outage affecting multiple customers"
+  },
+  {
+    "id": "X03",
+    "description": "Our WhatsApp group for the complex is exploding, not one house has internet tonight.",
+    "category": "Connectivity",
+    "priority": "Critical",
+    "guide": "Major network outage affecting multiple customers"
+  },
+  {
+    "id": "X04",
+    "description": "Hi. Hope you are well. I'm the ward councillor for Khayelitsha, residents tell me nobody there has had a connection since dawn. Please advise.",
+    "category": "Connectivity",
+    "priority": "Critical",
+    "guide": "Major network outage affecting multiple customers"
+  },
+  {
+    "id": "X05",
+    "description": "Ring 4 is down on both sides, all customers behind it are unreachable.",
+    "category": "Connectivity",
+    "priority": "Critical",
+    "guide": "Major network outage affecting multiple customers"
+  },
+  {
+    "id": "X06",
+    "description": "Every business in the industrial park lost its line when the road works started.",
+    "category": "Connectivity",
+    "priority": "Critical",
+    "guide": "Major network outage affecting multiple customers"
+  },
+  {
+    "id": "X07",
+    "description": "No user can log on, the directory service keeps refusing binds since the patch.",
+    "category": "App/Portal",
+    "priority": "Critical",
+    "guide": "Authentication service failure"
+  },
+  {
+    "id": "X08",
+    "description": "Whole call centre and all our clients are getting 'invalid credentials', even with correct passwords.",
+    "category": "App/Portal",
+    "priority": "Critical",
+    "guide": "Authentication service failure"
+  },
+  {
+    "id": "X09",
+    "description": "The customer website shows a blank page to everybody, we checked from five cities.",
+    "category": "App/Portal",
+    "priority": "Critical",
+    "guide": "Portal or mobile app error"
+  },
+  {
+    "id": "X10",
+    "description": "Debit orders for all customers were rejected in last night's run.",
+    "category": "Billing",
+    "priority": "Critical",
+    "guide": "Payment failed or not reflected on the account"
+  },
+  {
+    "id": "X11",
+    "description": "Internet dead. Restarted everything. Still dead.",
+    "category": "Connectivity",
+    "priority": "High",
+    "guide": "Customer has no internet connection"
+  },
+  {
+    "id": "X12",
+    "description": "We run a guesthouse and guests are leaving because there has been no connection since Friday.",
+    "category": "Connectivity",
+    "priority": "High",
+    "guide": "Customer has no internet connection"
+  },
+  {
+    "id": "X13",
+    "description": "Please help, I write exams online tomorrow and my line is not working at all.",
+    "category": "Connectivity",
+    "priority": "High",
+    "guide": "Customer has no internet connection"
+  },
+  {
+    "id": "X14",
+    "description": "Client in Benoni: no sync, no browsing, nothing on cable either.",
+    "category": "Connectivity",
+    "priority": "High",
+    "guide": "Customer has no internet connection"
+  },
+  {
+    "id": "X15",
+    "description": "You fixed it last week and now it is gone again, we can't get online with anything.",
+    "category": "Connectivity",
+    "priority": "High",
+    "guide": "Customer has no internet connection"
+  },
+  {
+    "id": "X16",
+    "description": "The little box where the fibre comes in shows a red LOS and we're offline.",
+    "category": "Hardware/Router",
+    "priority": "High",
+    "guide": "ONT loss of signal or red LOS light"
+  },
+  {
+    "id": "X17",
+    "description": "Gardener cut the thin cable, now the ONT has a red light.",
+    "category": "Hardware/Router",
+    "priority": "High",
+    "guide": "ONT loss of signal or red LOS light"
+  },
+  {
+    "id": "X18",
+    "description": "The SMS gateway process exits right after launch and nothing is being sent.",
+    "category": "App/Portal",
+    "priority": "High",
+    "guide": "Service crash or service not running"
+  },
+  {
+    "id": "X19",
+    "description": "Our reporting database refuses every connection since the restart.",
+    "category": "App/Portal",
+    "priority": "High",
+    "guide": "Database connection failure"
+  },
+  {
+    "id": "X20",
+    "description": "Backups fail because the volume is full.",
+    "category": "App/Portal",
+    "priority": "High",
+    "guide": "Disk full or low storage space"
+  },
+  {
+    "id": "X21",
+    "description": "Around 60 homes in Paarl have very slow internet since the maintenance.",
+    "category": "Connectivity",
+    "priority": "High",
+    "guide": "Slow internet connection"
+  },
+  {
+    "id": "X22",
+    "description": "The line keeps falling away for a moment, mostly in the afternoons.",
+    "category": "Connectivity",
+    "priority": "Medium",
+    "guide": "Intermittent internet connection"
+  },
+  {
+    "id": "X23",
+    "description": "On and off, on and off, all day long.",
+    "category": "Connectivity",
+    "priority": "Medium",
+    "guide": "Intermittent internet connection"
+  },
+  {
+    "id": "X24",
+    "description": "My speed is a tenth of what it should be.",
+    "category": "Connectivity",
+    "priority": "Medium",
+    "guide": "Slow internet connection"
+  },
+  {
+    "id": "X25",
+    "description": "It takes a whole evening to download one film.",
+    "category": "Connectivity",
+    "priority": "Medium",
+    "guide": "Slow internet connection"
+  },
+  {
+    "id": "X26",
+    "description": "There is a delay of a second on every call and games are unplayable.",
+    "category": "Connectivity",
+    "priority": "Medium",
+    "guide": "High latency or packet loss"
+  },
+  {
+    "id": "X27",
+    "description": "Some web addresses don't open, it says the DNS server is not responding.",
+    "category": "Connectivity",
+    "priority": "Medium",
+    "guide": "DNS resolution failure"
+  },
+  {
+    "id": "X28",
+    "description": "My printer and my PC are fighting over the same IP address.",
+    "category": "Connectivity",
+    "priority": "Medium",
+    "guide": "DHCP failure or IP address conflict"
+  },
+  {
+    "id": "X29",
+    "description": "The VPN client says 'negotiation failed' when I work from home.",
+    "category": "Connectivity",
+    "priority": "Medium",
+    "guide": "VPN connection failure"
+  },
+  {
+    "id": "X30",
+    "description": "The wireless is weak on the patio and in the garage.",
+    "category": "Hardware/Router",
+    "priority": "Medium",
+    "guide": "Weak Wi-Fi signal or poor wireless coverage"
+  },
+  {
+    "id": "X31",
+    "description": "In my room the wifi has one bar, in the lounge it is full.",
+    "category": "Hardware/Router",
+    "priority": "Medium",
+    "guide": "Weak Wi-Fi signal or poor wireless coverage"
+  },
+  {
+    "id": "X32",
+    "description": "My modem switches off and on by itself.",
+    "category": "Hardware/Router",
+    "priority": "Medium",
+    "guide": "Router keeps restarting or freezing"
+  },
+  {
+    "id": "X33",
+    "description": "The router freezes when my kids start gaming.",
+    "category": "Hardware/Router",
+    "priority": "Medium",
+    "guide": "Router keeps restarting or freezing"
+  },
+  {
+    "id": "X34",
+    "description": "My bill jumped by R200 and nobody told me.",
+    "category": "Billing",
+    "priority": "Medium",
+    "guide": "Incorrect invoice or unexpected charge"
+  },
+  {
+    "id": "X35",
+    "description": "I'm being billed for two lines but I only have one.",
+    "category": "Billing",
+    "priority": "Medium",
+    "guide": "Incorrect invoice or unexpected charge"
+  },
+  {
+    "id": "X36",
+    "description": "Payment went through on my side last Tuesday, your system still says I owe.",
+    "category": "Billing",
+    "priority": "Medium",
+    "guide": "Payment failed or not reflected on the account"
+  },
+  {
+    "id": "X37",
+    "description": "You promised to refund me in November, I have not seen a cent.",
+    "category": "Billing",
+    "priority": "Medium",
+    "guide": "Refund request"
+  },
+  {
+    "id": "X38",
+    "description": "The technician finished on Thursday but the service was never turned on.",
+    "category": "Provisioning",
+    "priority": "Medium",
+    "guide": "New service not activated"
+  },
+  {
+    "id": "X39",
+    "description": "I've had the router for three weeks and still no activation SMS.",
+    "category": "Provisioning",
+    "priority": "Medium",
+    "guide": "New service not activated"
+  },
+  {
+    "id": "X40",
+    "description": "My upgrade was confirmed by email but I still have the old package.",
+    "category": "Provisioning",
+    "priority": "Medium",
+    "guide": "Package upgrade or change not applied"
+  },
+  {
+    "id": "X41",
+    "description": "I am locked out of my online account.",
+    "category": "App/Portal",
+    "priority": "Medium",
+    "guide": "Customer cannot log in to the portal"
+  },
+  {
+    "id": "X42",
+    "description": "The one-time pin doesn't come through on my phone.",
+    "category": "App/Portal",
+    "priority": "Medium",
+    "guide": "Password reset or verification email not received"
+  },
+  {
+    "id": "X43",
+    "description": "Your app freezes on the loading screen.",
+    "category": "App/Portal",
+    "priority": "Medium",
+    "guide": "Portal or mobile app error"
+  },
+  {
+    "id": "X44",
+    "description": "My browser blocks your portal and talks about an expired certificate.",
+    "category": "App/Portal",
+    "priority": "Medium",
+    "guide": "Expired or invalid SSL certificate"
+  },
+  {
+    "id": "X45",
+    "description": "Searching for a customer in the portal takes two minutes or times out.",
+    "category": "App/Portal",
+    "priority": "Medium",
+    "guide": "Request timeout or slow application response"
+  },
+  {
+    "id": "X46",
+    "description": "How do I ask for a refund?",
+    "category": "Billing",
+    "priority": "Low",
+    "guide": "Refund request"
+  },
+  {
+    "id": "X47",
+    "description": "Can you send me a tax invoice for March?",
+    "category": "Billing",
+    "priority": "Low",
+    "guide": null
+  },
+  {
+    "id": "X48",
+    "description": "What is the difference between the 50 and the 100 package?",
+    "category": "Provisioning",
+    "priority": "Low",
+    "guide": null
+  },
+  {
+    "id": "X49",
+    "description": "Is there any work planned on the network tonight?",
+    "category": "Connectivity",
+    "priority": "Low",
+    "guide": null
+  },
+  {
+    "id": "X50",
+    "description": "It came back on its own, thanks anyway.",
+    "category": "Other",
+    "priority": "Low",
+    "guide": null
+  },
+  {
+    "id": "X51",
+    "description": "Please give my regards to Lerato, she explained everything so well.",
+    "category": "Other",
+    "priority": "Low",
+    "guide": null
+  },
+  {
+    "id": "X52",
+    "description": "Our surname is spelled wrong on the contract, could you correct it?",
+    "category": "Other",
+    "priority": "Low",
+    "guide": null
+  },
+  {
+    "id": "X53",
+    "description": "Do you sponsor school sports teams?",
+    "category": "Other",
+    "priority": "Low",
+    "guide": null
+  },
+  {
+    "id": "X54",
+    "description": "The lift in our building is stuck.",
+    "category": "Other",
+    "priority": "Low",
+    "guide": null
+  },
+  {
+    "id": "X55",
+    "description": "Where can I buy firewood near George?",
+    "category": "Other",
+    "priority": "Low",
+    "guide": null
+  }
+]
