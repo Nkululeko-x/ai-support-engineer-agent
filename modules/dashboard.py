@@ -8,7 +8,7 @@ import streamlit as st
 
 from modules.incident_report import generate_incident_report
 from modules.log_analyser import LEVELS, filter_entries
-from modules.utils import SEVERITY_ORDER, rows_to_csv, utc_now
+from modules.utils import SEVERITY_ORDER, mask_sensitive, rows_to_csv, utc_now
 from modules.validation import (
     MAX_LOG_SIZE_MB,
     MAX_TICKET_LENGTH,
@@ -204,7 +204,7 @@ def add_history(kind, report, severity, summary):
         "type": kind,
         "report_id": report["report_id"],
         "severity": severity,
-        "summary": " ".join(summary.split())[:120],
+        "summary": mask_sensitive(" ".join(summary.split()))[:120],
         "report": for_history(report),
     })
 

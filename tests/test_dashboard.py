@@ -179,6 +179,19 @@ class TestDashboard(unittest.TestCase):
         self.assertFalse(self.app.exception)
         self.assertFalse(self.app.metric)
 
+    def test_file_name_is_shown_as_plain_text(self):
+        self.open("log_analysis")
+        name = "**bold** [link].log"
+        self.app.file_uploader(key="log_file").upload(name, SAMPLE).run()
+        self.assertIn(f"File: {name}", [item.value for item in self.app.text])
+        self.assertFalse(any(name in item.value for item in self.app.caption))
+
+    def test_history_hides_passwords(self):
+        self.open("ticket_analysis")
+        self.analyse_ticket("Customer cannot connect, password: Summer2026")
+        item = self.app.session_state["history"][0]
+        self.assertNotIn("Summer2026", item["summary"] + str(item["report"]))
+
     def test_log_result_is_kept_when_visiting_another_page(self):
         self.analyse_sample_log()
         self.open("overview")

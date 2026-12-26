@@ -55,7 +55,8 @@ if result:
     report = result["report"]
 
     st.subheader("Results")
-    st.caption(f"File: {result['file_name']}")
+    # Plain text, because the name comes from the uploaded file.
+    st.text(f"File: {result['file_name']}")
     show_log_counts(report)
     show_patterns(report["patterns"], report["unclassified_count"])
     show_suggestions(report["suggestions"])

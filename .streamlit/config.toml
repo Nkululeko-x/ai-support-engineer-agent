@@ -7,6 +7,8 @@ maxUploadSize = 5
 [client]
 # Hides the "Deploy" button
 toolbarMode = "viewer"
+# Full error details stay in the terminal, because they contain local file paths
+showErrorDetails = "none"
 
 [browser]
 gatherUsageStats = false

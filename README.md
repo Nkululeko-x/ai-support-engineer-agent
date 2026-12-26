@@ -100,7 +100,7 @@ To try it, open **Combined analysis**, enter "Customer reports intermittent inte
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-The 169 tests cover the analysis modules and every dashboard page. They include empty tickets and logs, unknown severity labels, malformed entries, very long tickets, invalid uploads, unrelated searches and missing guides. The search quality tests are skipped if the language model has not been downloaded yet.
+The 181 tests cover the analysis modules, the security checks and every dashboard page. They include empty tickets and logs, unknown severity labels, malformed entries, very long tickets, invalid uploads, unrelated searches and missing guides. The search quality tests are skipped if the language model has not been downloaded yet.
 
 ## Screenshots
 
@@ -121,6 +121,7 @@ The 169 tests cover the analysis modules and every dashboard page. They include 
 - Classification depends on English keywords. It understands a few ways to deny an outage or say that it is resolved, such as "there is no outage", but not every wording.
 - Links between a ticket and a log are based on shared topics. They are possible relationships, not proof of the root cause, and timestamps are not compared.
 - A log entry without a level gets one from its wording, which can be wrong. The dashboard marks these entries as "inferred", and warns you when it finds no problems but some entries have no recognisable level.
+- Passwords, tokens and email addresses in common formats are hidden in results and reports. Other personal details, such as names and phone numbers, are not, so use synthetic data only.
 - Log files can be up to 5 MB and 50,000 lines.
 - History is lost when the browser tab is closed or reloaded. Logs with more than 1,000 entries are kept in the history without their entries.
 - There is no sign-in or access control, so the dashboard accepts connections only from your own computer. Don't change `address` in `.streamlit/config.toml` without adding access control.

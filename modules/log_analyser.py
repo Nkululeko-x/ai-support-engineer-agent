@@ -1,7 +1,7 @@
 import re
 
 from modules.log_suggestions import suggest_fixes
-from modules.utils import make_report_id, utc_now
+from modules.utils import make_report_id, mask_sensitive, utc_now
 
 LEVELS = ("critical", "error", "warning", "info", "unclassified")
 
@@ -310,7 +310,8 @@ class LogAnalyser:
         """Parse lines and keep indented stack-trace lines with their entry.
 
         An indented problem below an INFO entry is an event of its own, unless it
-        looks like a setting, such as "timeout: 30".
+        looks like a setting, such as "timeout: 30". Passwords and similar values
+        are hidden first, so they never reach a result or report.
         """
 
         entries = []
@@ -321,6 +322,7 @@ class LogAnalyser:
             if not line.strip():
                 continue
 
+            line = mask_sensitive(line)
             entry = parse_line(line, number)
 
             is_continuation = (

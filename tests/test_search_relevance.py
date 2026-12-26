@@ -7,7 +7,7 @@ download it.
 import tempfile
 import unittest
 
-from modules.knowledge_base import MODEL_NAME, KnowledgeBase
+from modules.knowledge_base import MODEL_NAME, MODEL_REVISION, KnowledgeBase
 
 RELEVANT = [
     ("Customer has intermittent internet connection",
@@ -83,7 +83,9 @@ UNRELATED = [
 def load_cached_model():
     from sentence_transformers import SentenceTransformer
 
-    return SentenceTransformer(MODEL_NAME, local_files_only=True)
+    return SentenceTransformer(
+        MODEL_NAME, revision=MODEL_REVISION, local_files_only=True
+    )
 
 
 class TestSearchRelevance(unittest.TestCase):

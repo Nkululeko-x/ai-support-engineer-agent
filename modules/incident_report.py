@@ -1,5 +1,5 @@
 
-from modules.utils import make_report_id, utc_now
+from modules.utils import make_report_id, mask_sensitive, utc_now
 
 
 def generate_incident_report(
@@ -10,7 +10,7 @@ def generate_incident_report(
     report = {
         "report_id": make_report_id("INC"),
         "created_at": utc_now().isoformat(),
-        "incident_description": ticket.get("description", ""),
+        "incident_description": mask_sensitive(ticket.get("description") or ""),
         "category": classification.get("category", "Unknown"),
         "priority": classification.get("priority", "Unknown"),
         "classification_method": classification.get(
@@ -53,7 +53,7 @@ def generate_consolidated_report(
         "severity": correlation["severity"],
         "severity_reason": correlation["severity_reason"],
         "ticket": {
-            "description": description,
+            "description": mask_sensitive(description),
             "category": classification["category"],
             "priority": classification["priority"],
             "classification_method": classification["classification_method"],

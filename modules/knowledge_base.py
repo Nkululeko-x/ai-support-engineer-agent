@@ -6,6 +6,8 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 GUIDES_PATH = PROJECT_ROOT / "data" / "knowledge_base"
 MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
+# The exact published version, so that a later change to the model is not picked up.
+MODEL_REVISION = "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
 
 # ChromaDB returns cosine distances. The app shows 1 - distance as a similarity
 # score, which ranks results but is not a confidence percentage.
@@ -67,9 +69,11 @@ def load_model():
     from sentence_transformers import SentenceTransformer
 
     try:
-        return SentenceTransformer(MODEL_NAME, local_files_only=True)
+        return SentenceTransformer(
+            MODEL_NAME, revision=MODEL_REVISION, local_files_only=True
+        )
     except Exception:
-        return SentenceTransformer(MODEL_NAME)
+        return SentenceTransformer(MODEL_NAME, revision=MODEL_REVISION)
 
 
 def section_lines(document, heading):
@@ -208,6 +212,7 @@ class KnowledgeBase:
             section["hash"] = hashlib.sha256(
                 "\n".join([
                     MODEL_NAME,
+                    MODEL_REVISION,
                     section["guide"],
                     section["source"],
                     embedding_text(section),
