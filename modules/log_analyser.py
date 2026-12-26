@@ -1,7 +1,7 @@
 import re
 
 from modules.log_suggestions import suggest_fixes
-from modules.masking import HIDDEN, mask_for_level, mask_lines
+from modules.masking import HIDDEN, mask_for_level, mask_lines, remove_invisible
 from modules.utils import make_report_id, utc_now
 
 # Longer lines are cut. Real entries are far shorter, and a crafted line of several
@@ -216,12 +216,15 @@ def _infer_level(message):
 
 
 def _prepare_lines(lines):
-    """Return (original, masked) pairs, with very long lines shortened.
+    """Return (original, masked) pairs without invisible characters.
+
+    Very long lines are shortened.
 
     Each line is masked before its final cut, so that no part of a password is left
     at the end. The word that the first cut may have split is dropped as well.
     """
 
+    lines = [remove_invisible(line)[0] for line in lines]
     originals = [line[:2 * MAX_LINE_LENGTH] for line in lines]
     pairs = []
 

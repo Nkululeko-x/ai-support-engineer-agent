@@ -5,6 +5,7 @@ import streamlit as st
 from modules.incident_correlator import analyse_incident
 from modules.dashboard import (
     add_history,
+    clean_text,
     download_json,
     get_engine,
     show_patterns,
@@ -37,6 +38,9 @@ with st.form("combined_form"):
     submitted = st.form_submit_button(
         "Analyse ticket and log", type="primary", key="analyse_combined"
     )
+
+description = clean_text(description, "the ticket")
+customer_name = clean_text(customer_name, "the customer name")
 
 if submitted:
     st.session_state.combined_result = None

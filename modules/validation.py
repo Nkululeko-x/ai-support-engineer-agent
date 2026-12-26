@@ -3,6 +3,8 @@
 import codecs
 import re
 
+from modules.masking import remove_invisible
+
 MIN_TICKET_LENGTH = 10
 MAX_TICKET_LENGTH = 5000
 MAX_LOG_SIZE_MB = 5
@@ -60,7 +62,7 @@ def read_log_file(data):
 
     lines = text.splitlines()
 
-    if not any(line.strip() for line in lines):
+    if not any(remove_invisible(line)[0].strip() for line in lines):
         raise ValueError("The file is empty. Upload a file with log entries.")
 
     if len(lines) > MAX_LOG_LINES:

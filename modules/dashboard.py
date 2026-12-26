@@ -8,7 +8,7 @@ import streamlit as st
 
 from modules.incident_report import generate_incident_report
 from modules.log_analyser import LEVELS, filter_entries
-from modules.masking import mask_draft, mask_sensitive
+from modules.masking import mask_draft, mask_sensitive, remove_invisible
 from modules.utils import SEVERITY_ORDER, rows_to_csv, safe_rows, utc_now
 from modules.validation import (
     MAX_LOG_SIZE_MB,
@@ -92,6 +92,22 @@ def get_engine():
     return engine
 
 
+def clean_text(text, source):
+    """Remove invisible characters, and tell the user if there were any."""
+
+    text, removed = remove_invisible(text)
+
+    if removed:
+        st.warning(
+            f"Invisible characters removed from {source}: {removed:,}. They are often "
+            "harmless, but they can hide instructions that an AI tool would read. "
+            "Check where the text came from.",
+            title="Hidden text removed",
+        )
+
+    return text
+
+
 def ticket_form(prefix, button_label):
     """Show the ticket inputs and return (submitted, description, name)."""
 
@@ -117,7 +133,11 @@ def ticket_form(prefix, button_label):
             button_label, type="primary", key=f"analyse_{prefix}"
         )
 
-    return submitted, description, customer_name
+    return (
+        submitted,
+        clean_text(description, "the ticket"),
+        clean_text(customer_name, "the customer name"),
+    )
 
 
 def analyse_ticket(description, customer_name):
@@ -252,10 +272,12 @@ def upload_log(key, on_change=None):
         return None, None
 
     try:
-        return uploaded, read_log_file(uploaded.getvalue())
+        lines = read_log_file(uploaded.getvalue())
     except ValueError as error:
         st.error(str(error), title="This file can't be analysed")
         return None, None
+
+    return uploaded, clean_text("\n".join(lines), "the log").split("\n")
 
 
 def download_json(label, report, key):
@@ -340,17 +362,19 @@ def show_response(reply, report_id):
         title=reply["status"],
     )
 
-    reply["subject"] = st.text_input(
+    subject = st.text_input(
         "Subject",
         value=reply["subject"],
         key=f"subject_{report_id}",
     )
-    reply["body"] = st.text_area(
+    reply["subject"] = clean_text(subject, "the subject")
+    body = st.text_area(
         "Edit the draft",
         value=reply["body"],
         height=360,
         key=f"reply_{report_id}",
     )
+    reply["body"] = clean_text(body, "the draft")
 
     st.markdown("**Text to copy.** Use the copy icon in the corner of the box.")
     st.code(reply["body"], language=None, wrap_lines=True)

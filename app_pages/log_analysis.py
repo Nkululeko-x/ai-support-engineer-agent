@@ -14,6 +14,7 @@ from modules.dashboard import (
     upload_log,
 )
 from modules.log_analyser import LogAnalyser
+from modules.masking import remove_invisible
 
 st.markdown(
     "Upload a technical log to find errors, recurring failures and suggested fixes."
@@ -34,6 +35,7 @@ if uploaded is not None:
     if current is None or current["file_id"] != uploaded.file_id:
         try:
             report = LogAnalyser().analyse_logs(lines)
+            file_name, _ = remove_invisible(uploaded.name)
         except Exception:
             logging.exception("Log analysis failed")
             st.session_state.log_result = None
@@ -41,10 +43,10 @@ if uploaded is not None:
         else:
             st.session_state.log_result = {
                 "file_id": uploaded.file_id,
-                "file_name": uploaded.name,
+                "file_name": file_name,
                 "report": report,
             }
-            add_history("Log", report, report["severity"], uploaded.name)
+            add_history("Log", report, report["severity"], file_name)
 elif st.session_state.get("log_file") is not None:
     # The file that is on screen now was rejected, so hide the older result.
     st.session_state.log_result = None

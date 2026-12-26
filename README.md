@@ -106,7 +106,7 @@ To try it, open **Combined analysis**, enter "Customer reports intermittent inte
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-The 200 tests cover the analysis modules, the security checks and every dashboard page. They include empty tickets and logs, unknown severity labels, malformed entries, very long tickets, invalid uploads, unrelated searches and missing guides. The search quality tests are skipped if the language model has not been downloaded yet.
+The 212 tests cover the analysis modules, the security checks and every dashboard page. They include empty tickets and logs, unknown severity labels, malformed entries, very long tickets, invalid uploads, unrelated searches and missing guides. The search quality tests are skipped if the language model has not been downloaded yet.
 
 ## Screenshots
 
@@ -128,6 +128,7 @@ The 200 tests cover the analysis modules, the security checks and every dashboar
 - Links between a ticket and a log are based on shared topics. They are possible relationships, not proof of the root cause, and timestamps are not compared.
 - A log entry without a level gets one from its wording, which can be wrong. The dashboard marks these entries as "inferred", and warns you when it finds no problems but some entries have no recognisable level.
 - Passwords, tokens, private keys and email addresses in common formats are hidden in results and reports. Unusual formats can be missed, and names and phone numbers are not hidden, so use synthetic data only and check a report before you share it.
+- Invisible characters are removed from logs, tickets and drafts, with a notice, because they can hide instructions from the reader. Visible text is kept as it is, so if you give a report to an AI tool, check it for instructions first.
 - Log files can be up to 5 MB and 50,000 lines. Lines over 10,000 characters are shortened, so an event described only after that point can be missed.
 - History holds the newest 100 analyses and is lost when the browser tab is closed or reloaded. Long logs are kept in the history without their entries.
 - There is no sign-in or access control, so the dashboard accepts connections only from your own computer. Don't change `address` in `.streamlit/config.toml` without adding access control.

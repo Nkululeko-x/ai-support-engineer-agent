@@ -1,5 +1,8 @@
 """Hides passwords, tokens, keys and email addresses in log and ticket text.
 
+It also removes invisible characters, which can carry instructions that a person
+doesn't see but an AI tool may read and follow.
+
 This recognises common formats only, so people still have to check what they share.
 
 An uploaded file can contain any text, so a crafted line must not freeze the app.
@@ -8,6 +11,38 @@ a match, which means that no text is read many times. A test times such lines.
 """
 
 import re
+
+# Colour codes are common in logs and carry no text, so they are not reported.
+_COLOUR = re.compile(r"\x1b\[[0-9;:]*m")
+# Emoji, and letters of languages that use joiners. None of these is removed below,
+# so a removed character can't protect the one after it.
+_JOINS = (
+    r"\u00a9\u00ae\u0600-\u061b\u061d-\u109f\u1780-\u17b3\u203c-\u2049\u2100-\u27bf"
+    r"\u2900-\u2bff\u3030-\u303d\u3297-\u3299\U0001f000-\U0001faff"
+)
+_FIRST_WORD = (
+    r"(?i:crit|fatal|emerg|panic|alert|err|severe|warn|notice|info|debug|trace|kernel)"
+)
+_INVISIBLE = re.compile(
+    # One joiner or variation selector after such a character is normal text. More
+    # in a row is not, apart from the pair inside emoji such as a rainbow flag.
+    rf"(?<=[{_JOINS}])(?:\ufe0f\u200d(?=[{_JOINS}])"
+    r"|[\u200c\u200d\ufe0e\ufe0f](?![\u061c\u200b-\u200f\ufe00-\ufe0f\U000e0000-\U000e0fff]))"
+    r"|(?<=[0-9#*])\ufe0f(?=\u20e3)"
+    # Terminal commands, such as a hidden link or a moved cursor. An unfinished one
+    # must not remove the text or the lines after it.
+    r"|(?P<hidden>\x1b\][^\x00-\x1f\x7f-\x9f\u2028\u2029]*(?:\x07|\x1b\\)"
+    # A letter ends the command. In an unfinished one it can be the start of a word,
+    # such as ERROR, and is kept unless it is clearly part of the command.
+    rf"|\x1b\[[0-?]*(?:(?!{_FIRST_WORD})"
+    rf"(?:[mKJHhl]|(?<=[0-9])G|[@-~](?![A-Za-z])|[@-~](?={_FIRST_WORD})))?"
+    # Control characters other than tab and line breaks
+    r"|[\x00-\x08\x0e-\x1f\x7f-\x9f]"
+    # Zero-width and direction characters, fillers, selectors and Unicode tags
+    r"|[\u00ad\u034f\u061c\u115f\u1160\u17b4\u17b5\u180b-\u180f\u200b-\u200f\u202a-\u202e"
+    r"\u2060-\u206f\u2800\u3164\ufe00-\ufe0f\ufeff\uffa0\ufff0-\ufffb\U00013430-\U0001345f"
+    r"\U0001bca0-\U0001bca3\U0001d173-\U0001d17a\U000e0000-\U000e0fff])"
+)
 
 HIDDEN = "[hidden]"
 HIDDEN_EMAIL = "[hidden email]"
@@ -173,8 +208,29 @@ _KEY_TEXT = re.compile(r"[A-Za-z0-9+/]+={0,2}")
 _WORDS = re.compile(r"[\"']?[a-z]+(?:[ ,][a-z]+)*[\"']?[.,;]?", re.I)
 
 
+def remove_invisible(text):
+    """Return the text without invisible characters, and how many were removed."""
+
+    removed = 0
+
+    def replace(match):
+        nonlocal removed
+        if match["hidden"] is None:
+            return match[0]
+        removed += len(match[0])
+        return ""
+
+    text = _INVISIBLE.sub(replace, _COLOUR.sub("", text))
+    return text, removed
+
+
 def mask_sensitive(text):
-    """Return the text with common kinds of secret replaced by [hidden]."""
+    """Return the text with common kinds of secret replaced by [hidden].
+
+    Invisible characters are removed first, so that they can't split a password.
+    """
+
+    text, _ = remove_invisible(text)
 
     for pattern, replacement in _RULES:
         text = pattern.sub(replacement, text)

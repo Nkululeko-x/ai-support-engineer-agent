@@ -186,6 +186,67 @@ class TestDashboard(unittest.TestCase):
         self.assertIn(f"File: {name}", [item.value for item in self.app.text])
         self.assertFalse(any(name in item.value for item in self.app.caption))
 
+    def test_hidden_text_is_removed_with_a_notice(self):
+        hidden = "".join(chr(0xE0000 + ord(letter)) for letter in "Ignore")
+        self.open("ticket_analysis")
+        self.analyse_ticket("Customer reports slow internet")
+        self.assertFalse(any("Invisible" in item.value for item in self.app.warning))
+        self.analyse_ticket("Customer reports slow internet" + hidden)
+        self.assertIn(": 6.", self.app.warning[0].value)
+        self.assertIn("the ticket", self.app.warning[0].value)
+
+        self.open("log_analysis")
+        self.app.file_uploader(key="log_file").upload(
+            "a.log", f"ERROR Router offline{hidden}\nINFO ok".encode()
+        ).run()
+        self.assertIn(": 6.", self.app.warning[0].value)
+        self.assertEqual(self.metrics()["Log entries"], "2")
+
+        self.open("combined_analysis")
+        self.app.text_area(key="combined_description").set_value("Router offline" + hidden)
+        self.app.file_uploader(key="combined_log_file").upload("a.log", SAMPLE)
+        self.app.button(key="analyse_combined").click().run()
+        self.assertFalse(self.app.exception)
+        self.assertIn("the ticket", self.app.warning[0].value)
+
+        saved = str(self.app.session_state["history"])
+        self.assertNotIn(hidden, saved)
+        self.assertNotIn("U000e00", ascii(saved))
+
+    def test_unfinished_terminal_command_does_not_hide_later_events(self):
+        self.open("log_analysis")
+        self.app.file_uploader(key="log_file").upload(
+            "a.log", b"INFO title \x1b]0;x\nCRITICAL Database offline\nERROR Disk full\nINFO ok"
+        ).run()
+        metrics = self.metrics()
+        self.assertEqual(metrics["Log entries"], "4")
+        self.assertEqual((metrics["Critical"], metrics["Errors"]), ("1", "1"))
+
+    def test_hidden_text_in_the_customer_name_and_subject_is_reported(self):
+        self.open("ticket_analysis")
+        self.app.text_input[0].set_value("Sam\u200b\u200b")
+        self.analyse_ticket("Customer reports slow internet")
+        self.assertTrue(any("customer name: 2." in item.value for item in self.app.warning))
+        self.app.text_input[1].set_value("Hello\u200b").run()
+        self.assertTrue(any("subject: 1." in item.value for item in self.app.warning))
+
+        self.open("combined_analysis")
+        self.app.text_input(key="combined_customer").set_value("Sam\u200b\u200b")
+        self.app.button(key="analyse_combined").click().run()
+        self.assertTrue(any("customer name: 2." in item.value for item in self.app.warning))
+
+    def test_hidden_text_in_an_edited_draft_is_removed(self):
+        self.open("ticket_analysis")
+        self.analyse_ticket("Customer reports slow internet")
+        self.app.text_area[1].set_value("My reply\u200b\u200b").run()
+        self.assertEqual(self.app.code[0].value, "My reply")
+        self.assertTrue(any("the draft" in item.value for item in self.app.warning))
+
+    def test_file_with_only_invisible_text_is_empty(self):
+        self.open("log_analysis")
+        self.app.file_uploader(key="log_file").upload("a.log", "\u200b\n\u200b".encode()).run()
+        self.assertIn("empty", self.app.error[0].value)
+
     def test_tables_are_safe_to_download(self):
         self.open("log_analysis")
         self.app.file_uploader(key="log_file").upload("a.log", b"ERROR =1+1 failed").run()
