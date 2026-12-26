@@ -1,0 +1,422 @@
+[
+  {
+    "id": "V01",
+    "description": "Stellenbosch is completely black on the map since 14:20, roughly two thousand accounts affected.",
+    "category": "Connectivity",
+    "priority": "Critical",
+    "guide": "Major network outage affecting multiple customers"
+  },
+  {
+    "id": "V02",
+    "description": "eish the whole kasi is offline again, even the clinic and the school, when is it coming back",
+    "category": "Connectivity",
+    "priority": "Critical",
+    "guide": "Major network outage affecting multiple customers"
+  },
+  {
+    "id": "V03",
+    "description": "Truck hit a pole on the N2 and took our trunk fibre with it. George and Knysna have both gone quiet.",
+    "category": "Connectivity",
+    "priority": "Critical",
+    "guide": "Major network outage affecting multiple customers"
+  },
+  {
+    "id": "V04",
+    "description": "Phones have not stopped ringing for an hour. Everyone who calls is from the same estate and they all have no line.",
+    "category": "Connectivity",
+    "priority": "Critical",
+    "guide": "Major network outage affecting multiple customers"
+  },
+  {
+    "id": "V05",
+    "description": "Landlord here. None of my 85 tenants across the two buildings can get online.",
+    "category": "Connectivity",
+    "priority": "Critical",
+    "guide": "Major network outage affecting multiple customers"
+  },
+  {
+    "id": "V06",
+    "description": "Flooding at the Pietermaritzburg exchange, equipment is under water and we lost every circuit there.",
+    "category": "Connectivity",
+    "priority": "Critical",
+    "guide": "Major network outage affecting multiple customers"
+  },
+  {
+    "id": "V07",
+    "description": "Nobody can sign in anywhere. Tokens are being rejected by the login server for all accounts.",
+    "category": "App/Portal",
+    "priority": "Critical",
+    "guide": "Authentication service failure"
+  },
+  {
+    "id": "V08",
+    "description": "LDAP fell over at 07:50. Staff and subscribers alike cannot authenticate.",
+    "category": "App/Portal",
+    "priority": "Critical",
+    "guide": "Authentication service failure"
+  },
+  {
+    "id": "V09",
+    "description": "The customer app is dead for everyone on Android and iPhone, reviews are pouring in.",
+    "category": "App/Portal",
+    "priority": "Critical",
+    "guide": "Portal or mobile app error"
+  },
+  {
+    "id": "V10",
+    "description": "Checkout is failing for all shoppers, not one payment has gone through since noon.",
+    "category": "Billing",
+    "priority": "Critical",
+    "guide": "Payment failed or not reflected on the account"
+  },
+  {
+    "id": "V11",
+    "description": "I'm sitting without internet since Sunday and nobody is helping me.",
+    "category": "Connectivity",
+    "priority": "High",
+    "guide": "Customer has no internet connection"
+  },
+  {
+    "id": "V12",
+    "description": "hi my wifi says connected but there is just nothing, all phones and the tv too, been 2 days",
+    "category": "Connectivity",
+    "priority": "High",
+    "guide": "Customer has no internet connection"
+  },
+  {
+    "id": "V13",
+    "description": "Dear Support, the connection at our law firm failed at 9 this morning and has not returned.",
+    "category": "Connectivity",
+    "priority": "High",
+    "guide": "Customer has no internet connection"
+  },
+  {
+    "id": "V14",
+    "description": "Elderly customer, lives alone, line totally dead, panic button relies on it.",
+    "category": "Connectivity",
+    "priority": "High",
+    "guide": "Customer has no internet connection"
+  },
+  {
+    "id": "V15",
+    "description": "Everything in my flat went offline after load shedding and it hasn't come back.",
+    "category": "Connectivity",
+    "priority": "High",
+    "guide": "Customer has no internet connection"
+  },
+  {
+    "id": "V16",
+    "description": "Red light on the fibre thing on the wall and no internet.",
+    "category": "Hardware/Router",
+    "priority": "High",
+    "guide": "ONT loss of signal or red LOS light"
+  },
+  {
+    "id": "V17",
+    "description": "ONT shows no optical power, customer has no service.",
+    "category": "Hardware/Router",
+    "priority": "High",
+    "guide": "ONT loss of signal or red LOS light"
+  },
+  {
+    "id": "V18",
+    "description": "The queue consumer keeps dying seconds after we start it, exit status 137.",
+    "category": "App/Portal",
+    "priority": "High",
+    "guide": "Service crash or service not running"
+  },
+  {
+    "id": "V19",
+    "description": "systemd reports the billing-sync unit as failed and it will not start.",
+    "category": "App/Portal",
+    "priority": "High",
+    "guide": "Service crash or service not running"
+  },
+  {
+    "id": "V20",
+    "description": "SQLSTATE 08006, the app can't reach the primary database.",
+    "category": "App/Portal",
+    "priority": "High",
+    "guide": "Database connection failure"
+  },
+  {
+    "id": "V21",
+    "description": "Uploads are rejected because /data has zero bytes free.",
+    "category": "App/Portal",
+    "priority": "High",
+    "guide": "Disk full or low storage space"
+  },
+  {
+    "id": "V22",
+    "description": "About forty people in Ballito say their speed has halved since this afternoon.",
+    "category": "Connectivity",
+    "priority": "High",
+    "guide": "Slow internet connection"
+  },
+  {
+    "id": "V23",
+    "description": "A lot of customers on the same tower have dropouts tonight.",
+    "category": "Connectivity",
+    "priority": "High",
+    "guide": "Intermittent internet connection"
+  },
+  {
+    "id": "V24",
+    "description": "My connection goes off for a few minutes, then it's fine, then off again.",
+    "category": "Connectivity",
+    "priority": "Medium",
+    "guide": "Intermittent internet connection"
+  },
+  {
+    "id": "V25",
+    "description": "Internet blips whenever the microwave of the neighbours... no idea, it just drops randomly.",
+    "category": "Connectivity",
+    "priority": "Medium",
+    "guide": "Intermittent internet connection"
+  },
+  {
+    "id": "V26",
+    "description": "I pay for 200 and get 30 at best.",
+    "category": "Connectivity",
+    "priority": "Medium",
+    "guide": "Slow internet connection"
+  },
+  {
+    "id": "V27",
+    "description": "Series stop to load every five minutes, very irritating.",
+    "category": "Connectivity",
+    "priority": "Medium",
+    "guide": "Slow internet connection"
+  },
+  {
+    "id": "V28",
+    "description": "In Fortnite my character teleports, ping goes from 20 to 400.",
+    "category": "Connectivity",
+    "priority": "Medium",
+    "guide": "High latency or packet loss"
+  },
+  {
+    "id": "V29",
+    "description": "Teams calls: people hear me with a big delay.",
+    "category": "Connectivity",
+    "priority": "Medium",
+    "guide": "High latency or packet loss"
+  },
+  {
+    "id": "V30",
+    "description": "Most addresses give 'server IP address could not be found', WhatsApp still works.",
+    "category": "Connectivity",
+    "priority": "Medium",
+    "guide": "DNS resolution failure"
+  },
+  {
+    "id": "V31",
+    "description": "Windows keeps saying another computer on the network has the same IP.",
+    "category": "Connectivity",
+    "priority": "Medium",
+    "guide": "DHCP failure or IP address conflict"
+  },
+  {
+    "id": "V32",
+    "description": "Can't get onto the work VPN, it times out after I enter my code.",
+    "category": "Connectivity",
+    "priority": "Medium",
+    "guide": "VPN connection failure"
+  },
+  {
+    "id": "V33",
+    "description": "The wifi is useless in the kids' rooms.",
+    "category": "Hardware/Router",
+    "priority": "Medium",
+    "guide": "Weak Wi-Fi signal or poor wireless coverage"
+  },
+  {
+    "id": "V34",
+    "description": "Signal bars go to one as soon as I close the study door.",
+    "category": "Hardware/Router",
+    "priority": "Medium",
+    "guide": "Weak Wi-Fi signal or poor wireless coverage"
+  },
+  {
+    "id": "V35",
+    "description": "Router restarts itself in the middle of the night, every night.",
+    "category": "Hardware/Router",
+    "priority": "Medium",
+    "guide": "Router keeps restarting or freezing"
+  },
+  {
+    "id": "V36",
+    "description": "The router locks up and only comes right when I switch it off at the wall.",
+    "category": "Hardware/Router",
+    "priority": "Medium",
+    "guide": "Router keeps restarting or freezing"
+  },
+  {
+    "id": "V37",
+    "description": "You debited me R1 299 but my plan is R799.",
+    "category": "Billing",
+    "priority": "Medium",
+    "guide": "Incorrect invoice or unexpected charge"
+  },
+  {
+    "id": "V38",
+    "description": "There's a call-out fee on my bill and no one ever came.",
+    "category": "Billing",
+    "priority": "Medium",
+    "guide": "Incorrect invoice or unexpected charge"
+  },
+  {
+    "id": "V39",
+    "description": "Paid at the bank on the 2nd, proof attached, still shows outstanding.",
+    "category": "Billing",
+    "priority": "Medium",
+    "guide": "Payment failed or not reflected on the account"
+  },
+  {
+    "id": "V40",
+    "description": "Every time I put my card in it says transaction unsuccessful.",
+    "category": "Billing",
+    "priority": "Medium",
+    "guide": "Payment failed or not reflected on the account"
+  },
+  {
+    "id": "V41",
+    "description": "You owe me for the two months after I cancelled, please pay it back.",
+    "category": "Billing",
+    "priority": "Medium",
+    "guide": "Refund request"
+  },
+  {
+    "id": "V42",
+    "description": "They came to put in the fibre ten days ago but nothing has been switched on.",
+    "category": "Provisioning",
+    "priority": "Medium",
+    "guide": "New service not activated"
+  },
+  {
+    "id": "V43",
+    "description": "Application approved, equipment delivered, but my line isn't live.",
+    "category": "Provisioning",
+    "priority": "Medium",
+    "guide": "New service not activated"
+  },
+  {
+    "id": "V44",
+    "description": "I went up to the 300 plan and paid for it, yet it still runs at 100.",
+    "category": "Provisioning",
+    "priority": "Medium",
+    "guide": "Package upgrade or change not applied"
+  },
+  {
+    "id": "V45",
+    "description": "The portal keeps telling me my login details are incorrect.",
+    "category": "App/Portal",
+    "priority": "Medium",
+    "guide": "Customer cannot log in to the portal"
+  },
+  {
+    "id": "V46",
+    "description": "Reset link never lands in my inbox.",
+    "category": "App/Portal",
+    "priority": "Medium",
+    "guide": "Password reset or verification email not received"
+  },
+  {
+    "id": "V47",
+    "description": "The app shuts down when I press Pay now.",
+    "category": "App/Portal",
+    "priority": "Medium",
+    "guide": "Portal or mobile app error"
+  },
+  {
+    "id": "V48",
+    "description": "Safari says your website isn't secure because the certificate is out of date.",
+    "category": "App/Portal",
+    "priority": "Medium",
+    "guide": "Expired or invalid SSL certificate"
+  },
+  {
+    "id": "V49",
+    "description": "Loading the ticket list takes forever and ends in 'gateway timeout'.",
+    "category": "App/Portal",
+    "priority": "Medium",
+    "guide": "Request timeout or slow application response"
+  },
+  {
+    "id": "V50",
+    "description": "What is your refund policy?",
+    "category": "Billing",
+    "priority": "Low",
+    "guide": "Refund request"
+  },
+  {
+    "id": "V51",
+    "description": "Do you have anything faster than what I have now, and is there a fee to switch?",
+    "category": "Provisioning",
+    "priority": "Low",
+    "guide": null
+  },
+  {
+    "id": "V52",
+    "description": "Can I change the day my account is debited?",
+    "category": "Billing",
+    "priority": "Low",
+    "guide": null
+  },
+  {
+    "id": "V53",
+    "description": "Nothing is wrong, I only wanted to tell you the new line is fantastic.",
+    "category": "Other",
+    "priority": "Low",
+    "guide": null
+  },
+  {
+    "id": "V54",
+    "description": "Will fibre come to Hermanus soon?",
+    "category": "Other",
+    "priority": "Low",
+    "guide": null
+  },
+  {
+    "id": "V55",
+    "description": "All sorted now, it was my own cable. No need to phone back.",
+    "category": "Other",
+    "priority": "Low",
+    "guide": null
+  },
+  {
+    "id": "V56",
+    "description": "Please change the email address on my profile.",
+    "category": "Other",
+    "priority": "Low",
+    "guide": null
+  },
+  {
+    "id": "V57",
+    "description": "I'd like to end my contract, what is the notice period?",
+    "category": "Other",
+    "priority": "Low",
+    "guide": null
+  },
+  {
+    "id": "V58",
+    "description": "Our geyser burst and the ceiling is wet.",
+    "category": "Other",
+    "priority": "Low",
+    "guide": null
+  },
+  {
+    "id": "V59",
+    "description": "How many calories are in a koeksister?",
+    "category": "Other",
+    "priority": "Low",
+    "guide": null
+  },
+  {
+    "id": "V60",
+    "description": "I am a student and looking for an internship.",
+    "category": "Other",
+    "priority": "Low",
+    "guide": null
+  }
+]
