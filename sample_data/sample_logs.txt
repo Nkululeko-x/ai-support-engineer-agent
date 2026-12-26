@@ -1,0 +1,6 @@
+2026-12-26 09:00:01 INFO Service monitoring started
+2026-12-26 09:01:12 WARNING High network latency detected
+2026-12-26 09:02:15 ERROR Router connection failed
+2026-12-26 09:02:30 ERROR Router connection failed
+2026-12-26 09:03:10 CRITICAL Network service outage detected
+2026-12-26 09:04:00 INFO Monitoring continues
