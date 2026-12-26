@@ -131,3 +131,7 @@ The 169 tests cover the analysis modules and every dashboard page. They include 
 - Collect feedback on search results, and use it to recalibrate the threshold with real queries.
 - Save history in a database.
 - Add sign-in, so that a team can use it.
+
+## Licence
+
+This project is available under the [MIT License](LICENSE).
