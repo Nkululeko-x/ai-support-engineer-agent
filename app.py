@@ -4,6 +4,7 @@ st.session_state.setdefault("history", [])
 st.session_state.setdefault("ticket_result", None)
 st.session_state.setdefault("log_result", None)
 st.session_state.setdefault("combined_result", None)
+st.session_state.setdefault("search_result", None)
 
 page = st.navigation(
     [
@@ -31,6 +32,24 @@ page = st.navigation(
             title="Combined analysis",
             icon=":material/hub:",
             help="Analyse a ticket with its related logs and build one report.",
+        ),
+        st.Page(
+            "app_pages/knowledge_base.py",
+            title="Knowledge base",
+            icon=":material/menu_book:",
+            help="Search the troubleshooting guides by meaning.",
+        ),
+        st.Page(
+            "app_pages/support_responses.py",
+            title="Support responses",
+            icon=":material/chat:",
+            help="Draft a response, or open a draft from this session.",
+        ),
+        st.Page(
+            "app_pages/incident_reports.py",
+            title="Incident reports",
+            icon=":material/summarize:",
+            help="View, filter and download the reports from this session.",
         ),
     ],
     position="top",

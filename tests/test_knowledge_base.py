@@ -9,6 +9,7 @@ from modules.knowledge_base import (
     KnowledgeBase,
     configured_threshold,
     parse_guide,
+    read_guides,
     remove_filler,
     section_lines,
 )
@@ -118,6 +119,12 @@ class TestIndex(unittest.TestCase):
                 self.assertRaises(ValueError),
             ):
                 configured_threshold()
+
+    def test_missing_guides_folder(self):
+        self.knowledge_base.data_path = self.guides / "missing"
+        self.assertEqual(self.knowledge_base.load_documents(), 0)
+        self.assertEqual(self.knowledge_base.search("disk full"), [])
+        self.assertEqual(read_guides(self.guides / "missing"), [])
 
     def test_search_before_loading(self):
         self.assertEqual(self.knowledge_base.search("disk"), [])

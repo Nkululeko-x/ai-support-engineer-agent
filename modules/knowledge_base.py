@@ -4,6 +4,7 @@ import re
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
+GUIDES_PATH = PROJECT_ROOT / "data" / "knowledge_base"
 MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
 
 # ChromaDB returns cosine distances. The app shows 1 - distance as a similarity
@@ -126,6 +127,18 @@ def embedding_text(section):
     return ". ".join([remove_filler(section["title"]), *symptoms])
 
 
+def read_guides(data_path=GUIDES_PATH):
+    """Return every section of every guide, without loading the model."""
+
+    return [
+        section
+        for file_path in sorted(Path(data_path).glob("*.txt"))
+        for section in parse_guide(
+            file_path.read_text(encoding="utf-8"), file_path.name
+        )
+    ]
+
+
 class KnowledgeBase:
 
     def __init__(
@@ -137,7 +150,8 @@ class KnowledgeBase:
             configured_threshold() if min_similarity is None else min_similarity
         )
 
-        self.data_path = Path(data_path or PROJECT_ROOT / "data" / "knowledge_base")
+        self.data_path = Path(data_path or GUIDES_PATH)
+        self.section_count = 0
         self.client = chromadb.PersistentClient(
             path=str(db_path or PROJECT_ROOT / "data" / "chroma_db")
         )
@@ -190,7 +204,8 @@ class KnowledgeBase:
                 ]
             )
 
-        return len(sections)
+        self.section_count = len(sections)
+        return self.section_count
 
     def search(self, query, limit=3, min_similarity=None):
         """Find relevant documentation, best match first."""

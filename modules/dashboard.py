@@ -6,9 +6,15 @@ import logging
 import pandas as pd
 import streamlit as st
 
+from modules.incident_report import generate_incident_report
 from modules.log_analyser import LEVELS, filter_entries
-from modules.utils import rows_to_csv, utc_now
-from modules.validation import MAX_LOG_SIZE_MB, read_log_file
+from modules.utils import SEVERITY_ORDER, rows_to_csv, utc_now
+from modules.validation import (
+    MAX_LOG_SIZE_MB,
+    MAX_TICKET_LENGTH,
+    read_log_file,
+    validate_ticket,
+)
 
 HISTORY_COLUMNS = ["time_utc", "type", "report_id", "severity", "summary"]
 ENTRY_COLUMNS = ["line_number", "timestamp", "level", "level_source", "message"]
@@ -29,7 +35,7 @@ def get_engine():
     """Return the recommendation engine, or explain the problem and stop."""
 
     try:
-        return load_engine()
+        engine = load_engine()
     except Exception:
         logging.exception("Could not load the knowledge base")
         st.error(
@@ -39,6 +45,104 @@ def get_engine():
             title="The knowledge base could not be loaded",
         )
         st.stop()
+
+    if not engine.knowledge_base.section_count:
+        st.warning(
+            "No troubleshooting guides were found in data/knowledge_base, so "
+            "searches return nothing. Restore the files and restart the dashboard."
+        )
+
+    return engine
+
+
+def ticket_form(prefix, button_label):
+    """Show the ticket inputs and return (submitted, description, name)."""
+
+    with st.form(f"{prefix}_form"):
+        description = st.text_area(
+            "Ticket description",
+            placeholder=(
+                "Example: Customer reports intermittent internet connection and "
+                "frequent disconnections."
+            ),
+            height=150,
+            max_chars=MAX_TICKET_LENGTH,
+            key=f"{prefix}_description",
+            persist_state="session",
+        )
+        customer_name = st.text_input(
+            "Customer name for the response (optional)",
+            max_chars=80,
+            key=f"{prefix}_customer",
+            persist_state="session",
+        )
+        submitted = st.form_submit_button(
+            button_label, type="primary", key=f"analyse_{prefix}"
+        )
+
+    return submitted, description, customer_name
+
+
+def analyse_ticket(description, customer_name):
+    """Analyse a ticket, record it, and return the result or None."""
+
+    problem = validate_ticket(description)
+
+    if problem:
+        st.warning(problem)
+        return None
+
+    engine = get_engine()
+    ticket = {"description": description.strip(), "customer_name": customer_name}
+
+    try:
+        with st.spinner("Analysing the ticket..."):
+            result = engine.analyse_ticket(ticket)
+            report = generate_incident_report(
+                ticket,
+                result["classification"],
+                result["recommendations"],
+                result["escalation"],
+                result["suggested_response"],
+            )
+    except Exception:
+        logging.exception("Ticket analysis failed")
+        st.error("The ticket could not be analysed. The terminal has the details.")
+        return None
+
+    add_history("Ticket", report, report["priority"], description)
+    return {**result, "report": report}
+
+
+def filter_history(key):
+    """Show a severity filter and return matching history, newest first."""
+
+    severities = st.pills(
+        "Show severities",
+        SEVERITY_ORDER[::-1],
+        default=SEVERITY_ORDER,
+        selection_mode="multi",
+        key=key,
+    )
+    return [
+        item for item in st.session_state.history[::-1]
+        if item["severity"] in severities
+    ]
+
+
+def show_history(items):
+    st.dataframe(
+        pd.DataFrame(items)[HISTORY_COLUMNS],
+        column_config={
+            "time_utc": "Time (UTC)",
+            "type": "Type",
+            "report_id": "Report",
+            "severity": "Severity",
+            "summary": st.column_config.TextColumn("Summary", width="large"),
+        },
+        hide_index=True,
+        alt="Analyses in this session, newest first",
+    )
 
 
 def add_history(kind, report, severity, summary):
@@ -133,9 +237,18 @@ def show_response(reply, report_id):
         title=reply["status"],
     )
 
-    st.text_input("Subject", value=reply["subject"], key=f"subject_{report_id}")
+    st.text_input(
+        "Subject",
+        value=reply["subject"],
+        key=f"subject_{report_id}",
+        persist_state="session",
+    )
     body = st.text_area(
-        "Edit the draft", value=reply["body"], height=360, key=f"reply_{report_id}"
+        "Edit the draft",
+        value=reply["body"],
+        height=360,
+        key=f"reply_{report_id}",
+        persist_state="session",
     )
 
     st.markdown("**Text to copy.** Use the copy icon in the corner of the box.")

@@ -74,6 +74,7 @@ class FakeKnowledgeBase:
     def __init__(self, matches=None):
         self.matches = [match()] if matches is None else matches
         self.queries = []
+        self.section_count = len(self.matches)
 
     def search(self, query, limit=3):
         self.queries.append(query)

@@ -28,7 +28,7 @@ with st.form("combined_form"):
         persist_state="session",
     )
     customer_name = st.text_input(
-        "Customer name for the reply (optional)",
+        "Customer name for the response (optional)",
         max_chars=80,
         key="combined_customer",
         persist_state="session",

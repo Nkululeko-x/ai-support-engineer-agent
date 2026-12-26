@@ -57,6 +57,93 @@ class TestDashboard(unittest.TestCase):
         self.app.button(key="clear_history").click().run()
         self.assertEqual(self.metrics()["Tickets analysed"], "0")
 
+    def analyse_sample_log(self):
+        self.open("log_analysis")
+        self.app.file_uploader(key="log_file").upload("sample_logs.txt", SAMPLE).run()
+
+    def test_overview_totals_and_severity_filter(self):
+        self.open("ticket_analysis")
+        self.analyse_ticket("Customer reports intermittent connection")
+        self.analyse_sample_log()
+        self.open("overview")
+        metrics = self.metrics()
+        self.assertEqual(metrics["Tickets analysed"], "1")
+        self.assertEqual(metrics["Logs analysed"], "1")
+        self.assertEqual(metrics["Critical incidents"], "1")
+        self.assertEqual(metrics["Errors detected"], "2")
+
+        self.assertEqual(len(self.app.dataframe[0].value), 2)
+        self.app.pills(key="overview_severities").set_value(["Critical"]).run()
+        self.assertEqual(list(self.app.dataframe[0].value["type"]), ["Log"])
+        self.app.pills(key="overview_severities").set_value([]).run()
+        self.assertFalse(self.app.exception)
+        self.assertFalse(self.app.dataframe)
+
+    def test_knowledge_base_page(self):
+        self.open("knowledge_base")
+        self.assertGreaterEqual(len(self.app.dataframe[0].value), 25)
+        self.app.button(key="kb_search").click().run()
+        self.assertEqual(len(self.app.warning), 1)
+
+        self.app.text_input(key="kb_query").set_value("connection drops")
+        self.app.button(key="kb_search").click().run()
+        self.assertFalse(self.app.exception)
+        self.assertIn("Intermittent internet", self.app.expander[0].label)
+
+    def test_unrelated_search_shows_a_message(self):
+        self.engine.knowledge_base.matches = []
+        self.open("knowledge_base")
+        self.app.text_input(key="kb_query").set_value("pizza recipe")
+        self.app.button(key="kb_search").click().run()
+        self.assertIn("close match", self.app.info[0].value)
+
+    def test_missing_guides_are_reported(self):
+        self.engine.knowledge_base.matches = []
+        self.engine.knowledge_base.section_count = 0
+        self.open("ticket_analysis")
+        self.analyse_ticket("Customer reports intermittent connection")
+        self.assertIn("No troubleshooting guides", self.app.warning[0].value)
+
+        with patch("modules.knowledge_base.read_guides", return_value=[]):
+            self.open("knowledge_base")
+        self.assertIn("No troubleshooting guides", self.app.warning[0].value)
+
+    def test_support_responses_page(self):
+        self.open("support_responses")
+        self.assertEqual(len(self.app.info), 1)
+
+        for text in ("Customer reports slow internet", "Customer wants a refund"):
+            self.app.text_area(key="response_description").set_value(text)
+            self.app.button(key="analyse_response").click().run()
+            self.assertFalse(self.app.exception)
+
+        # The newest draft opens first, and the earlier one can be reopened.
+        self.assertIn("your refund request", self.app.code[0].value)
+        first = self.app.session_state["history"][0]["report_id"]
+        self.app.selectbox(key="response_choice").select(first).run()
+        self.assertIn("the slow connection", self.app.code[0].value)
+
+    def test_incident_reports_page(self):
+        self.open("incident_reports")
+        self.assertEqual(len(self.app.info), 1)
+
+        self.open("ticket_analysis")
+        self.analyse_ticket("Customer reports intermittent connection")
+        self.analyse_sample_log()
+        self.open("combined_analysis")
+        self.app.text_area(key="combined_description").set_value("Connection drops")
+        self.app.file_uploader(key="combined_log_file").upload("a.log", SAMPLE)
+        self.app.button(key="analyse_combined").click().run()
+
+        self.open("incident_reports")
+        for item in self.app.session_state["history"]:
+            self.app.selectbox(key="report_choice").select(item["report_id"]).run()
+            self.assertFalse(self.app.exception)
+            self.assertEqual(self.metrics()["Type"], item["type"])
+
+        self.app.pills(key="report_severities").set_value(["Medium"]).run()
+        self.assertEqual(self.metrics()["Type"], "Ticket")
+
     def test_edited_reply_is_the_text_to_copy(self):
         self.open("ticket_analysis")
         self.analyse_ticket("Customer reports intermittent connection")

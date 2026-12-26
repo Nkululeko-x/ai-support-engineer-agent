@@ -3,7 +3,13 @@ import json
 import pandas as pd
 import streamlit as st
 
-from modules.dashboard import HISTORY_COLUMNS, download_csv
+from modules.dashboard import (
+    HISTORY_COLUMNS,
+    download_csv,
+    filter_history,
+    show_history,
+)
+from modules.knowledge_base import read_guides
 from modules.utils import SEVERITY_ORDER
 
 history = st.session_state.history
@@ -13,24 +19,38 @@ def clear_history():
     st.session_state.history = []
 
 
-def count(kind):
-    return sum(item["type"] == kind for item in history)
+def count(*kinds):
+    return sum(item["type"] in kinds for item in history)
+
+
+def count_errors(item):
+    if item["type"] == "Log":
+        return item["report"]["error_count"]
+    if item["type"] == "Combined":
+        return item["report"]["log_analysis"]["error_count"]
+    return 0
 
 
 st.markdown(
     "Classify support tickets, search troubleshooting guides by meaning, "
-    "analyse technical logs and draft replies for a person to review."
+    "analyse technical logs and draft responses for a person to review."
 )
 
 with st.container(horizontal=True):
-    st.metric("Tickets analysed", count("Ticket"), border=True)
-    st.metric("Logs analysed", count("Log"), border=True)
-    st.metric("Combined reports", count("Combined"), border=True)
+    st.metric("Tickets analysed", count("Ticket", "Combined"), border=True)
+    st.metric("Logs analysed", count("Log", "Combined"), border=True)
     st.metric(
-        "Critical results",
+        "Critical incidents",
         sum(item["severity"] == "Critical" for item in history),
         border=True,
     )
+    st.metric("Errors detected", sum(map(count_errors, history)), border=True)
+    st.metric("Knowledge-base issues", len(read_guides()), border=True)
+
+st.caption(
+    "Totals are for this session. A combined analysis counts as one ticket and one "
+    "log, and analysing the same log again counts its errors again."
+)
 
 if not history:
     st.info(
@@ -65,36 +85,31 @@ st.echarts_chart(
 )
 
 st.subheader("History for this session")
-st.dataframe(
-    pd.DataFrame(history[::-1])[HISTORY_COLUMNS],
-    column_config={
-        "time_utc": "Time (UTC)",
-        "type": "Type",
-        "report_id": "Report",
-        "severity": "Severity",
-        "summary": st.column_config.TextColumn("Summary", width="large"),
-    },
-    hide_index=True,
-    alt="Analyses in this session, newest first",
-)
+items = filter_history("overview_severities")
+
+if items:
+    show_history(items)
+else:
+    st.info("No analyses match the selected severities.")
 
 with st.container(horizontal=True):
     download_csv(
         "Download history (CSV)",
-        history,
+        items,
         HISTORY_COLUMNS,
         "analysis_history.csv",
         "history_csv",
     )
     st.download_button(
-        "Download all reports (JSON)",
+        "Download reports (JSON)",
         data=json.dumps(
-            [item["report"] for item in history], indent=4, ensure_ascii=False
+            [item["report"] for item in items], indent=4, ensure_ascii=False
         ),
         file_name="analysis_reports.json",
         mime="application/json",
         icon=":material/download:",
         on_click="ignore",
+        disabled=not items,
         key="history_json",
     )
     st.button(

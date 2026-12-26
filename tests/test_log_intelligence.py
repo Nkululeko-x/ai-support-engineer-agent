@@ -138,6 +138,16 @@ class TestMalformedLogs(unittest.TestCase):
         self.assertEqual(result["error_count"], 1)
         self.assertEqual(result["unclassified_count"], 4)
 
+    def test_unknown_severity_labels(self):
+        result = LogAnalyser().analyse_logs([
+            "2026-12-26 09:00:00 BANANA Something happened",
+            "2026-12-26 09:00:01 [LEVEL9] Started",
+            "2026-12-26 09:00:02 BANANA Connection refused",
+        ])
+        self.assertEqual(result["unclassified_count"], 2)
+        self.assertEqual(result["error_count"], 1)
+        self.assertEqual(result["entries"][2]["level_source"], "inferred")
+
     def test_very_long_line(self):
         result = LogAnalyser().analyse_logs(["ERROR " + "x1" * 100_000])
         self.assertEqual(result["error_count"], 1)
