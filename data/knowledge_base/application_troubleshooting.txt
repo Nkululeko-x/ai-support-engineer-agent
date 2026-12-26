@@ -12,6 +12,9 @@ Possible causes:
 - Backend service or database unavailable
 - Outdated app version or cached data
 
+Causes to share with the customer:
+- Outdated app version or cached data
+
 Diagnostic checks:
 1. Reproduce the error and record the time, page and error code.
 2. Check application logs and recent deployments.

@@ -106,7 +106,10 @@ if report:
             "and time."
         )
 
-    show_patterns(report["log_analysis"]["patterns"])
+    show_patterns(
+        report["log_analysis"]["patterns"],
+        report["log_analysis"]["unclassified_count"],
+    )
     show_suggestions(report["log_analysis"]["suggestions"])
     show_recommendations(report["troubleshooting_recommendations"])
     show_response(report["suggested_response"], report["report_id"])

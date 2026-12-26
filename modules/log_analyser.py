@@ -35,11 +35,13 @@ TIMESTAMP = re.compile(
 )
 
 # A level in any letter case counts when it is where a level belongs: at the
-# start of the entry, in brackets, or as level=error. Elsewhere it must be in
-# capitals, so that "No errors found" is not read as an error.
+# start of the entry, in brackets, as level=error, or as a label such as
+# "app[1]: error: ...". Elsewhere it must be in capitals, so that "No errors
+# found" is not read as an error.
 LEADING_LEVEL = re.compile(rf"^[\[(<]?(?P<level>{_NAMES})\b[\])>]?[:\s|-]*", re.I)
 TAGGED_LEVEL = re.compile(
-    rf"[\[(<](?P<a>{_NAMES})[\])>][:\s|-]*"
+    rf"[\[(<](?:[\w.-]+:)?(?P<a>{_NAMES})[\])>][:\s|-]*"
+    rf"|(?<=[:\]|] )(?P<c>{_NAMES}):(?!\s*(?:0|none)\s*(?:$|[,;]))\s*"
     rf"|\b(?:level|severity)[=:]\s*\"?(?P<b>{_NAMES})\b\"?[,\s]*",
     re.I,
 )
@@ -56,8 +58,18 @@ INFERRED_LEVELS = (
     (
         "error",
         re.compile(
-            r"\b(fail(ed|ure|s)?|exception|refused|denied|unreachable"
-            r"|timed out|timeout|crash(ed)?|no space left)\b",
+            # \w* also finds names such as ValueError and NullPointerException.
+            r"\b((?<!\bfor )(?<!\bon )\w*errors?(?! (?:logs?|handlers?|handling|reporting)\b)"
+            r"|\w*exceptions?|fail(ed|ure|ures|s)?|refused|denied"
+            r"|unreachable|unavailable|rejected|aborted|timed out|timeout"
+            r"|crash(ed)?|no space left|no response|not responding|could not"
+            r"|unable to)\b"
+            # "Interface ge-0/0/1 is down", but not "Service shutting down".
+            r"|\b(interface|link|port|tunnel|host|node|server|service|site|gateway"
+            r"|router|switch|database|network|connection|peer|neighbou?r"
+            r"|\w*ethernet[\d/.:]*)\b"
+            r"(.{0,60}\b(is|are|went|state to|state|status)[:=]?( now)?| \S*\d\S*)? down\b"
+            r"|\bHTTP/\d(\.\d)?\"? 5\d\d\b",
             re.I,
         ),
     ),
@@ -71,9 +83,16 @@ INFERRED_LEVELS = (
     ),
 )
 
+# Wording that says there was no problem. The lookarounds keep real failures such
+# as "Bind to 0.0.0.0 failed" and "no response timeout".
+_PROBLEM = r"(errors?|failures?|failed|exceptions?|timeouts?|outages?|packet loss)\b"
 NEGATED = re.compile(
-    r"\b(no|without|zero|0) (\w+ )?"
-    r"(errors?|failures?|failed|exceptions?|timeouts?|outages?|packet loss)\b",
+    r"(?<![\w.])(no|without|zero|0) (?!(?:response|reply|answer)\b)"
+    rf"((\w+ )?{_PROBLEM}|(\w+ ){{2}}(errors?|exceptions?)\b)"
+    rf"( (or|and|nor) (\w+ )?{_PROBLEM})*"
+    r"|\berrors?( count| rate)?\s*[:=]\s*(none\b|0\b(?!\.\d*[1-9]))"
+    r"|\berror[- ]free\b"
+    r"|\berrors? (is |was |were |has been |have been )?(cleared|resolved|fixed)\b",
     re.I,
 )
 
@@ -93,7 +112,7 @@ def _find_level(text):
 
     match = TAGGED_LEVEL.search(text)
     if match:
-        name = match["a"] or match["b"]
+        name = match["a"] or match["b"] or match["c"]
     else:
         match = CAPITAL_LEVEL.search(text)
         name = match["level"] if match else None
@@ -106,8 +125,9 @@ def _find_level(text):
 
 
 def _infer_level(message):
-    if NEGATED.search(message):
-        return "unclassified"
+    # Only the harmless wording is ignored, so "Backup failed, no errors logged"
+    # is still an error.
+    message = NEGATED.sub(" ", message)
 
     for level, pattern in INFERRED_LEVELS:
         if pattern.search(message):
@@ -242,6 +262,12 @@ class LogAnalyser:
                     f"The most serious level found is {level} ({count} {noun})."
                 )
                 break
+        else:
+            if by_level["unclassified"]:
+                severity_reason = (
+                    "No warnings, errors or critical events were recognised, but "
+                    "some entries have no recognisable level. Check them by hand."
+                )
 
         return {
             "report_id": make_report_id("LOG"),

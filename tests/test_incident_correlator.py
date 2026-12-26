@@ -131,6 +131,48 @@ class TestIncidentCorrelator(unittest.TestCase):
         self.assertIn("may be unrelated", report["severity_reason"])
         self.assertEqual(report["suggested_response"]["priority"], "Low")
 
+    def themes(self, description, line):
+        patterns = LogAnalyser().analyse_logs([line])["patterns"]
+        self.assertTrue(patterns, line)
+        return [item["theme"] for item in find_connections(description, patterns)]
+
+    def test_parts_of_words_do_not_connect(self):
+        for description, line in (
+            ("Update the shipping address for my village", "WARNING High latency"),
+            ("My design includes a flag", "ERROR Login failed"),
+            ("I lost my discarded phone", "ERROR Payment transaction failed"),
+            ("My SIM card is lost", "ERROR Payment transaction failed"),
+            ("My SIM-card is lost", "ERROR Payment transaction failed"),
+            ("I cannot log in", "ERROR Certificate signed by unknown authority"),
+        ):
+            with self.subTest(description=description):
+                self.assertEqual(self.themes(description, line), [])
+
+    def test_unrelated_log_does_not_reach_the_customer(self):
+        report = analyse(
+            "I lost my discarded phone", ["ERROR Payment transaction failed"]
+        )
+        self.assertNotIn("system logs", report["suggested_response"]["body"])
+        self.assertEqual(report["suggested_response"]["priority"], "Low")
+
+    def test_word_forms_still_connect(self):
+        for description, line, theme in (
+            ("Connections drop", "ERROR Routers unreachable", "Internet or WAN connection"),
+            ("Games are laggy", "WARNING Network congested", "Slow network or packet loss"),
+            ("Logging in fails", "ERROR auth_service rejected user", "Sign-in"),
+            ("Signing in fails", "ERROR Authentication failed", "Sign-in"),
+            ("The apps crash", "ERROR NullPointerException", "Portal or application"),
+            ("My cards were charged twice", "ERROR PaymentGateway failed", "Payment"),
+            ("Service was deactivated", "ERROR Provisioning failed", "Activation"),
+            ("My internet is down", "ERROR Site 12 is down", "Network outage"),
+            ("We have an outage", "ERROR Core links are down", "Network outage"),
+            ("I cannot log in", "ERROR AuthService failed", "Sign-in"),
+            ("The VPN fails", "ERROR tunnel0 failed", "VPN"),
+            ("My internet is down", "ERROR router01 failed", "Internet or WAN connection"),
+        ):
+            with self.subTest(description=description):
+                self.assertIn(theme, self.themes(description, line))
+
     def test_warning_is_only_a_possible_connection(self):
         patterns = LogAnalyser().analyse_logs(["WARNING High latency"])["patterns"]
         connections = find_connections("Internet is slow", patterns)

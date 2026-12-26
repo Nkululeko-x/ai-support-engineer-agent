@@ -274,11 +274,18 @@ def show_log_counts(report):
     st.caption(" ".join(notes))
 
 
-def show_patterns(patterns):
+def show_patterns(patterns, unclassified_count=0):
     st.subheader("Recurring events and failure patterns")
 
     if not patterns:
-        st.success("No warnings, errors or critical events were found.")
+        if unclassified_count:
+            st.warning(
+                "No warnings, errors or critical events were recognised. Entries "
+                f"without a recognisable level: {unclassified_count}. Check them "
+                "by hand before treating this log as healthy."
+            )
+        else:
+            st.success("No warnings, errors or critical events were found.")
         return
 
     st.dataframe(
@@ -301,7 +308,7 @@ def show_suggestions(suggestions):
     st.subheader("Suggested fixes for the detected events")
 
     if not suggestions:
-        st.info("There are no events that need a fix.")
+        st.info("There are no recognised events to suggest a fix for.")
         return
 
     for item in suggestions:

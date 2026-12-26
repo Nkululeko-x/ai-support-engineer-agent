@@ -13,6 +13,11 @@ Possible causes:
 - Suboptimal routing
 - Overloaded router CPU
 
+Causes to share with the customer:
+- Faulty network cable
+- Wireless interference
+- Downloads or streaming on other devices
+
 Diagnostic checks:
 1. Run ping and traceroute tests to find the hop where loss or latency starts.
 2. Compare results at busy and quiet times to identify congestion.
@@ -45,6 +50,10 @@ Possible causes:
 - Incorrect DNS settings on the router or device
 - Stale DNS cache
 - Firewall blocking port 53
+
+Causes to share with the customer:
+- Incorrect network settings on the router or device
+- Outdated website address information stored on the device
 
 Diagnostic checks:
 1. Compare nslookup results from the configured DNS server and a second resolver.
@@ -111,6 +120,10 @@ Possible causes:
 - Expired credentials or certificate
 - Blocked VPN ports
 - Mismatched tunnel settings
+- Unstable internet connection
+
+Causes to share with the customer:
+- Expired VPN password
 - Unstable internet connection
 
 Diagnostic checks:

@@ -1,4 +1,6 @@
 [server]
+# Only this computer can open the dashboard, because it has no sign-in
+address = "localhost"
 # Matches MAX_LOG_SIZE_MB in modules/validation.py
 maxUploadSize = 5
 

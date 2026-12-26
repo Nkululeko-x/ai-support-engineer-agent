@@ -39,6 +39,50 @@ class TestLevelDetection(unittest.TestCase):
         self.assert_level("Hello there", "unclassified", "none")
         self.assert_level("Backup finished with 0 errors", "unclassified", "none")
 
+    def test_labelled_levels_after_a_prefix(self):
+        self.assert_level("2026-12-26 09:00:00 app[1]: error: write rejected", "error")
+        self.assert_level("[core:error] [pid 12] request aborted", "error")
+        self.assert_level("host kernel: warning: disk is busy", "warning")
+
+    def test_errors_without_a_level_are_found(self):
+        for line in (
+            "Database error occurred",
+            "ValueError: bad input",
+            "java.lang.NullPointerException: null",
+            "2026-12-26 09:00:00 Interface ge-0/0/1 is down",
+            "Link eth0 down",
+            "GigabitEthernet0/1 down",
+            "BGP neighbor 10.0.0.1 Down",
+            "Primary database is now down",
+            "Interface Gi0/1, changed state to down",
+            'GET /api/pay HTTP/1.1" 500 12',
+            "Bind to 0.0.0.0 failed",
+            "Health check no response timeout",
+            "Backup failed, no errors logged",
+        ):
+            with self.subTest(line=line):
+                self.assert_level(line, "error", "inferred")
+
+    def test_harmless_wording_is_not_an_error(self):
+        for line in (
+            "No errors found",
+            "Import finished, errors: 0",
+            "The run was error-free",
+            "Previous errors were cleared",
+            "Service shutting down for maintenance",
+            "Download complete",
+            "Rolling error log rotated",
+            "No errors or failures found",
+            "No database connection errors found",
+            "Checked for errors",
+            "Registered global error handlers",
+            "Scan complete: error: 0",
+            "Interface ge-0/0/1 is up",
+            'GET /api/pay HTTP/1.1" 200 500',
+        ):
+            with self.subTest(line=line):
+                self.assert_level(line, "unclassified", "none")
+
     def test_message_and_timestamp_are_extracted(self):
         entry = parse_line("2026-12-26 09:00:00 ERROR Router failed", 7)
         self.assertEqual(entry["timestamp"], "2026-12-26 09:00:00")
@@ -129,6 +173,14 @@ class TestFilterAndSuggestions(unittest.TestCase):
 
 
 class TestMalformedLogs(unittest.TestCase):
+
+    def test_unrecognised_entries_are_not_called_healthy(self):
+        result = LogAnalyser().analyse_logs(["INFO Started", "Something odd"])
+        self.assertEqual(result["severity"], "Low")
+        self.assertIn("Check them by hand", result["severity_reason"])
+
+        healthy = LogAnalyser().analyse_logs(["INFO Started"])
+        self.assertIn("were found", healthy["severity_reason"])
 
     def test_blank_and_odd_lines(self):
         result = LogAnalyser().analyse_logs(

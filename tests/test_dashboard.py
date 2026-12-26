@@ -1,3 +1,4 @@
+import tomllib
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -191,6 +192,25 @@ class TestDashboard(unittest.TestCase):
 
         # Filtering must not analyse or record the same file again.
         self.assertEqual(len(self.app.session_state["history"]), 1)
+
+    def test_unrecognised_log_is_not_shown_as_healthy(self):
+        for name, data, healthy in (
+            ("odd.log", b"Something odd happened\n", False),
+            ("good.log", b"INFO Started\n", True),
+        ):
+            with self.subTest(name):
+                self.open("overview")
+                self.open("log_analysis")
+                self.app.file_uploader(key="log_file").upload(name, data).run()
+                self.assertFalse(self.app.exception)
+                self.assertEqual(bool(self.app.success), healthy)
+                self.assertEqual(bool(self.app.warning), not healthy)
+
+    def test_only_this_computer_can_open_the_dashboard(self):
+        config = tomllib.loads(
+            (ROOT / ".streamlit" / "config.toml").read_text(encoding="utf-8")
+        )
+        self.assertEqual(config["server"]["address"], "localhost")
 
     def test_bad_log_files(self):
         for name, data in (("empty.txt", b"\n\n"), ("binary.log", b"\x00\x01")):

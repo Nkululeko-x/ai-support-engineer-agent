@@ -16,6 +16,10 @@ Possible causes:
 - Unstable fibre signal
 - ONT fault
 
+Causes to share with the customer:
+- Loose fibre cable
+- Router instability
+
 Diagnostic checks:
 1. Review internal monitoring.
 

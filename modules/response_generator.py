@@ -108,15 +108,23 @@ def _join(items):
 
 
 def _describe_findings(document, related_log_events):
-    """Explain what is known so far without presenting a cause as confirmed."""
+    """Explain what is known so far without presenting a cause as confirmed.
 
-    causes = section_lines(document, "Possible causes")[:MAX_CAUSES]
+    "Possible causes" in a guide is written for engineers and can name internal
+    systems, so only "Causes to share with the customer" is used here.
+    """
+
+    causes = section_lines(document, "Causes to share with the customer")
+    causes = [_lower_first(cause) for cause in causes[:MAX_CAUSES]]
 
     if causes:
+        noun = "this possible cause" if len(causes) == 1 else "these possible causes"
         findings = (
             "Our first review, based on the details in your report, points to "
-            f"these possible causes: {_join([_lower_first(c) for c in causes])}."
+            f"{noun}: {_join(causes)}."
         )
+    elif document:
+        findings = "We are looking into what you reported."
     else:
         findings = (
             "We do not have enough information yet to identify a likely cause."
@@ -128,7 +136,7 @@ def _describe_findings(document, related_log_events):
             "need to be checked."
         )
 
-    if causes:
+    if document:
         findings += " We have not confirmed the cause yet."
 
     return findings
@@ -152,7 +160,7 @@ def generate_response(
         priority = "Low"
 
     # Only the best match is used: steps for a different problem would confuse
-    # the customer. Internal checks are never copied into the response.
+    # the customer. Internal checks and causes are never copied into the response.
     best = recommendations[0] if recommendations else None
     document = best["document"] if best else ""
     steps = section_lines(document, "Customer steps")[:MAX_STEPS]

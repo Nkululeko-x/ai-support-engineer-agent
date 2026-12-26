@@ -13,6 +13,11 @@ Possible causes:
 - Discount or credit not applied
 - Once-off fee not explained to the customer
 
+Causes to share with the customer:
+- Package change part-way through the month
+- Duplicate payment or duplicate invoice
+- Discount or credit not applied
+
 Diagnostic checks:
 1. Compare the invoice with the active package and recent account changes.
 2. Look for pro-rata, installation or once-off charges.
@@ -44,6 +49,11 @@ Possible causes:
 - Wrong payment reference
 - Payment gateway error
 
+Causes to share with the customer:
+- Payment declined by the bank
+- Bank processing delay
+- Wrong payment reference
+
 Diagnostic checks:
 1. Look up the transaction in the payment gateway and note its status.
 2. Check for unallocated payments that match the amount and date.
@@ -71,6 +81,10 @@ Possible causes:
 - Service cancelled after the billing date
 - Overpayment or duplicate payment
 - Service credit owed after an outage
+
+Causes to share with the customer:
+- Service cancelled after the billing date
+- Overpayment or duplicate payment
 
 Diagnostic checks:
 1. Confirm the reason for the refund and the amount.

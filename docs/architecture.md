@@ -31,8 +31,10 @@ The dashboard pages collect input and show results. All analysis happens in `mod
 
 - **Embed symptoms, not whole sections.** Tickets describe symptoms. Checks and causes contain words shared by many guides, which makes different sections look alike.
 - **Read the level from its position.** Searching for the word "error" anywhere in a line would count `INFO No errors found` as an error.
-- **Keep internal checks out of replies.** Guides separate "Diagnostic checks" and "Troubleshooting steps" for engineers from "Customer steps". A draft uses only the possible causes and the customer steps.
+- **Keep internal checks out of replies.** Guides separate "Diagnostic checks" and "Troubleshooting steps" for engineers from "Customer steps". "Possible causes" is also for engineers, because it can name internal systems. A draft uses only "Causes to share with the customer" and the customer steps. A test checks the drafts for every guide.
 - **Do not let unrelated logs change the reply.** A critical log event raises the severity of the report. It changes the tone of the customer reply only if it is likely to be connected to the ticket.
+- **Match whole words when linking tickets and logs.** Matching parts of words linked "shipping" to ping and "discarded" to card payments.
+- **Accept connections only from this computer.** The dashboard has no sign-in, so `.streamlit/config.toml` sets the address to `localhost`.
 - **Never claim that a fault is resolved.** Drafts call causes possible and say that the cause is not confirmed. A test checks every guide at every priority for words such as "fixed" and "restored".
 - **Ignore filler words in search.** Tickets and guide titles often start with "Customer has". Left in, those words made "Customer has intermittent internet connection" match the "no internet" guide.
 - **Use templates instead of a generative model.** The app runs offline after setup, costs nothing per ticket and gives the same result each time. The trade-off is less natural wording.
@@ -66,6 +68,9 @@ Symptoms:
 Possible causes:
 - A likely cause
 
+Causes to share with the customer:
+- A cause in plain words that names no internal systems
+
 Diagnostic checks:
 1. An internal check that helps find the cause
 
@@ -79,4 +84,4 @@ Escalation:
 When to escalate, and to which team
 ```
 
-"Customer steps" is optional. Restart the dashboard to load the change.
+"Causes to share with the customer" and "Customer steps" are optional. Without the first, a draft says that the cause is not confirmed and names none. Restart the dashboard to load the change.

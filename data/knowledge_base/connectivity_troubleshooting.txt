@@ -15,6 +15,11 @@ Possible causes:
 - Network provisioning issue
 - Authentication failure
 
+Causes to share with the customer:
+- Loose or disconnected cable
+- Fibre box (ONT) or router without power
+- Interruption on the fibre line
+
 Diagnostic checks:
 1. Confirm whether the ONT device has power.
 2. Check the ONT indicator lights.
@@ -54,6 +59,11 @@ Possible causes:
 - Network congestion
 - Wireless interference
 
+Causes to share with the customer:
+- Loose or damaged fibre cable
+- Router instability
+- Wireless interference
+
 Diagnostic checks:
 1. Establish how frequently the connection drops.
 2. Check ONT signal indicators.
@@ -84,6 +94,11 @@ Symptoms:
 
 Possible causes:
 - Network congestion
+- Wireless interference
+- Router performance limitations
+- Device-related problems
+
+Causes to share with the customer:
 - Wireless interference
 - Router performance limitations
 - Device-related problems

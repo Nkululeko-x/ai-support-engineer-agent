@@ -38,65 +38,74 @@ ESCALATION_ADVICE = {
     "Low": "Escalation is not needed at this stage.",
 }
 
-# Each theme pairs words customers use with words that appear in logs.
+# Each theme pairs words customers use with words that appear in logs. Only whole
+# words match, so the endings that count are written out.
 THEMES = (
     (
         "Internet or WAN connection",
-        r"no internet|internet|offline|connection|connectivity|disconnect\w*",
-        r"router|\bwan\b|\blink\b|gateway|connection (?:failed|lost|dropped)"
-        r"|\bisp\b|fibre|fiber|\bont\b",
+        r"internet|offline|connections?|connectivity|disconnect\w*",
+        r"routers?|wan|links?|gateways?|connection (?:failed|lost|dropped)"
+        r"|isp|fibre|fiber|ont",
     ),
     (
         "Network outage",
-        r"outage|no internet|no service|service (?:is )?down|offline"
+        r"outages?|no internet|no service|(?:service|internet) (?:is )?down|offline"
         r"|multiple customers",
-        r"outage|unreachable|(?:network|link|site).*\bdown\b",
+        r"outages?|unreachable|(?:networks?|links?|sites?|interfaces?)\d*\b.*\bdown",
     ),
     (
         "Slow network or packet loss",
-        r"slow|lag|latency|buffer\w*|intermittent|packet loss|unstable|ping",
-        r"latency|packet loss|congestion|jitter|degraded",
+        r"slow\w*|lag|lags|laggy|lagging|latency|buffer\w*|intermittent\w*"
+        r"|packet loss|unstable|pings?",
+        r"latency|packet loss|congest\w*|jitter|degraded",
     ),
     (
         "Name resolution",
-        r"\bdns\b|websites?|web pages?",
-        r"\bdns\b|name resolution|nxdomain|could not resolve",
+        r"dns|websites?|web pages?",
+        r"dns|name resolution|nxdomain|could not resolve",
     ),
     (
         "Sign-in",
-        r"log ?in|sign ?in|password|locked out|credentials",
-        r"auth\w*|login|credential\w*|password|radius|ldap|\b401\b|\b403\b",
+        r"log(?:ging)? ?ins?|sign(?:ing)? ?ins?|passwords?|locked out|credentials?",
+        r"auth(?:n|z|d|service|server|provider)?|oauth|authenticat\w*|(?:un)?authori[sz]\w*|logins?|credentials?"
+        r"|passwords?|radius|ldap|401(?!\d)|403(?!\d)",
     ),
     (
         "VPN",
-        r"\bvpn\b",
-        r"\bvpn\b|tunnel|ipsec",
+        r"vpns?",
+        r"vpns?|tunnels?|ipsec",
     ),
     (
         "Portal or application",
-        r"portal|\bapp\b|application|website|error message|crash\w*",
-        r"database|exception|\b50[0-4]\b|crash\w*|connection pool|application",
+        r"portals?|apps?|applications?|websites?|error messages?|crash\w*",
+        r"database\w*|\w*exceptions?|50[0-4](?!\d)|crash\w*|connection pool"
+        r"|applications?",
     ),
     (
         "Certificate",
-        r"certificate|not private|not secure",
-        r"certificate|\bssl\b|\btls\b",
+        r"certificates?|not private|not secure",
+        r"certificates?|ssl\w*|tls\w*",
     ),
     (
         "Payment",
-        r"payment|paid|charged|card",
-        r"payment|transaction|gateway declined",
+        r"payments?|paid|charged|(?<!sim[ -])cards?",
+        r"payment\w*|transactions?|gateway declined",
     ),
     (
         "Activation",
-        r"activat\w*|provision\w*|new installation",
-        r"provision\w*|activat\w*",
+        r"(?:de|re)?activat\w*|provision\w*|new installation",
+        r"(?:de|re)?activat\w*|(?:de)?provision\w*",
     ),
 )
 
+
+def _whole_words(pattern):
+    # Unlike \b, this allows names such as "auth_service" and "router01".
+    return re.compile(rf"(?<![^\W_])(?:{pattern})(?![^\W\d_])", re.I)
+
+
 COMPILED_THEMES = [
-    (name, re.compile(ticket, re.I), re.compile(log, re.I))
-    for name, ticket, log in THEMES
+    (name, _whole_words(ticket), _whole_words(log)) for name, ticket, log in THEMES
 ]
 
 

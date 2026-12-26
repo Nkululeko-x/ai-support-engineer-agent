@@ -44,6 +44,10 @@ Possible causes:
 - Speed profile not updated on the network
 - Router session not renewed
 
+Causes to share with the customer:
+- Change scheduled for the next billing cycle
+- Router not restarted since the change
+
 Diagnostic checks:
 1. Confirm the effective date of the change.
 2. Compare the billing package with the network speed profile.

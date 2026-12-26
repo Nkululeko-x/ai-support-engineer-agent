@@ -13,6 +13,11 @@ Possible causes:
 - Unverified email address
 - Portal authentication service fault
 
+Causes to share with the customer:
+- Wrong or forgotten password
+- Locked account
+- Unverified email address
+
 Diagnostic checks:
 1. Confirm the username and that the account is active.
 2. Check for a lockout and recent failed login attempts.
@@ -43,6 +48,10 @@ Possible causes:
 - Email in the spam folder
 - Old email address or phone number on the account
 - Mail delivery delay or blocked sender
+
+Causes to share with the customer:
+- Email in the spam folder
+- Old email address or phone number on the account
 
 Diagnostic checks:
 1. Confirm the registered email address and phone number.

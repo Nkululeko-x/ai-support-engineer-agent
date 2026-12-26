@@ -49,7 +49,7 @@ flowchart LR
 
 ChromaDB returns distances, and the app shows `1 - distance` as a similarity score. The score ranks the guides. It is not a confidence percentage. A result needs a score of at least 0.35, and at least 60% of the best result's score. To use another threshold, set the `KB_MIN_SIMILARITY` environment variable before you start the app.
 
-**Everything else uses rules.** Ticket classification, log severity, suggested fixes and links between tickets and logs come from keywords and patterns. Responses are templates filled with the possible causes and customer steps of the best guide. Rules are easy to test and explain, and they can't invent a troubleshooting step. No text is sent to an online AI service.
+**Everything else uses rules.** Ticket classification, log severity, suggested fixes and links between tickets and logs come from keywords and patterns. Responses are templates filled with the customer steps of the best guide and the causes it marks as safe to share. Rules are easy to test and explain, and they can't invent a troubleshooting step. No text is sent to an online AI service.
 
 ### Search quality
 
@@ -100,7 +100,7 @@ To try it, open **Combined analysis**, enter "Customer reports intermittent inte
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-The 116 tests cover the analysis modules and every dashboard page. They include empty tickets and logs, unknown severity labels, malformed entries, very long tickets, invalid uploads, unrelated searches and missing guides. The search quality tests are skipped if the language model has not been downloaded yet.
+The 133 tests cover the analysis modules and every dashboard page. They include empty tickets and logs, unknown severity labels, malformed entries, very long tickets, invalid uploads, unrelated searches and missing guides. The search quality tests are skipped if the language model has not been downloaded yet.
 
 ## Screenshots
 
@@ -120,10 +120,10 @@ The 116 tests cover the analysis modules and every dashboard page. They include 
 
 - Classification depends on English keywords. It does not understand negation, so "this is not a major outage" is rated Critical.
 - Links between a ticket and a log are based on shared topics. They are possible relationships, not proof of the root cause, and timestamps are not compared.
-- A log entry without a level gets one from its wording, which can be wrong. The dashboard marks these entries as "inferred".
+- A log entry without a level gets one from its wording, which can be wrong. The dashboard marks these entries as "inferred", and warns you when it finds no problems but some entries have no recognisable level.
 - Log files can be up to 5 MB and 50,000 lines.
 - History is lost when the browser tab is closed or reloaded.
-- There is no sign-in or access control, so run the app only on your own computer.
+- There is no sign-in or access control, so the dashboard accepts connections only from your own computer. Don't change `address` in `.streamlit/config.toml` without adding access control.
 
 ## Future improvements
 

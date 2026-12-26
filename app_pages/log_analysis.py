@@ -51,7 +51,7 @@ if result:
     st.subheader("Results")
     st.caption(f"File: {result['file_name']}")
     show_log_counts(report)
-    show_patterns(report["patterns"])
+    show_patterns(report["patterns"], report["unclassified_count"])
     show_suggestions(report["suggestions"])
     entries = show_entries(report, "log")
 

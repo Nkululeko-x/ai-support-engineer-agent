@@ -13,6 +13,11 @@ Possible causes:
 - Crowded 2.4 GHz channel
 - Outdated router firmware
 
+Causes to share with the customer:
+- Distance, walls or metal objects between router and device
+- Interference from neighbouring networks
+- Outdated router firmware
+
 Diagnostic checks:
 1. Compare wired and wireless performance to confirm a Wi-Fi problem.
 2. Check signal strength near the router and in the affected room.
@@ -44,6 +49,11 @@ Possible causes:
 - Overheating
 - Firmware fault
 - Failing hardware
+
+Causes to share with the customer:
+- Faulty power supply
+- Overheating
+- Router firmware fault
 
 Diagnostic checks:
 1. Review router uptime and the reboot reason in the system log.
@@ -77,6 +87,9 @@ Possible causes:
 - Dirty or loose optical connector
 - Fault at the splitter or line card
 - Failed ONT
+
+Causes to share with the customer:
+- Loose, broken or bent fibre cable
 
 Diagnostic checks:
 1. Read the ONT optical receive power and compare it with the accepted range.
