@@ -42,6 +42,14 @@ class TestRecommendationEngine(unittest.TestCase):
         result = RecommendationEngine(FakeKnowledgeBase([])).analyse_ticket({})
         self.assertEqual(result["classification"]["category"], "Other")
 
+    def test_denied_outage_is_not_searched_for(self):
+        knowledge_base = FakeKnowledgeBase()
+        RecommendationEngine(knowledge_base).analyse_ticket(
+            {"description": "There is no outage, just slow internet"}
+        )
+        self.assertNotIn("outage", knowledge_base.queries[0])
+        self.assertIn("slow internet", knowledge_base.queries[0])
+
 
 if __name__ == "__main__":
     unittest.main()

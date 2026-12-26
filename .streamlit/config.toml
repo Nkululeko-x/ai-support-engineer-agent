@@ -4,5 +4,9 @@ address = "localhost"
 # Matches MAX_LOG_SIZE_MB in modules/validation.py
 maxUploadSize = 5
 
+[client]
+# Hides the "Deploy" button
+toolbarMode = "viewer"
+
 [browser]
 gatherUsageStats = false

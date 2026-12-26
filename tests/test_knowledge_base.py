@@ -6,12 +6,15 @@ from unittest.mock import patch
 from modules.knowledge_base import (
     DEFAULT_MIN_SIMILARITY,
     PROJECT_ROOT,
+    QUERY_WORDS,
     KnowledgeBase,
+    KnowledgeBaseError,
     configured_threshold,
     parse_guide,
     read_guides,
     remove_filler,
     section_lines,
+    split_query,
 )
 from tests.fakes import GUIDE, FakeModel
 
@@ -67,6 +70,16 @@ class TestGuides(unittest.TestCase):
 
         self.assertEqual(len(titles), len(set(titles)))
         self.assertGreaterEqual(len(titles), 25)
+
+
+    def test_long_queries_are_split_without_losing_words(self):
+        self.assertEqual(split_query("short query"), ["short query"])
+
+        for count in (QUERY_WORDS + 1, 500):
+            words = [f"w{number}" for number in range(count)]
+            parts = [part.split() for part in split_query(" ".join(words))]
+            self.assertLessEqual(max(map(len, parts)), QUERY_WORDS)
+            self.assertEqual({word for part in parts for word in part}, set(words))
 
 
 class TestIndex(unittest.TestCase):
@@ -133,6 +146,35 @@ class TestIndex(unittest.TestCase):
         self.knowledge_base.load_documents()
         self.knowledge_base.load_documents()
         self.assertEqual(self.model.encoded, 2)
+
+    def test_problem_at_the_end_of_a_long_ticket_is_found(self):
+        self.knowledge_base.load_documents()
+        query = "hello " * 400 + "no space left on device " * 10
+        results = self.knowledge_base.search(query)
+        self.assertEqual([item["title"] for item in results], ["Disk full"])
+
+    def test_renamed_guide_is_updated(self):
+        self.knowledge_base.load_documents()
+        (self.guides / "guide.txt").write_text(
+            GUIDE.replace("TEST GUIDE", "RENAMED GUIDE"), encoding="utf-8"
+        )
+        self.knowledge_base.load_documents()
+        result = self.knowledge_base.search("no space left on device")[0]
+        self.assertEqual(result["guide"], "Renamed guide")
+
+    def test_identical_guides_are_indexed_once(self):
+        (self.guides / "second.txt").write_text(GUIDE, encoding="utf-8")
+        self.assertEqual(self.knowledge_base.load_documents(), 2)
+        self.assertEqual(len(read_guides(self.guides)), 2)
+
+    def test_byte_order_mark_is_ignored(self):
+        (self.guides / "guide.txt").write_text(GUIDE, encoding="utf-8-sig")
+        self.assertEqual(read_guides(self.guides)[0]["guide"], "Test guide")
+
+    def test_guide_with_another_encoding_is_named(self):
+        (self.guides / "old.txt").write_bytes("Issue: Caf\u00e9".encode("cp1252"))
+        with self.assertRaisesRegex(KnowledgeBaseError, "old.txt"):
+            self.knowledge_base.load_documents()
 
     def test_removed_guides_leave_the_index(self):
         self.knowledge_base.load_documents()

@@ -1,11 +1,10 @@
-import json
-
 import streamlit as st
 
 from modules.dashboard import (
     HISTORY_COLUMNS,
     download_csv,
     download_json,
+    download_reports,
     filter_history,
     show_history,
 )
@@ -33,16 +32,8 @@ with st.container(horizontal=True):
         "incident_reports.csv",
         "reports_csv",
     )
-    st.download_button(
-        "Download these reports (JSON)",
-        data=json.dumps(
-            [item["report"] for item in items], indent=4, ensure_ascii=False
-        ),
-        file_name="incident_reports.json",
-        mime="application/json",
-        icon=":material/download:",
-        on_click="ignore",
-        key="reports_json",
+    download_reports(
+        "Download these reports (JSON)", items, "incident_reports.json", "reports_json"
     )
 
 by_id = {item["report_id"]: item for item in items}
@@ -71,6 +62,9 @@ else:
             st.text(f"\u2022 {finding}")
         st.markdown(f"**Recommended action:** {report['recommended_action']}")
     st.markdown(f"**Escalation:** {report['escalation_guidance']}")
+
+if "note" in report:
+    st.caption(report["note"])
 
 download_json("Download this report (JSON)", report, "report_json")
 

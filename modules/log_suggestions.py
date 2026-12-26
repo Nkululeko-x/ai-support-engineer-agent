@@ -2,13 +2,16 @@
 
 import re
 
+from modules.utils import SIGN_IN
+
 # Each rule has a problem area, a failure type, a pattern and actions.
 # Order matters: an event takes the first rule that matches it.
 RULES = (
     (
         "Network outage",
         "Network",
-        r"outage|(network|link|interface|site).*\bdown\b",
+        # Bounded, because an unlimited gap is slow on very long lines.
+        r"outage|(network|link|interface|site).{0,200}\bdown\b",
         [
             "Confirm which sites and customers are affected.",
             "Check network monitoring, power and recent network changes.",
@@ -37,7 +40,8 @@ RULES = (
     (
         "Authentication",
         "Authentication",
-        r"auth|login|log-in|credential|password|radius|ldap|unauthori[sz]ed"
+        # Not "authority", which belongs to certificates.
+        rf"auth(?!or(?!i[sz]))|\b{SIGN_IN}\b|login|credential|password|radius|ldap"
         r"|access denied|\b401\b|\b403\b",
         [
             "Check whether one account or many accounts are affected.",
@@ -57,7 +61,7 @@ RULES = (
     (
         "Storage",
         "Infrastructure",
-        r"disk|no space left|storage|volume.*full",
+        r"disk|no space left|storage|volume.{0,200}full",
         [
             "Find the full volume and its largest folders.",
             "Rotate or archive old logs, then add a disk usage alert.",

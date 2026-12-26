@@ -20,6 +20,10 @@ HISTORY_COLUMNS = ["time_utc", "type", "report_id", "severity", "summary"]
 ENTRY_COLUMNS = ["line_number", "timestamp", "level", "level_source", "message"]
 PROBLEM_LEVELS = ("critical", "error", "warning")
 
+# Longer logs are kept in the history without their entries, to save memory.
+MAX_HISTORY_ENTRIES = 1000
+ENTRY_KEYS = ("entries", "critical_logs", "error_logs", "warning_logs")
+
 
 @st.cache_resource(show_spinner="Loading the knowledge base. The first load is slow.")
 def load_engine():
@@ -31,17 +35,43 @@ def load_engine():
     return engine
 
 
+def load_guides():
+    """Return all guide sections, or explain the problem and return None."""
+
+    from modules.knowledge_base import KnowledgeBaseError, read_guides
+
+    try:
+        return read_guides()
+    except KnowledgeBaseError as error:
+        st.error(str(error), title="The guides could not be read")
+    except OSError:
+        logging.exception("Could not read the guides")
+        st.error(
+            "Check that the files in data/knowledge_base can be opened. The "
+            "terminal has the details.",
+            title="The guides could not be read",
+        )
+
+    return None
+
+
 def get_engine():
     """Return the recommendation engine, or explain the problem and stop."""
 
+    from modules.knowledge_base import KnowledgeBaseError
+
     try:
         engine = load_engine()
+    except KnowledgeBaseError as error:
+        st.error(str(error), title="The knowledge base could not be loaded")
+        st.stop()
     except Exception:
         logging.exception("Could not load the knowledge base")
         st.error(
-            "The first run needs an internet connection to download the "
-            "language model. Check the terminal for the full error, then reload "
-            "this page.",
+            "If this is the first run, check your internet connection, because "
+            "the language model has to be downloaded once. Otherwise, close the "
+            "dashboard, delete the folder data/chroma_db and start again. The "
+            "folder is rebuilt from the guides. The terminal has the full error.",
             title="The knowledge base could not be loaded",
         )
         st.stop()
@@ -145,6 +175,29 @@ def show_history(items):
     )
 
 
+def for_history(report):
+    """Leave out the entries of a long log, which can take a lot of memory."""
+
+    if len(report.get("entries", ())) <= MAX_HISTORY_ENTRIES:
+        return report
+
+    return {
+        **{key: value for key, value in report.items() if key not in ENTRY_KEYS},
+        "note": (
+            f"Entries are left out because the log has more than "
+            f"{MAX_HISTORY_ENTRIES:,}. Analyse the file again to download them."
+        ),
+    }
+
+
+def clear_history():
+    """Remove the history and the results that are still shown on the pages."""
+
+    st.session_state.history = []
+    for key in ("ticket_result", "log_result", "combined_result"):
+        st.session_state[key] = None
+
+
 def add_history(kind, report, severity, summary):
     st.session_state.history.append({
         "time_utc": utc_now().strftime("%Y-%m-%d %H:%M:%S"),
@@ -152,11 +205,11 @@ def add_history(kind, report, severity, summary):
         "report_id": report["report_id"],
         "severity": severity,
         "summary": " ".join(summary.split())[:120],
-        "report": report,
+        "report": for_history(report),
     })
 
 
-def upload_log(key):
+def upload_log(key, on_change=None):
     """Show a log uploader and return (file, lines), or (None, None)."""
 
     uploaded = st.file_uploader(
@@ -164,6 +217,7 @@ def upload_log(key):
         type=["txt", "log"],
         key=key,
         max_upload_size=MAX_LOG_SIZE_MB,
+        on_change=on_change,
     )
 
     if uploaded is None:
@@ -184,6 +238,23 @@ def download_json(label, report, key):
         mime="application/json",
         icon=":material/download:",
         on_click="ignore",
+        key=key,
+    )
+
+
+def download_reports(label, items, file_name, key):
+    """Offer several reports as one file, built only when it is downloaded."""
+
+    st.download_button(
+        label,
+        data=lambda: json.dumps(
+            [item["report"] for item in items], indent=4, ensure_ascii=False
+        ),
+        file_name=file_name,
+        mime="application/json",
+        icon=":material/download:",
+        on_click="ignore",
+        disabled=not items,
         key=key,
     )
 
@@ -230,6 +301,8 @@ def show_recommendations(recommendations):
 
 
 def show_response(reply, report_id):
+    """Show an editable draft. Edits are saved in the reply, and so in its report."""
+
     st.subheader("Suggested support response")
     st.warning(
         "This response is not sent automatically. A person must check every "
@@ -237,22 +310,20 @@ def show_response(reply, report_id):
         title=reply["status"],
     )
 
-    st.text_input(
+    reply["subject"] = st.text_input(
         "Subject",
         value=reply["subject"],
         key=f"subject_{report_id}",
-        persist_state="session",
     )
-    body = st.text_area(
+    reply["body"] = st.text_area(
         "Edit the draft",
         value=reply["body"],
         height=360,
         key=f"reply_{report_id}",
-        persist_state="session",
     )
 
     st.markdown("**Text to copy.** Use the copy icon in the corner of the box.")
-    st.code(body, language=None, wrap_lines=True)
+    st.code(reply["body"], language=None, wrap_lines=True)
 
     if reply["source"]:
         st.caption(f"Based on {reply['source']}")

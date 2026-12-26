@@ -1,10 +1,11 @@
+import logging
+
 import pandas as pd
 import streamlit as st
 
-from modules.dashboard import get_engine, show_recommendations
-from modules.knowledge_base import read_guides
+from modules.dashboard import get_engine, load_guides, show_recommendations
 
-sections = read_guides()
+sections = load_guides()
 
 st.markdown(
     "Describe a problem in your own words. The search compares meaning, so the "
@@ -24,7 +25,14 @@ with st.form("search_form"):
 if submitted:
     if query.strip():
         engine = get_engine()
-        st.session_state.search_result = engine.knowledge_base.search(query, limit=5)
+        try:
+            st.session_state.search_result = engine.knowledge_base.search(
+                query, limit=5
+            )
+        except Exception:
+            logging.exception("Search failed")
+            st.session_state.search_result = None
+            st.error("The search did not work. The terminal has the details.")
     else:
         st.session_state.search_result = None
         st.warning("Enter a problem to search for.")
@@ -46,5 +54,5 @@ if sections:
         hide_index=True,
         alt="Issues covered by the knowledge base, with the file for each",
     )
-else:
+elif sections is not None:
     st.warning("No troubleshooting guides were found in data/knowledge_base.")

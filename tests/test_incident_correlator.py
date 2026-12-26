@@ -1,4 +1,5 @@
 import json
+import time
 import unittest
 
 from modules.incident_correlator import (
@@ -113,7 +114,7 @@ class TestIncidentCorrelator(unittest.TestCase):
         )
         self.assertEqual(report["severity"], "High")
         self.assertEqual(report["connections"][0]["theme"], "Internet or WAN connection")
-        self.assertEqual(report["connections"][0]["strength"], "Likely")
+        self.assertEqual(report["connections"][0]["follow_up"], "Check first")
         self.assertEqual(report["suggested_response"]["priority"], "High")
         self.assertIn(
             'Repeated error: "Router connection failed" (2 times).',
@@ -142,6 +143,9 @@ class TestIncidentCorrelator(unittest.TestCase):
             ("My design includes a flag", "ERROR Login failed"),
             ("I lost my discarded phone", "ERROR Payment transaction failed"),
             ("My SIM card is lost", "ERROR Payment transaction failed"),
+            ("I cannot log in", "ERROR Error logging in database: insert failed"),
+            ("My network card is faulty", "ERROR Payment transaction failed"),
+            ("I cannot use the internet page", "ERROR Payment gateway declined"),
             ("My SIM-card is lost", "ERROR Payment transaction failed"),
             ("I cannot log in", "ERROR Certificate signed by unknown authority"),
         ):
@@ -168,15 +172,22 @@ class TestIncidentCorrelator(unittest.TestCase):
             ("We have an outage", "ERROR Core links are down", "Network outage"),
             ("I cannot log in", "ERROR AuthService failed", "Sign-in"),
             ("The VPN fails", "ERROR tunnel0 failed", "VPN"),
+            ("I cannot sign-in", "ERROR Authentication failed", "Sign-in"),
+            ("My log-in fails", "ERROR Authentication failed", "Sign-in"),
+            ("My credit card is rejected", "ERROR Payment failed", "Payment"),
+            ("The card was declined", "ERROR Payment failed", "Payment"),
+            ("I cannot add my card", "ERROR Payment failed", "Payment"),
+            ("I cannot sign in", "ERROR Sign-in failed for user", "Sign-in"),
+            ("My log-in fails", "ERROR Log-in failed", "Sign-in"),
             ("My internet is down", "ERROR router01 failed", "Internet or WAN connection"),
         ):
             with self.subTest(description=description):
                 self.assertIn(theme, self.themes(description, line))
 
-    def test_warning_is_only_a_possible_connection(self):
+    def test_warning_is_checked_after_errors(self):
         patterns = LogAnalyser().analyse_logs(["WARNING High latency"])["patterns"]
         connections = find_connections("Internet is slow", patterns)
-        self.assertEqual([item["strength"] for item in connections], ["Possible"])
+        self.assertEqual([item["follow_up"] for item in connections], ["Check next"])
 
     def test_guidance_found_by_both_sources_comes_first(self):
         report = analyse("Connection drops", ["ERROR Router connection failed"])
@@ -198,6 +209,11 @@ class TestIncidentCorrelator(unittest.TestCase):
             {item["title"]: item["matched_on"] for item in report["troubleshooting_recommendations"]},
             {"Other": "Ticket", "Disk full": "Logs"},
         )
+
+    def test_very_long_event_is_fast(self):
+        started = time.perf_counter()
+        analyse("We have an outage", ["ERROR " + "link " * 16_000])
+        self.assertLess(time.perf_counter() - started, 5)
 
     def test_empty_log(self):
         report = analyse("Customer has no internet", [])

@@ -1,22 +1,18 @@
-import json
-
 import pandas as pd
 import streamlit as st
 
 from modules.dashboard import (
     HISTORY_COLUMNS,
+    clear_history,
     download_csv,
+    download_reports,
     filter_history,
+    load_guides,
     show_history,
 )
-from modules.knowledge_base import read_guides
 from modules.utils import SEVERITY_ORDER
 
 history = st.session_state.history
-
-
-def clear_history():
-    st.session_state.history = []
 
 
 def show_credit():
@@ -41,6 +37,8 @@ st.markdown(
     "analyse technical logs and draft responses for a person to review."
 )
 
+guides = load_guides()
+
 with st.container(horizontal=True):
     st.metric("Tickets analysed", count("Ticket", "Combined"), border=True)
     st.metric("Logs analysed", count("Log", "Combined"), border=True)
@@ -50,7 +48,11 @@ with st.container(horizontal=True):
         border=True,
     )
     st.metric("Errors detected", sum(map(count_errors, history)), border=True)
-    st.metric("Knowledge-base issues", len(read_guides()), border=True)
+    st.metric(
+        "Knowledge-base issues",
+        "Unknown" if guides is None else len(guides),
+        border=True,
+    )
 
 st.caption(
     "Totals are for this session. A combined analysis counts as one ticket and one "
@@ -106,17 +108,8 @@ with st.container(horizontal=True):
         "analysis_history.csv",
         "history_csv",
     )
-    st.download_button(
-        "Download reports (JSON)",
-        data=json.dumps(
-            [item["report"] for item in items], indent=4, ensure_ascii=False
-        ),
-        file_name="analysis_reports.json",
-        mime="application/json",
-        icon=":material/download:",
-        on_click="ignore",
-        disabled=not items,
-        key="history_json",
+    download_reports(
+        "Download reports (JSON)", items, "analysis_reports.json", "history_json"
     )
     st.button(
         "Clear history",

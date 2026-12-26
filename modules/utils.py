@@ -2,10 +2,32 @@
 
 import csv
 import io
+import re
 import secrets
 from datetime import datetime, timezone
 
 SEVERITY_ORDER = ("Low", "Medium", "High", "Critical")
+
+# "log in", "sign-in", "logging into" and similar, but not a visitor's "sign-in
+# sheet". "Signed in" also describes contracts, so it needs "get", "stay" or "am".
+SIGN_IN = (
+    r"(?<!error )(?<!event )(?<!code )(?:(?:log(?:ging|ged)?|sign(?:ing)?)[ -]?in(?:s|to)?"
+    r"(?! (?:sheet|book|register|the (?:technician|visitor|guest))s?\b)"
+    r"|(?:get|getting|stay|am) signed[ -]in(?:to)?)"
+)
+
+DENIED_OUTAGE = re.compile(
+    r"(?<!\bis there )\b(?:no|not|isn't|wasn't|without)(?: an?| any)?"
+    r"(?: (?:major|complete|total|widespread|network-wide|network|service|planned"
+    r"|known|reported|current))* outages?\b",
+    re.I,
+)
+
+
+def drop_denied_outage(text):
+    """Remove wording such as "no outage", which names a fault to rule it out."""
+
+    return " ".join(DENIED_OUTAGE.sub(" ", text.replace("\u2019", "'")).split())
 
 
 def utc_now():

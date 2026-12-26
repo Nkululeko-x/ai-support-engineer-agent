@@ -31,6 +31,38 @@ class TestLevelDetection(unittest.TestCase):
         self.assert_level("2026-12-26 09:00:00 INFO Retry after ERROR cleared", "info")
         self.assert_level("2026-12-26 09:00:00 WARNING critical path slow", "warning")
 
+    def test_unresolved_outage_stays_critical(self):
+        self.assert_level("Outage has not been resolved", "critical", "inferred")
+
+    def test_recovery_that_did_not_work_is_a_problem(self):
+        self.assert_level("Not recovered after outage", "critical", "inferred")
+        self.assert_level(
+            "Backup restored after error, still failing", "error", "inferred"
+        )
+
+    def test_unclear_recovery_stays_critical(self):
+        for line in (
+            "Outage resolved? No, still down",
+            "Payments suspended until outage is resolved",
+            "Waiting to hear when the outage is resolved",
+            "Has the outage ended",
+            "Only 2 of 40 sites restored after outage",
+            "3 sites restored after outage",
+            "Attempting to get service back up after outage",
+        ):
+            self.assert_level(line, "critical", "inferred")
+
+    def test_new_error_words_in_harmless_lines(self):
+        for line in (
+            "Deadlock detection enabled", "Connection reset to default settings",
+            "Battery 100% full",
+        ):
+            self.assert_level(line, "unclassified", "none")
+
+    def test_nearly_full_disk_is_a_warning(self):
+        self.assert_level("Disk 99% full", "warning", "inferred")
+        self.assert_level("Disk 40% full", "unclassified", "none")
+
     def test_level_is_inferred_when_missing(self):
         self.assert_level("Connection refused by 10.0.0.1", "error", "inferred")
         self.assert_level("Kernel panic - not syncing", "critical", "inferred")
@@ -55,6 +87,11 @@ class TestLevelDetection(unittest.TestCase):
             "GigabitEthernet0/1 down",
             "BGP neighbor 10.0.0.1 Down",
             "Primary database is now down",
+            "Connection reset by peer",
+            "Segmentation fault in worker",
+            "Certificate expired",
+            "Service stopped unexpectedly",
+            "Database deadlock detected",
             "Interface Gi0/1, changed state to down",
             'GET /api/pay HTTP/1.1" 500 12',
             "Bind to 0.0.0.0 failed",
@@ -78,6 +115,10 @@ class TestLevelDetection(unittest.TestCase):
             "Checked for errors",
             "Registered global error handlers",
             "Scan complete: error: 0",
+            "Outage resolved",
+            "Network service outage has been resolved",
+            "Service recovered after outage",
+            "No deadlock detected",
             "Interface ge-0/0/1 is up",
             'GET /api/pay HTTP/1.1" 200 500',
         ):
@@ -167,6 +208,34 @@ class TestPatterns(unittest.TestCase):
             ["critical", "error", "warning"],
         )
 
+    def test_different_http_codes_are_not_grouped(self):
+        result = self.analyser.analyse_logs([
+            "ERROR HTTP 500 from api after 31 ms",
+            "ERROR HTTP 500 from api after 45 ms",
+            "ERROR HTTP 404 from api after 12 ms",
+            "ERROR status=503 after 9 ms",
+            "ERROR status=502 after 9 ms",
+        ])
+        for first, second in (
+            ("api returned 500", "api returned 404"),
+            ("api responded 500", "api responded 404"),
+            ("statusCode=500", "statusCode=404"),
+            ('{"status":500}', '{"status":404}'),
+        ):
+            with self.subTest(first=first):
+                self.assertNotEqual(normalise_message(first), normalise_message(second))
+        self.assertEqual(normalise_message("returned 500 rows"), "returned <n> rows")
+        self.assertEqual(
+            normalise_message("Query returned 137 users then failed"),
+            "Query returned <n> users then failed",
+        )
+        self.assertEqual(
+            [item["count"] for item in result["patterns"]], [2, 1, 1, 1]
+        )
+        self.assertEqual(
+            result["patterns"][0]["pattern"], "HTTP 500 from api after <n> ms"
+        )
+
     def test_normalise_identifiers(self):
         self.assertEqual(
             normalise_message("Device aa:bb:cc:dd:ee:ff at 0x1F"),
@@ -182,6 +251,31 @@ class TestPatterns(unittest.TestCase):
         self.assertEqual(result["total_logs"], 1)
         self.assertEqual(result["error_count"], 1)
         self.assertIn("raise TimeoutError", result["error_logs"][0])
+
+
+    def test_indented_problem_below_a_healthy_entry_is_counted(self):
+        result = self.analyser.analyse_logs([
+            "2026-12-26 09:00:00 INFO Checking services",
+            "    Connection refused by db1",
+            "    done",
+        ])
+        self.assertEqual(result["total_logs"], 2)
+        self.assertEqual(result["error_count"], 1)
+
+    def test_traceback_and_settings_are_not_split(self):
+        result = self.analyser.analyse_logs([
+            "ERROR Job failed",
+            "Traceback (most recent call last):",
+            '  File "x.py", line 3, in run',
+            "    raise TimeoutError('db')",
+            "TimeoutError: db",
+        ])
+        self.assertEqual((result["total_logs"], result["error_count"]), (3, 2))
+
+        result = self.analyser.analyse_logs([
+            "INFO Settings:", "    timeout: 30", "    retry on failure: true",
+        ])
+        self.assertEqual((result["total_logs"], result["error_count"]), (1, 0))
 
 
 class TestFilterAndSuggestions(unittest.TestCase):
@@ -210,6 +304,20 @@ class TestFilterAndSuggestions(unittest.TestCase):
             "Network outage", "Router or WAN connection", "Latency or packet loss",
         ])
         self.assertTrue(all(item["actions"] for item in self.result["suggestions"]))
+
+    def test_authority_is_not_authentication(self):
+        for line, area in (
+            ("ERROR Certificate signed by unknown authority", "Certificate or TLS"),
+            ("ERROR AuthService failed", "Authentication"),
+            ("ERROR Unauthorised request", "Authentication"),
+            ("ERROR user_auth rejected", "Authentication"),
+            ("ERROR AuthFailedException", "Authentication"),
+            ("ERROR preauth failed", "Authentication"),
+            ("ERROR Sign-in failed for user", "Authentication"),
+        ):
+            with self.subTest(line=line):
+                result = LogAnalyser().analyse_logs([line])
+                self.assertEqual(result["suggestions"][0]["area"], area)
 
     def test_unknown_event_needs_manual_review(self):
         result = LogAnalyser().analyse_logs(["ERROR Flux capacitor misaligned"])
@@ -250,7 +358,12 @@ class TestMalformedLogs(unittest.TestCase):
         self.assertEqual(result["entries"][2]["level_source"], "inferred")
 
     def test_very_long_lines_are_fast(self):
-        for text in ("server " + "1" * 200_000, "server 1" * 25_000):
+        for text in (
+            "server " + "1" * 200_000,
+            "server 1" * 25_000,
+            "ERROR " + "link " * 16_000,
+            "ERROR " + "volume " * 16_000,
+        ):
             started = time.perf_counter()
             LogAnalyser().analyse_logs([text])
             self.assertLess(time.perf_counter() - started, 5)

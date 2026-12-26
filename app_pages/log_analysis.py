@@ -19,7 +19,13 @@ st.markdown(
     "Upload a technical log to find errors, recurring failures and suggested fixes."
 )
 
-uploaded, lines = upload_log("log_file")
+
+def hide_result_of_removed_file():
+    if st.session_state.log_file is None:
+        st.session_state.log_result = None
+
+
+uploaded, lines = upload_log("log_file", on_change=hide_result_of_removed_file)
 
 if uploaded is not None:
     current = st.session_state.log_result

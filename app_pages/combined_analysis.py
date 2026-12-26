@@ -93,12 +93,13 @@ if report:
     if report["connections"]:
         for item in report["connections"]:
             with st.container(border=True):
-                st.markdown(f"**{item['theme']}** ({item['strength'].lower()})")
+                st.markdown(f"**{item['theme']}** ({item['follow_up'].lower()})")
                 st.text("Ticket mentions: " + ", ".join(item["ticket_terms"]))
                 st.text("Log shows: " + "; ".join(item["log_events"]))
         st.caption(
             "Connections are based on shared topics. They are leads to check, "
-            "not proof of the cause."
+            "not proof of the cause. \"Check first\" means that the log event is "
+            "more serious, not that the connection is more certain."
         )
     else:
         st.info(

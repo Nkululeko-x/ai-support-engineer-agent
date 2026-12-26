@@ -1,6 +1,6 @@
 {
-  "report_id": "CIR-20261226160307-4B6E",
-  "created_at": "2026-12-26T16:03:07.323594+00:00",
+  "report_id": "CIR-20261226172225-4F13",
+  "created_at": "2026-12-26T17:22:25.360317+00:00",
   "status": "Open",
   "severity": "Critical",
   "severity_reason": "Highest of ticket priority (Medium) and log severity (Critical).",
@@ -11,7 +11,7 @@
     "classification_method": "Rule-based"
   },
   "log_analysis": {
-    "report_id": "LOG-20261226160307-6C0A",
+    "report_id": "LOG-20261226172225-2874",
     "severity": "Critical",
     "total_logs": 6,
     "critical_count": 1,
@@ -115,7 +115,7 @@
   "connections": [
     {
       "theme": "Internet or WAN connection",
-      "strength": "Likely",
+      "follow_up": "Check first",
       "severity": "High",
       "ticket_terms": [
         "connection",
@@ -129,7 +129,7 @@
     },
     {
       "theme": "Slow network or packet loss",
-      "strength": "Possible",
+      "follow_up": "Check next",
       "severity": "Medium",
       "ticket_terms": [
         "intermittent"
@@ -193,7 +193,7 @@
     "status": "Draft - requires human review",
     "priority": "High",
     "subject": "Your internet connection - [ticket number]",
-    "body": "Dear [customer name],\n\nThank you for reporting the intermittent connectivity issue. We are sorry for the disruption and are treating this as a high priority.\n\nOur first review, based on the details in your report, points to these possible causes: loose or damaged fibre cable, router instability or wireless interference. Our system logs also show events that may be connected, and these need to be checked. We have not confirmed the cause yet.\n\nThese steps will help us find the cause quickly:\n1. Note the times when the connection drops and how long each drop lasts.\n2. Connect one device to the router with a network cable and check whether it also drops.\n3. Check that the fibre cable is firmly connected and is not bent or damaged.\n\nIf these steps do not help, the case should be escalated to our technical team as a priority. We will contact you by [time of next update].\n\nKind regards,\n[agent name]\nTechnical Support",
+    "body": "Dear [customer name],\n\nThank you for reporting the intermittent connectivity issue. We are sorry for the disruption and are treating this as a high priority.\n\nOur first review, based on the details in your report, points to these possible causes: loose or damaged fibre cable, router instability or wireless interference. Our system logs also show events that may be connected, and these need to be checked. We have not confirmed the cause yet.\n\nThese steps will help us find the cause quickly:\n1. Note the times when the connection drops and how long each drop lasts.\n2. Connect one device to the router with a network cable and check whether it also drops.\n3. Check that the fibre cable is firmly connected and is not bent or damaged.\n\nIf these steps do not help, we will escalate your case to our technical team as a priority. We will contact you by [time of next update].\n\nKind regards,\n[agent name]\nTechnical Support",
     "source": "connectivity_troubleshooting.txt"
   }
 }

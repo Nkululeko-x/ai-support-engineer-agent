@@ -61,6 +61,12 @@ class TestUnusualTickets(unittest.TestCase):
             "There is an outage in my area",
             "My broadband is not working",
             "Our internet won't work",
+            "My internet has been out since morning",
+            "The whole office is down",
+            "Our business is offline",
+            "I have lost connection",
+            "The internet has been out of order all day",
+            "Is there not an outage in my area?",
         ))
 
     def test_everyday_wording_for_unreliable_service_is_medium(self):
@@ -89,6 +95,17 @@ class TestUnusualTickets(unittest.TestCase):
             "All customers received the newsletter",
             "How do I update my internet package",
             "I lost my internet password",
+            "I cannot access the internet banking",
+            "There is no service desk number on your site",
+            "The outage has been resolved, thank you",
+            "This is not a major outage",
+            "There was no network outage last night",
+            "The shop is down the road",
+            "Our business is down 20% this month",
+            "The office is down with covid",
+            "There is no connection between these two charges",
+            "Our internet was out yesterday but it is fine now",
+            "My wifi is out of range in the bedroom",
             "I lost my service agreement",
             "How do I sign up for outage notifications?",
             "Planned outage for all customers on Saturday",
@@ -122,12 +139,60 @@ class TestUnusualTickets(unittest.TestCase):
             "My phone won't charge",
             "The battery does not charge",
             "My phone keeps losing charge",
+            "The router won't hold a charge",
+            "Is installation free-of-charge?",
             "Who is in charge of installations?",
             "Is the setup free of charge?",
             "The billboard outside is broken",
         ):
             with self.subTest(description=description):
                 self.assertNotEqual(self.classify(description)[0], "Billing")
+
+    def test_fault_that_is_not_over_stays_urgent(self):
+        self.assert_all(("Connectivity", "High"), (
+            "The outage was resolved but my internet is down again",
+            "The internet is not working until the outage is resolved",
+        ))
+
+    def test_other_fault_in_a_ticket_with_a_solved_one(self):
+        for description, priority in (
+            ("We have a major outage. The billing issue was resolved last week",
+             "Critical"),
+            ("We have no internet. The problem was fixed last week", "High"),
+            ("Internet is down. Your SMS says the outage has been resolved", "High"),
+            ("The outage was resolved for my neighbours, we are offline", "High"),
+            ("Since the issue was fixed we have no service", "High"),
+            ("Can you confirm the outage is resolved? Nothing works for me", "High"),
+            ("I doubt the outage is resolved", "High"),
+            ("The outage is resolved for half the town only", "High"),
+            ("Hi team, the outage has been resolved. Thank you very much!", "Low"),
+        ):
+            with self.subTest(description=description):
+                self.assertEqual(self.classify(description)[1], priority)
+
+    def test_wifi_fault_is_medium(self):
+        self.assert_all(("Hardware/Router", "Medium"), ("My wifi is down",))
+
+    def test_sign_in_wording(self):
+        for description in (
+            "I cannot sign in", "My sign-in fails", "Log-in does not work",
+            "I am stuck while logging in", "I can't get signed in",
+            "I can't sign into my account",
+        ):
+            with self.subTest(description=description):
+                self.assertEqual(self.classify(description)[0], "App/Portal")
+
+        for description in (
+            "The contract was signed in May",
+            "The contract is signed in May",
+            "The agreement was not signed in time",
+            "Where is the sign-in sheet?",
+        ):
+            with self.subTest(description=description):
+                self.assertEqual(self.classify(description)[0], "Other")
+
+    def test_apply_is_not_read_as_app(self):
+        self.assertEqual(self.classify("I want to apply for a job")[0], "Other")
 
     def test_portal_fault_is_not_a_connectivity_fault(self):
         self.assertEqual(

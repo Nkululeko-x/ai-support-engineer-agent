@@ -1,6 +1,7 @@
 from modules.knowledge_base import KnowledgeBase
 from modules.response_generator import generate_response
 from modules.ticket_triage import classify_ticket
+from modules.utils import drop_denied_outage
 
 ESCALATION_GUIDANCE = {
     "Critical": (
@@ -29,8 +30,9 @@ class RecommendationEngine:
 
         classification = classify_ticket(ticket)
 
+        # "There is no outage" should not find the outage guide.
         recommendations = self.knowledge_base.search(
-            str(ticket.get("description") or ""),
+            drop_denied_outage(str(ticket.get("description") or "")),
             limit=3
         )
 

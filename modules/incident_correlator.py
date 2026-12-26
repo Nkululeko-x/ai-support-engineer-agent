@@ -10,7 +10,7 @@ from modules.incident_report import generate_consolidated_report
 from modules.log_analyser import SEVERITY_BY_LEVEL, LogAnalyser
 from modules.recommendations import ESCALATION_GUIDANCE
 from modules.response_generator import generate_response
-from modules.utils import highest_severity
+from modules.utils import SIGN_IN, highest_severity
 
 MAX_FINDINGS = 5
 MAX_TOPICS = 3
@@ -44,14 +44,14 @@ THEMES = (
     (
         "Internet or WAN connection",
         r"internet|offline|connections?|connectivity|disconnect\w*",
-        r"routers?|wan|links?|gateways?|connection (?:failed|lost|dropped)"
+        r"routers?|wan|links?|(?<!payment )(?<!api )gateways?|connection (?:failed|lost|dropped)"
         r"|isp|fibre|fiber|ont",
     ),
     (
         "Network outage",
         r"outages?|no internet|no service|(?:service|internet) (?:is )?down|offline"
         r"|multiple customers",
-        r"outages?|unreachable|(?:networks?|links?|sites?|interfaces?)\d*\b.*\bdown",
+        r"outages?|unreachable|(?:networks?|links?|sites?|interfaces?)\d*\b.{0,200}\bdown",
     ),
     (
         "Slow network or packet loss",
@@ -66,8 +66,9 @@ THEMES = (
     ),
     (
         "Sign-in",
-        r"log(?:ging)? ?ins?|sign(?:ing)? ?ins?|passwords?|locked out|credentials?",
-        r"auth(?:n|z|d|service|server|provider)?|oauth|authenticat\w*|(?:un)?authori[sz]\w*|logins?|credentials?"
+        rf"{SIGN_IN}|passwords?|locked out|credentials?",
+        r"auth(?:n|z|d|service|server|provider)?|oauth|authenticat\w*|(?:un)?authori[sz]\w*|credentials?"
+        rf"|{SIGN_IN}"
         r"|passwords?|radius|ldap|401(?!\d)|403(?!\d)",
     ),
     (
@@ -78,7 +79,7 @@ THEMES = (
     (
         "Portal or application",
         r"portals?|apps?|applications?|websites?|error messages?|crash\w*",
-        r"database\w*|\w*exceptions?|50[0-4](?!\d)|crash\w*|connection pool"
+        r"database\w*|\w{0,60}exceptions?|50[0-4](?!\d)|crash\w*|connection pool"
         r"|applications?",
     ),
     (
@@ -88,7 +89,11 @@ THEMES = (
     ),
     (
         "Payment",
-        r"payments?|paid|charged|(?<!sim[ -])cards?",
+        r"payments?|paid|charged|billed"
+        # Not a SIM, network or memory card.
+        r"|(?<!sim[ -])(?<!sd[ -])(?<!network )(?<!memory )(?<!interface )(?<!wi-fi )"
+        r"(?<!wifi )(?<!wireless )(?<!graphics )(?<!sound )(?<!video )(?<!line )"
+        r"(?<!access )(?<!id )(?<!business )cards?",
         r"payment\w*|transactions?|gateway declined",
     ),
     (
@@ -129,14 +134,15 @@ def find_connections(description, patterns):
 
         connections.append({
             "theme": theme,
-            "strength": "Possible" if severity == "Medium" else "Likely",
+            # An order for checking, not a measure of how probable the link is.
+            "follow_up": "Check next" if severity == "Medium" else "Check first",
             "severity": severity,
             "ticket_terms": ticket_terms,
             "log_events": [item["pattern"] for item in events],
             "event_count": sum(item["count"] for item in events),
         })
 
-    connections.sort(key=lambda item: item["strength"] != "Likely")
+    connections.sort(key=lambda item: item["follow_up"] != "Check first")
     return connections
 
 
@@ -264,14 +270,15 @@ def analyse_incident(engine, ticket, log_lines):
     logs = LogAnalyser().analyse_logs(log_lines)
     correlation = correlate(classification, description, logs)
 
-    # The customer response follows the ticket and the log events that are
-    # likely to be connected to it. Unconnected events must not change what we
-    # tell the customer.
-    likely = [
-        item for item in correlation["connections"] if item["strength"] == "Likely"
+    # The customer response follows the ticket and the serious log events that
+    # share a topic with it. Unconnected events must not change what we tell the
+    # customer.
+    serious = [
+        item for item in correlation["connections"]
+        if item["follow_up"] == "Check first"
     ]
     response_priority = highest_severity(
-        classification["priority"], *(item["severity"] for item in likely)
+        classification["priority"], *(item["severity"] for item in serious)
     )
 
     return generate_consolidated_report(
@@ -290,6 +297,6 @@ def analyse_incident(engine, ticket, log_lines):
             {**classification, "priority": response_priority},
             ticket_result["recommendations"],
             str(ticket.get("customer_name") or ""),
-            related_log_events=bool(likely),
+            related_log_events=bool(serious),
         ),
     )

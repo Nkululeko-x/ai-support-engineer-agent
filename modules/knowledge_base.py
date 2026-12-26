@@ -28,7 +28,16 @@ FILLER = re.compile(
     re.I,
 )
 
+# The model reads only the start of a long text, so longer queries are searched in
+# overlapping parts.
+QUERY_WORDS = 120
+QUERY_STEP = 90
+
 SECTION_BREAK = re.compile(r"^-{10,}\s*$", re.M)
+
+
+class KnowledgeBaseError(ValueError):
+    """A setup problem that the user can fix, with a message that says how."""
 
 
 def configured_threshold():
@@ -45,7 +54,7 @@ def configured_threshold():
         threshold = -1
 
     if not 0 <= threshold <= 1:
-        raise ValueError(
+        raise KnowledgeBaseError(
             f"KB_MIN_SIMILARITY must be a number from 0 to 1, not '{value}'."
         )
 
@@ -128,14 +137,42 @@ def embedding_text(section):
 
 
 def read_guides(data_path=GUIDES_PATH):
-    """Return every section of every guide, without loading the model."""
+    """Return every section of every guide, without loading the model.
 
+    Identical sections are returned once.
+    """
+
+    sections = {}
+
+    for file_path in sorted(Path(data_path).glob("*.txt")):
+        try:
+            # utf-8-sig drops the mark that some Windows editors add.
+            text = file_path.read_text(encoding="utf-8-sig")
+        except UnicodeDecodeError as error:
+            raise KnowledgeBaseError(
+                f"The guide {file_path.name} is not saved as UTF-8. Open it in a "
+                "text editor and save it with UTF-8 encoding."
+            ) from error
+
+        for index, section in enumerate(parse_guide(text, file_path.name)):
+            section["id"] = f"{file_path.stem}_{index}"
+            sections.setdefault(section["document"], section)
+
+    return list(sections.values())
+
+
+def split_query(query):
+    """Split a long query into overlapping parts that the model can read."""
+
+    words = query.split()
+
+    if len(words) <= QUERY_WORDS:
+        return [query]
+
+    last_start = len(words) - QUERY_WORDS + QUERY_STEP
     return [
-        section
-        for file_path in sorted(Path(data_path).glob("*.txt"))
-        for section in parse_guide(
-            file_path.read_text(encoding="utf-8"), file_path.name
-        )
+        " ".join(words[start:start + QUERY_WORDS])
+        for start in range(0, last_start, QUERY_STEP)
     ]
 
 
@@ -166,14 +203,18 @@ class KnowledgeBase:
 
         sections = {}
 
-        for file_path in sorted(self.data_path.glob("*.txt")):
-            text = file_path.read_text(encoding="utf-8")
-
-            for index, section in enumerate(parse_guide(text, file_path.name)):
-                section["hash"] = hashlib.sha256(
-                    (embedding_text(section) + section["document"]).encode("utf-8")
-                ).hexdigest()
-                sections[f"{file_path.stem}_{index}"] = section
+        for section in read_guides(self.data_path):
+            # Everything stored in the index counts, so any change updates it.
+            section["hash"] = hashlib.sha256(
+                "\n".join([
+                    MODEL_NAME,
+                    section["guide"],
+                    section["source"],
+                    embedding_text(section),
+                    section["document"],
+                ]).encode("utf-8")
+            ).hexdigest()
+            sections[section["id"]] = section
 
         stored = self.collection.get(include=["metadatas"])
         stored_hashes = {
@@ -219,17 +260,30 @@ class KnowledgeBase:
             return []
 
         results = self.collection.query(
-            query_embeddings=self.model.encode([remove_filler(query)]).tolist(),
+            query_embeddings=self.model.encode(
+                split_query(remove_filler(query))
+            ).tolist(),
             n_results=min(limit, total_documents)
         )
 
+        # Keep the closest distance of each section over all parts of the query.
+        closest = {}
+
+        for part in zip(
+            results["ids"],
+            results["documents"],
+            results["metadatas"],
+            results["distances"],
+        ):
+            for item_id, document, metadata, distance in zip(*part):
+                if item_id not in closest or distance < closest[item_id][2]:
+                    closest[item_id] = (document, metadata, distance)
+
         matches = []
 
-        for document, metadata, distance in zip(
-            results["documents"][0],
-            results["metadatas"][0],
-            results["distances"][0]
-        ):
+        for document, metadata, distance in sorted(
+            closest.values(), key=lambda item: item[2]
+        )[:limit]:
             similarity = 1 - distance
             best = matches[0]["similarity"] if matches else similarity
 

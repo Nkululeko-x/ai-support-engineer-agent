@@ -52,7 +52,7 @@ class TestResponseGenerator(unittest.TestCase):
             "Thank you for reporting the intermittent connectivity issue.", body
         )
         self.assertIn("1. Note when the connection drops.", body)
-        self.assertIn("If the issue persists, the case should be escalated", body)
+        self.assertIn("If the issue persists, we will escalate your case", body)
 
     def test_acknowledges_the_reported_issue(self):
         cases = (
@@ -60,6 +60,11 @@ class TestResponseGenerator(unittest.TestCase):
             ("The internet is slow", "Connectivity", "the slow connection"),
             ("Customer wants a refund", "Billing", "your refund request"),
             ("Customer cannot log in", "App/Portal", "the sign-in issue"),
+            ("I can't sign-in", "App/Portal", "the sign-in issue"),
+            ("There is no outage, just slow internet", "Connectivity",
+             "the slow connection"),
+            ("There is a flag on my line", "Connectivity", "the connectivity issue"),
+            ("Prepaid data was billed", "Billing", "your billing query"),
             ("Something odd happened", "Other", "this issue"),
         )
         for description, category, wording in cases:

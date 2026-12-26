@@ -87,7 +87,9 @@ INFERRED_LEVELS = (
             r"|\w*exceptions?|fail(ed|ure|ures|s)?|refused|denied"
             r"|unreachable|unavailable|rejected|aborted|timed out|timeout"
             r"|crash(ed)?|no space left|no response|not responding|could not"
-            r"|unable to|severe)\b"
+            r"|unable to|severe|connection reset(?! to\b)|segmentation fault|segfault"
+            r"|deadlock(?! detect(?:ion|or))|unexpectedly|(certificate|licen[cs]e|password) (has )?expired"
+            r")\b"
             # "Interface ge-0/0/1 is down", but not "Service shutting down".
             r"|\b(interface|link|port|tunnel|host|node|server|service|site|gateway"
             r"|router|switch|database|network|connection|peer|neighbou?r"
@@ -101,7 +103,9 @@ INFERRED_LEVELS = (
         "warning",
         re.compile(
             r"\b(high latency|degraded|retry(ing)?|slow|deprecated"
-            r"|packet loss|threshold)\b",
+            r"|packet loss|threshold)\b"
+            r"|\b(disk|volume|storage|memory|file ?system|partition|drive|swap|inodes?)"
+            r"\b.{0,60}\b(9\d|100) ?(%|percent) (full|used)\b",
             re.I,
         ),
     ),
@@ -109,7 +113,10 @@ INFERRED_LEVELS = (
 
 # Wording that says there was no problem. The lookarounds keep real failures such
 # as "Bind to 0.0.0.0 failed" and "no response timeout".
-_PROBLEM = r"(errors?|failures?|failed|exceptions?|timeouts?|outages?|packet loss)\b"
+_PROBLEM = (
+    r"(errors?|failures?|failed|exceptions?|timeouts?|outages?|packet loss"
+    r"|deadlocks?|segfaults?)\b"
+)
 NEGATED = re.compile(
     r"(?<![\w.])(no|without|zero|0) (?!(?:response|reply|answer)\b)"
     rf"((\w+ )?{_PROBLEM}|(\w+ ){{2}}(errors?|exceptions?)\b)"
@@ -119,6 +126,22 @@ NEGATED = re.compile(
     r"|\b(errors?|alerts?|thresholds?) (is |was |were |has been |have been )?"
     r"(cleared|resolved|fixed)\b"
     r"|\berror rates? (\w+ ){0,3}normal\b",
+    re.I,
+)
+# A fault that is over. It must end the message and leave no doubt, because
+# missing a real fault is worse than reporting one too many.
+RECOVERED = re.compile(
+    r"\b((failures?|timeouts?|outages?|packet loss)"
+    r" (is |was |were |has been |have been )?(now )?(cleared|resolved|fixed|ended)"
+    r"|(recovered|restored|back online|back up) (after|from|following) (\w+ ){0,3}"
+    rf"{_PROBLEM})[.!\s]*$",
+    re.I,
+)
+DOUBT = re.compile(
+    r"\?|n't\b|^(has|have|is|was|did)\b|\b(not|never|no|until|till|when|if|once|whether"
+    r"|unless|before|still|but|again|down|offline|unavailable|fail(s|ed|ing)?|cannot"
+    r"|unable|waiting|awaiting|pending|attempt(s|ed|ing)?|try(ing)?|tried|to be|partially"
+    r"|partly|only|half|some|most|of|\d+)\b",
     re.I,
 )
 
@@ -175,6 +198,10 @@ def _infer_level(message):
     # is still an error.
     message = NEGATED.sub(" ", message)
 
+    recovery = RECOVERED.search(message)
+    if recovery and not DOUBT.search(message[:recovery.start()]):
+        message = message[:recovery.start()]
+
     for level, pattern in INFERRED_LEVELS:
         if pattern.search(message):
             return level
@@ -220,7 +247,23 @@ def normalise_message(message):
         r"\b[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}\b", "<id>", text, flags=re.I
     )
     text = re.sub(r"\b0x[0-9a-f]+\b", "<hex>", text, flags=re.I)
-    return re.sub(r"\d+(?:\.\d+)?", "<n>", text)
+    # HTTP status codes stay, because 404 and 500 are different failures.
+    return re.sub(
+        r"((?:\bHTTP(?:/\d(?:\.\d)?)?|(?:\b|_)(?:http[ _-]?)?status(?:[ _-]?code)?"
+        r"|\bcode)[\"' =:]{1,4}[1-5]\d\d\b"
+        # "Returned 500", but not "returned 500 rows".
+        r"|\b(?:returned|responded|response)(?: with)?[ =:]{1,3}[1-5]\d\d"
+        r"(?=\s*$|[,;)\]]| (?:from|after|for|to|in|on)\b))|\d+(?:\.\d+)?",
+        lambda match: match[1] or "<n>",
+        text,
+        flags=re.I,
+    )
+
+
+SETTING = re.compile(
+    r"[\w.-]+(?: [\w.-]+){0,4}\s*[:=]\s*(?:true|false|yes|no|on|off|none|\d+\w*)$",
+    re.I,
+)
 
 
 def filter_entries(entries, levels):
@@ -264,7 +307,11 @@ def find_patterns(entries):
 class LogAnalyser:
 
     def parse_logs(self, log_lines):
-        """Parse lines and keep indented stack-trace lines with their entry."""
+        """Parse lines and keep indented stack-trace lines with their entry.
+
+        An indented problem below an INFO entry is an event of its own, unless it
+        looks like a setting, such as "timeout: 30".
+        """
 
         entries = []
 
@@ -279,6 +326,11 @@ class LogAnalyser:
                 and line[:1].isspace()
                 and entry["timestamp"] is None
                 and entry["level_source"] != "explicit"
+                and (
+                    entry["level"] == "unclassified"
+                    or entries[-1]["level"] != "info"
+                    or SETTING.match(entry["message"])
+                )
             )
 
             if is_continuation:

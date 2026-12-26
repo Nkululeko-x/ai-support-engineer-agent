@@ -5,6 +5,8 @@ from unittest.mock import patch
 
 from streamlit.testing.v1 import AppTest
 
+from modules.dashboard import MAX_HISTORY_ENTRIES
+from modules.knowledge_base import KnowledgeBaseError
 from modules.recommendations import RecommendationEngine
 from tests.fakes import FakeKnowledgeBase
 
@@ -152,6 +154,79 @@ class TestDashboard(unittest.TestCase):
         self.analyse_ticket("Customer reports intermittent connection")
         self.app.text_area[1].set_value("My edited reply").run()
         self.assertEqual(self.app.code[0].value, "My edited reply")
+
+        # The edit is saved in the report and survives another run.
+        self.app.run()
+        self.assertEqual(self.app.text_area[1].value, "My edited reply")
+        report = self.app.session_state["history"][0]["report"]
+        self.assertEqual(report["suggested_response"]["body"], "My edited reply")
+
+        self.open("support_responses")
+        self.assertEqual(self.app.code[0].value, "My edited reply")
+
+    def test_clear_history_removes_results_from_the_pages(self):
+        self.open("ticket_analysis")
+        self.analyse_ticket("Customer reports intermittent connection")
+        self.open("overview")
+        self.app.button(key="clear_history").click().run()
+        self.open("ticket_analysis")
+        self.assertFalse(self.app.metric)
+
+    def test_removed_log_file_hides_its_result(self):
+        self.analyse_sample_log()
+        self.assertTrue(self.app.metric)
+        self.app.file_uploader(key="log_file").clear().run()
+        self.assertFalse(self.app.exception)
+        self.assertFalse(self.app.metric)
+
+    def test_log_result_is_kept_when_visiting_another_page(self):
+        self.analyse_sample_log()
+        self.open("overview")
+        self.open("log_analysis")
+        self.assertTrue(self.app.metric)
+
+    def test_long_logs_are_kept_without_their_entries(self):
+        for count, kept in ((MAX_HISTORY_ENTRIES, True), (MAX_HISTORY_ENTRIES + 1, False)):
+            with self.subTest(count=count):
+                self.open("overview")
+                self.open("log_analysis")
+                self.app.file_uploader(key="log_file").upload(
+                    f"{count}.log", b"INFO Started\n" * count
+                ).run()
+                report = self.app.session_state["history"][-1]["report"]
+                self.assertEqual("entries" in report, kept)
+                self.assertEqual(report["total_logs"], count)
+                self.assertIn("entries", self.app.session_state["log_result"]["report"])
+
+        self.open("incident_reports")
+        self.assertTrue(any("left out" in item.value for item in self.app.caption))
+
+    def test_unreadable_guide_is_explained(self):
+        problem = KnowledgeBaseError("The guide old.txt is not saved as UTF-8.")
+        with patch("modules.knowledge_base.read_guides", side_effect=problem):
+            for page in ("knowledge_base", "overview"):
+                self.open(page)
+                self.assertIn("old.txt", self.app.error[0].value)
+
+    def test_failed_search_is_explained(self):
+        self.open("knowledge_base")
+        self.app.text_input(key="kb_query").set_value("connection drops")
+        with (
+            patch.object(
+                self.engine.knowledge_base, "search", side_effect=RuntimeError
+            ),
+            self.assertLogs(level="ERROR"),
+        ):
+            self.app.button(key="kb_search").click().run()
+        self.assertFalse(self.app.exception)
+        self.assertIn("did not work", self.app.error[0].value)
+
+    def test_wrong_setting_is_not_blamed_on_the_internet(self):
+        self.open("ticket_analysis")
+        self.load_engine.side_effect = KnowledgeBaseError("KB_MIN_SIMILARITY is wrong")
+        self.analyse_ticket("Customer reports intermittent connection")
+        self.assertIn("KB_MIN_SIMILARITY", self.app.error[0].value)
+        self.assertNotIn("internet", self.app.error[0].value)
 
     def test_invalid_ticket(self):
         self.open("ticket_analysis")

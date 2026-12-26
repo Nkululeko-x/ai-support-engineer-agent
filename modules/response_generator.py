@@ -8,6 +8,7 @@ marks what the reviewer has to fill in.
 import re
 
 from modules.knowledge_base import section_lines
+from modules.utils import SIGN_IN, drop_denied_outage
 
 REVIEW_STATUS = "Draft - requires human review"
 
@@ -15,24 +16,26 @@ MAX_STEPS = 5
 MAX_CAUSES = 3
 
 # The first wording found in the ticket describes the issue in the opening line.
+# Whole words only, so "flag" is not read as "lag".
 ISSUE_WORDING = {
     "Connectivity": (
-        (r"outage", "the service outage"),
-        (r"intermittent|disconnect|drops|dropping|unstable",
+        (r"\boutages?\b", "the service outage"),
+        (r"\b(?:intermittent\w*|disconnect\w*|drops|dropping|unstable)\b",
          "the intermittent connectivity issue"),
-        (r"slow|latency|lag\b|packet loss", "the slow connection"),
-        (r"no internet|offline|cannot access|unable to connect",
+        (r"\b(?:slow\w*|latency|lag|lags|laggy|lagging|packet loss)\b",
+         "the slow connection"),
+        (r"\b(?:no internet|offline|cannot access|unable to connect)\b",
          "the loss of internet service"),
         (r"", "the connectivity issue"),
     ),
     "Billing": (
-        (r"refund", "your refund request"),
-        (r"payment|paid", "the payment issue"),
+        (r"\brefund\w*", "your refund request"),
+        (r"\b(?:payments?|paid)\b", "the payment issue"),
         (r"", "your billing query"),
     ),
     "Provisioning": ((r"", "the service activation issue"),),
     "App/Portal": (
-        (r"log ?in|password|sign ?in", "the sign-in issue"),
+        (rf"\bpasswords?\b|\b{SIGN_IN}\b", "the sign-in issue"),
         (r"", "the portal or app issue"),
     ),
     "Hardware/Router": ((r"", "the issue with your equipment"),),
@@ -68,24 +71,26 @@ STEP_INTROS = {
 
 ESCALATION = {
     "Critical": (
-        "Because of the impact, this case needs to be escalated to our incident "
-        "team for immediate investigation. We will send you an update by "
+        "Because of the impact, we will escalate this case to our incident team "
+        "for immediate investigation. We will send you an update by "
         "[time of next update]."
     ),
     "High": (
-        "If these steps do not help, the case should be escalated to our "
+        "If these steps do not help, we will escalate your case to our "
         "technical team as a priority. We will contact you by "
         "[time of next update]."
     ),
     "Medium": (
-        "If the issue persists, the case should be escalated for further "
-        "technical investigation. Please reply with the results of these steps."
+        "If the issue persists, we will escalate your case for further technical "
+        "investigation. Please reply with the results of these steps."
     ),
     "Low": "If you still need help, reply to this message and we will look further.",
 }
 
 
 def _describe_issue(description, category):
+    description = drop_denied_outage(description)
+
     for pattern, wording in ISSUE_WORDING.get(category, ()):
         if re.search(pattern, description, re.I):
             return wording
