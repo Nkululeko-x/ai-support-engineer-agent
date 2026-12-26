@@ -53,7 +53,7 @@ ChromaDB returns distances, and the app shows `1 - distance` as a similarity sco
 
 ### Accuracy
 
-The first check uses 50 made-up tickets that were written and labelled before the app was run on them. The app has not been tuned on them, so this is the number to trust:
+The first check uses 50 made-up tickets that were written and labelled before the app was run on them. The app has not been tuned on them, so this is the fairer of the two checks:
 
 | Measure on [50 fresh tickets](data/evaluation/README.md) | Result |
 | --- | --- |
@@ -62,7 +62,7 @@ The first check uses 50 made-up tickets that were written and labelled before th
 | Rules: correct category for a fault or request | 13 of 42 (31%) |
 | Rules: correct priority for a fault or request | 4 of 42 (10%) |
 
-The search handles new wording well. The keyword rules do not: they miss most everyday phrases, and they rated two of three critical tickets as Low. Treat the category and priority as a first guess, and check them. The [notes on the ticket set](data/evaluation/README.md) explain the labels and their limits.
+The search did well on this wording. The keyword rules did not: they miss most everyday phrases, and they rated two of three critical tickets as Low. Treat the category and priority as a first guess, and check them. The set is small, and an AI model that had seen the guides wrote it. The [notes on the ticket set](data/evaluation/README.md) explain the labels and their limits.
 
 The second check is the 37 queries in `tests/test_search_relevance.py`. The correct guide comes first for 24 of 27 support queries (89%), and all 10 unrelated queries return nothing. The [threshold was chosen](docs/architecture.md#relevance-threshold) using these queries, so this check catches a search that gets worse, but does not measure accuracy.
 
@@ -112,7 +112,7 @@ To try it, open **Combined analysis**, enter "Customer reports intermittent inte
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-The 217 tests cover the analysis modules, the accuracy check, the security checks and every dashboard page. They include empty tickets and logs, unknown severity labels, malformed entries, very long tickets, invalid uploads, unrelated searches and missing guides. The search quality tests are skipped if the language model has not been downloaded yet.
+The 218 tests cover the analysis modules, the accuracy check, the security checks and every dashboard page. They include empty tickets and logs, unknown severity labels, malformed entries, very long tickets, invalid uploads, unrelated searches and missing guides. The search quality tests are skipped if the language model has not been downloaded yet.
 
 ## Screenshots
 

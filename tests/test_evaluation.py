@@ -2,17 +2,19 @@ import io
 import unittest
 from collections import Counter
 from contextlib import redirect_stdout
+from unittest.mock import patch
 
-from modules.knowledge_base import read_guides
+from modules.knowledge_base import KnowledgeBase, read_guides
 from modules.recommendations import ESCALATION_GUIDANCE, RecommendationEngine
 from modules.ticket_triage import CATEGORIES
 from scripts.evaluate_tickets import (
     evaluate,
     load_tickets,
+    main,
     print_report,
     summarise,
 )
-from tests.fakes import FakeKnowledgeBase
+from tests.fakes import FakeKnowledgeBase, FakeModel, match
 
 
 class TestTicketSet(unittest.TestCase):
@@ -56,28 +58,30 @@ class TestScoring(unittest.TestCase):
         }
 
     def score(self, tickets):
-        rows = evaluate(tickets, RecommendationEngine(FakeKnowledgeBase()))
+        knowledge_base = FakeKnowledgeBase([match(), match("Slow internet connection")])
+        rows = evaluate(tickets, RecommendationEngine(knowledge_base))
         return rows, summarise(rows)
 
     def test_counts_right_and_wrong_answers(self):
         _, summary = self.score([
             self.ticket(self.GUIDE),
             self.ticket("Refund request", category="Billing", priority="Critical"),
+            self.ticket("Slow internet connection", priority="High"),
             self.ticket(None, category="Other", priority="Low"),
         ])
         self.assertEqual(summary, {
-            "Correct guide first": (1, 2),
-            "Correct guide in the results": (1, 2),
+            "Correct guide first": (1, 3),
+            "Correct guide in the results": (2, 3),
             "Nothing found for unrelated tickets": (0, 1),
-            "Correct category for faults and requests": (1, 2),
-            "Correct priority for faults and requests": (1, 2),
+            "Correct category for faults and requests": (2, 3),
+            "Correct priority for faults and requests": (1, 3),
             "Correct category for unrelated tickets": (0, 1),
             "Correct priority for unrelated tickets": (0, 1),
         })
 
     def test_report_names_each_wrong_answer(self):
         rows, _ = self.score([
-            self.ticket("Refund request", category="Billing"),
+            self.ticket("Refund request", category="Billing", priority="High"),
             self.ticket(None),
         ])
         output = io.StringIO()
@@ -86,6 +90,23 @@ class TestScoring(unittest.TestCase):
         self.assertIn(f"guide: Refund request -> {self.GUIDE}", output.getvalue())
         self.assertIn(f"guide: nothing -> {self.GUIDE}", output.getvalue())
         self.assertIn("category: Billing -> Connectivity", output.getvalue())
+        self.assertIn("priority: High -> Medium", output.getvalue())
+
+    def test_command_loads_the_guides(self):
+        # Without its guides, the search is empty and every ticket is a miss.
+        output = io.StringIO()
+        with (
+            patch("modules.knowledge_base.load_model", return_value=FakeModel()),
+            patch.object(
+                KnowledgeBase, "load_documents", autospec=True,
+                side_effect=KnowledgeBase.load_documents,
+            ) as load,
+            redirect_stdout(output),
+        ):
+            main()
+        load.assert_called_once()
+        self.assertIn("Correct guide first:", output.getvalue())
+        self.assertNotIn("Correct guide first: 0 of", output.getvalue())
 
     def test_empty_set(self):
         with redirect_stdout(io.StringIO()):
