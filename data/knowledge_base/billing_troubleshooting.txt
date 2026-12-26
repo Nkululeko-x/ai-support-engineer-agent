@@ -1,5 +1,5 @@
-BILLING SUPPORT GUIDE
-=====================
+BILLING TROUBLESHOOTING GUIDE
+=============================
 
 Issue: Incorrect invoice or unexpected charge
 
@@ -13,15 +13,22 @@ Possible causes:
 - Discount or credit not applied
 - Once-off fee not explained to the customer
 
-Recommended checks:
+Diagnostic checks:
 1. Compare the invoice with the active package and recent account changes.
 2. Look for pro-rata, installation or once-off charges.
 3. Check for duplicate transactions.
-4. Raise a credit request with Finance if the charge is wrong.
+
+Troubleshooting steps:
+1. Explain pro-rata or once-off charges to the customer.
+2. Correct the package on the account if it is wrong.
+3. Raise a credit request with Finance if the charge is wrong.
 
 Customer steps:
 1. Tell us the invoice number and the charge you are asking about.
 2. If you were charged twice, send us the date and amount of each payment.
+
+Escalation:
+Escalate to Finance if a credit is needed or the same error appears on several accounts.
 
 ----------------------------------
 
@@ -37,15 +44,21 @@ Possible causes:
 - Wrong payment reference
 - Payment gateway error
 
-Recommended checks:
+Diagnostic checks:
 1. Look up the transaction in the payment gateway and note its status.
 2. Check for unallocated payments that match the amount and date.
 3. Confirm the reference the customer used.
-4. Escalate gateway errors to the payments team.
+
+Troubleshooting steps:
+1. Allocate the payment to the correct account once it is confirmed.
+2. Ask the customer to use another payment method if the card was declined.
 
 Customer steps:
 1. Check with your bank whether the payment was completed.
 2. Send us the payment date, amount and reference. Please do not send your card number.
+
+Escalation:
+Escalate to the payments team if the gateway reports errors or a confirmed payment is missing after two working days.
 
 ----------------------------------
 
@@ -59,11 +72,17 @@ Possible causes:
 - Overpayment or duplicate payment
 - Service credit owed after an outage
 
-Recommended checks:
+Diagnostic checks:
 1. Confirm the reason for the refund and the amount.
 2. Check the refund policy and the cancellation date.
-3. Submit the request to Finance with supporting details.
-4. Record the refund reference on the ticket.
+
+Troubleshooting steps:
+1. Tell the customer how long the refund process takes.
+2. Submit the request to Finance with supporting details.
+3. Record the refund reference on the ticket.
 
 Customer steps:
 1. Tell us the reason for the refund and the payment it relates to.
+
+Escalation:
+Escalate to Finance if the refund falls outside the policy or the customer disputes the decision.

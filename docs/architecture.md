@@ -13,7 +13,7 @@ The dashboard pages collect input and show results. All analysis happens in `mod
 | `modules/ticket_triage.py` | Category and priority from keyword rules |
 | `modules/knowledge_base.py` | Splits guides into sections, stores embeddings and searches them |
 | `modules/recommendations.py` | Runs classification, search, escalation guidance and the draft reply |
-| `modules/reply_generator.py` | Builds a draft reply for the ticket priority |
+| `modules/response_generator.py` | Drafts a response from the ticket, its category and priority, and the best guide |
 | `modules/log_analyser.py` | Parses log lines, finds severity and groups recurring events |
 | `modules/log_suggestions.py` | Names the failure type of a log event and suggests fixes |
 | `modules/combined_analysis.py` | Connects a ticket with its logs and builds one report |
@@ -31,9 +31,27 @@ The dashboard pages collect input and show results. All analysis happens in `mod
 
 - **Embed symptoms, not whole sections.** Tickets describe symptoms. Checks and causes contain words shared by many guides, which makes different sections look alike.
 - **Read the level from its position.** Searching for the word "error" anywhere in a line would count `INFO No errors found` as an error.
-- **Keep internal checks out of replies.** Guides have separate "Recommended checks" and "Customer steps". Only customer steps reach the draft.
+- **Keep internal checks out of replies.** Guides separate "Diagnostic checks" and "Troubleshooting steps" for engineers from "Customer steps". A draft uses only the possible causes and the customer steps.
 - **Do not let unrelated logs change the reply.** A critical log event raises the severity of the report. It changes the tone of the customer reply only if it is likely to be connected to the ticket.
+- **Never claim that a fault is resolved.** Drafts call causes possible and say that the cause is not confirmed. A test checks every guide at every priority for words such as "fixed" and "restored".
+- **Ignore filler words in search.** Tickets and guide titles often start with "Customer has". Left in, those words made "Customer has intermittent internet connection" match the "no internet" guide.
 - **Use templates instead of a generative model.** The app runs offline after setup, costs nothing per ticket and gives the same result each time. The trade-off is less natural wording.
+
+## Relevance threshold
+
+The default of 0.35 comes from the labelled queries in `tests/test_search_relevance.py`:
+
+| Threshold | Correct guide first (of 27) | Unrelated queries with a result (of 10) |
+| --- | --- | --- |
+| 0.20 | 25 | 2 |
+| 0.25 | 25 | 1 |
+| 0.30 | 24 | 1 |
+| **0.35** | **24** | **0** |
+| 0.40 | 24 | 0 |
+| 0.45 | 23 | 0 |
+| 0.50 | 22 | 0 |
+
+The value fits this model and these guides only. Calibrate it again after changing either one.
 
 ## Add a guide
 
@@ -48,11 +66,17 @@ Symptoms:
 Possible causes:
 - A likely cause
 
-Recommended checks:
-1. An internal check for the support engineer
+Diagnostic checks:
+1. An internal check that helps find the cause
+
+Troubleshooting steps:
+1. An internal action that may fix the problem
 
 Customer steps:
 1. A step that is safe to send to a customer
+
+Escalation:
+When to escalate, and to which team
 ```
 
 "Customer steps" is optional. Restart the dashboard to load the change.

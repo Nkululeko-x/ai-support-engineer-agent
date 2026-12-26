@@ -13,17 +13,23 @@ Possible causes:
 - Crowded 2.4 GHz channel
 - Outdated router firmware
 
-Recommended checks:
+Diagnostic checks:
 1. Compare wired and wireless performance to confirm a Wi-Fi problem.
 2. Check signal strength near the router and in the affected room.
-3. Change to a less crowded channel or use the 5 GHz band.
-4. Update the router firmware.
-5. Recommend a mesh or access point if coverage is the limit.
+
+Troubleshooting steps:
+1. Move the router to an open, central position.
+2. Change to a less crowded channel or use the 5 GHz band.
+3. Update the router firmware.
+4. Recommend a mesh or access point if coverage is the limit.
 
 Customer steps:
 1. Place the router in an open, central position away from metal objects and microwaves.
 2. Test close to the router, then in the room with the problem.
 3. If your router offers a 5 GHz network, connect to it and test again.
+
+Escalation:
+Escalate to the hardware team if the signal is weak close to the router after a firmware update.
 
 ----------------------------------
 
@@ -39,17 +45,24 @@ Possible causes:
 - Firmware fault
 - Failing hardware
 
-Recommended checks:
+Diagnostic checks:
 1. Review router uptime and the reboot reason in the system log.
 2. Check the power adapter rating and test another power outlet.
 3. Check ventilation and device temperature.
-4. Update or reinstall the firmware.
-5. Replace the router if restarts continue after these checks.
+
+Troubleshooting steps:
+1. Replace a faulty power adapter.
+2. Move the router to a cooler, ventilated place.
+3. Update or reinstall the firmware.
+4. Replace the router if restarts continue after these checks.
 
 Customer steps:
 1. Plug the router directly into a wall outlet instead of an extension or multi-plug.
 2. Make sure air can move around the router and that it is not hot to the touch.
 3. Tell us how often it restarts.
+
+Escalation:
+Escalate to the hardware team if a replacement router also restarts.
 
 ----------------------------------
 
@@ -65,11 +78,15 @@ Possible causes:
 - Fault at the splitter or line card
 - Failed ONT
 
-Recommended checks:
+Diagnostic checks:
 1. Read the ONT optical receive power and compare it with the accepted range.
 2. Check whether other customers on the same splitter are affected.
 3. Confirm the fibre connector is clean and seated.
-4. Dispatch a field technician if the signal does not return.
+
+Troubleshooting steps:
+1. Clean and reseat the fibre connector if trained to do so.
+2. Restart the ONT once and check the signal again.
+3. Dispatch a field technician if the signal does not return.
 
 Customer steps:
 1. Check that the thin fibre cable is firmly connected to the fibre box.

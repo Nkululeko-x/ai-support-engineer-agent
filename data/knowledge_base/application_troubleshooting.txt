@@ -1,0 +1,164 @@
+APPLICATION TROUBLESHOOTING GUIDE
+=================================
+
+Issue: Portal or mobile app error
+
+Symptoms:
+- App crashes, blank page or "something went wrong"
+- HTTP 500, 502 or 503 error in the customer portal
+
+Possible causes:
+- Application fault after a release
+- Backend service or database unavailable
+- Outdated app version or cached data
+
+Diagnostic checks:
+1. Reproduce the error and record the time, page and error code.
+2. Check application logs and recent deployments.
+3. Check the health of backend services.
+
+Troubleshooting steps:
+1. Ask the customer to update the app or clear the browser cache.
+2. Restart an unhealthy backend service, or roll back the release that caused the error.
+
+Customer steps:
+1. Update the app, or refresh the page and clear the browser cache.
+2. Send us a screenshot of the error and the time it happened.
+
+Escalation:
+Escalate to the application team if the error can be reproduced or affects several customers.
+
+----------------------------------
+
+Issue: Service crash or service not running
+
+Symptoms:
+- Service stopped unexpectedly, process exited
+- Health check fails, service restarts repeatedly
+
+Possible causes:
+- Unhandled exception
+- Out of memory
+- Bad configuration after a change
+- Dependency unavailable
+
+Diagnostic checks:
+1. Check the service status and the last log lines before the crash.
+2. Review recent deployments and configuration changes.
+3. Check memory and CPU use around the time of the crash.
+
+Troubleshooting steps:
+1. Correct an invalid configuration before restarting.
+2. Restart the service and monitor it, or roll back the last change.
+
+Escalation:
+Escalate to the application team with the log extract if the service crashes again after a restart.
+
+----------------------------------
+
+Issue: Database connection failure
+
+Symptoms:
+- "Could not connect to database", connection refused or connection pool exhausted
+- Application pages fail while the web server is up
+
+Possible causes:
+- Database service down
+- Too many open connections
+- Wrong credentials or connection string
+- Network or firewall change
+
+Diagnostic checks:
+1. Confirm that the database service is running and accepts connections.
+2. Compare active connections with the configured limit.
+3. Check for long-running or blocked queries.
+4. Verify credentials and firewall rules after recent changes.
+
+Troubleshooting steps:
+1. Restart the database service if it has stopped.
+2. Close idle connections or raise the connection limit within capacity.
+3. Correct the connection string, credentials or firewall rule.
+
+Escalation:
+Escalate to the database administrator if the service does not recover or data may be damaged.
+
+----------------------------------
+
+Issue: Disk full or low storage space
+
+Symptoms:
+- "No space left on device", writes fail
+- Disk usage alert above 90 percent
+
+Possible causes:
+- Log files growing without rotation
+- Old backups or temporary files
+- Database growth
+
+Diagnostic checks:
+1. Identify the full volume and the largest folders.
+
+Troubleshooting steps:
+1. Restart services that stopped because they could not write.
+2. Archive or rotate old log files.
+3. Remove temporary files that are confirmed safe to delete.
+4. Extend the volume if normal growth is the cause.
+5. Add an alert before the disk fills again.
+
+Escalation:
+Escalate to the infrastructure team if space cannot be freed safely or the volume must be extended.
+
+----------------------------------
+
+Issue: Request timeout or slow application response
+
+Symptoms:
+- "Request timed out", gateway timeout, HTTP 504
+- Application responds slowly under load
+
+Possible causes:
+- Overloaded server
+- Slow database queries
+- Slow or failed upstream service
+- Network latency between services
+
+Diagnostic checks:
+1. Find which service or query is slow.
+2. Check CPU, memory and connection use.
+3. Test each upstream dependency separately.
+4. Review recent changes and traffic levels.
+
+Troubleshooting steps:
+1. Restart or scale the overloaded service.
+2. Stop or optimise the slow query with the database administrator's agreement.
+3. Roll back a recent change that made responses slower.
+
+Escalation:
+Escalate to the application team if timeouts continue after load returns to normal.
+
+----------------------------------
+
+Issue: Expired or invalid SSL certificate
+
+Symptoms:
+- Browser warns that the connection is not private
+- "Certificate has expired" or TLS handshake failure
+
+Possible causes:
+- Certificate not renewed
+- Incomplete certificate chain
+- Host name does not match
+- Wrong system clock
+
+Diagnostic checks:
+1. Check the certificate expiry date, host name and chain.
+2. Confirm the system time on client and server.
+
+Troubleshooting steps:
+1. Install the missing intermediate certificates.
+2. Correct the system clock.
+3. Renew and install the certificate, then reload the service.
+4. Add an expiry reminder or automatic renewal.
+
+Escalation:
+Escalate to the security team if the certificate cannot be renewed or its private key may be exposed.

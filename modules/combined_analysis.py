@@ -4,7 +4,7 @@ import re
 
 from modules.log_analyser import SEVERITY_BY_LEVEL, LogAnalyser
 from modules.recommendations import ESCALATION_GUIDANCE
-from modules.reply_generator import generate_reply
+from modules.response_generator import generate_response
 from modules.utils import highest_severity, make_report_id, utc_now
 
 # Each theme pairs words customers use with words that appear in logs.
@@ -215,9 +215,13 @@ def analyse_incident(engine, ticket, log_lines):
         ),
         "log_suggestions": logs["suggestions"],
         "escalation_guidance": ESCALATION_GUIDANCE[severity],
-        "suggested_reply": generate_reply(
+        "suggested_reply": generate_response(
+            description,
             {**classification, "priority": reply_priority},
             ticket_result["recommendations"],
             str(ticket.get("customer_name") or ""),
+            related_log_events=any(
+                item["strength"] == "Likely" for item in connections
+            ),
         ),
     }

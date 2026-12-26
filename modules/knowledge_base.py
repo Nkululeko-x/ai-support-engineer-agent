@@ -1,18 +1,54 @@
 import hashlib
+import os
 import re
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
 
-# Matches below this similarity are treated as unrelated. The value comes from
-# the labelled queries in tests/test_search_relevance.py.
-MIN_SIMILARITY = 0.35
+# ChromaDB returns cosine distances. The app shows 1 - distance as a similarity
+# score, which ranks results but is not a confidence percentage.
+#
+# Results below the threshold are treated as unrelated. The default was
+# calibrated with the example queries in tests/test_search_relevance.py, so
+# calibrate it again after changing the model or the guides. To use another
+# value, set KB_MIN_SIMILARITY or pass min_similarity to KnowledgeBase.
+DEFAULT_MIN_SIMILARITY = 0.35
 
 # Weaker matches are also dropped when they fall far behind the best one.
 RELATIVE_CUTOFF = 0.6
 
+# Wording that tickets and guide titles share whatever the problem is. Left in,
+# it makes "Customer has ..." match other "Customer has ..." titles.
+FILLER = re.compile(
+    r"^(?:the |a |our )?(?:customers?|clients?|users?)\b"
+    r"(?: (?:has|have|(?:is|are) reporting|reports?|reported|says?|said)\b)?"
+    r"(?: that\b)?\s*",
+    re.I,
+)
+
 SECTION_BREAK = re.compile(r"^-{10,}\s*$", re.M)
+
+
+def configured_threshold():
+    """Read the relevance threshold from KB_MIN_SIMILARITY, if it is set."""
+
+    value = os.environ.get("KB_MIN_SIMILARITY", "").strip()
+
+    if not value:
+        return DEFAULT_MIN_SIMILARITY
+
+    try:
+        threshold = float(value)
+    except ValueError:
+        threshold = -1
+
+    if not 0 <= threshold <= 1:
+        raise ValueError(
+            f"KB_MIN_SIMILARITY must be a number from 0 to 1, not '{value}'."
+        )
+
+    return threshold
 
 
 def load_model():
@@ -72,6 +108,13 @@ def parse_guide(text, source):
     return sections
 
 
+def remove_filler(text):
+    """Drop an opening such as 'Customer reports' before comparing meaning."""
+
+    text = text.strip()
+    return FILLER.sub("", text) or text
+
+
 def embedding_text(section):
     """Use the issue and its symptoms, because tickets describe symptoms."""
 
@@ -80,13 +123,19 @@ def embedding_text(section):
     if not symptoms:
         return section["document"]
 
-    return ". ".join([section["title"], *symptoms])
+    return ". ".join([remove_filler(section["title"]), *symptoms])
 
 
 class KnowledgeBase:
 
-    def __init__(self, data_path=None, db_path=None, model=None):
+    def __init__(
+        self, data_path=None, db_path=None, model=None, min_similarity=None
+    ):
         import chromadb
+
+        self.min_similarity = (
+            configured_threshold() if min_similarity is None else min_similarity
+        )
 
         self.data_path = Path(data_path or PROJECT_ROOT / "data" / "knowledge_base")
         self.client = chromadb.PersistentClient(
@@ -143,8 +192,11 @@ class KnowledgeBase:
 
         return len(sections)
 
-    def search(self, query, limit=3, min_similarity=MIN_SIMILARITY):
+    def search(self, query, limit=3, min_similarity=None):
         """Find relevant documentation, best match first."""
+
+        if min_similarity is None:
+            min_similarity = self.min_similarity
 
         total_documents = self.collection.count()
 
@@ -152,7 +204,7 @@ class KnowledgeBase:
             return []
 
         results = self.collection.query(
-            query_embeddings=self.model.encode([query]).tolist(),
+            query_embeddings=self.model.encode([remove_filler(query)]).tolist(),
             n_results=min(limit, total_documents)
         )
 

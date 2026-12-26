@@ -13,17 +13,24 @@ Possible causes:
 - Suboptimal routing
 - Overloaded router CPU
 
-Recommended checks:
+Diagnostic checks:
 1. Run ping and traceroute tests to find the hop where loss or latency starts.
 2. Compare results at busy and quiet times to identify congestion.
 3. Check interface error counters and duplex settings.
 4. Review uplink utilisation and router CPU load.
-5. Escalate to Network Operations if loss starts inside the provider network.
+
+Troubleshooting steps:
+1. Replace faulty cables or optical modules.
+2. Correct speed and duplex mismatches.
+3. Move traffic away from a congested link where an alternative exists.
 
 Customer steps:
 1. Test using a device connected to the router with a network cable.
 2. Close downloads, backups and streaming on other devices.
 3. Send us the time of day when the delay is worst.
+
+Escalation:
+Escalate to Network Operations if loss starts inside the provider network or affects several customers.
 
 ----------------------------------
 
@@ -39,17 +46,25 @@ Possible causes:
 - Stale DNS cache
 - Firewall blocking port 53
 
-Recommended checks:
+Diagnostic checks:
 1. Compare nslookup results from the configured DNS server and a second resolver.
 2. Confirm the DNS servers assigned by DHCP.
 3. Check that UDP and TCP port 53 are reachable.
 4. Review DNS server health and recent record changes.
-5. Flush the resolver cache and test again.
+
+Troubleshooting steps:
+1. Correct the DNS server addresses assigned by DHCP.
+2. Switch to the secondary resolver while the primary is unavailable.
+3. Reverse a recent record change if it caused the fault.
+4. Flush the resolver cache and test again.
 
 Customer steps:
 1. Restart the device and the router.
 2. Check whether the problem happens on more than one device.
 3. Send us the exact error message and the website address you tried.
+
+Escalation:
+Escalate to Network Operations if a provider DNS server does not answer or several customers are affected.
 
 ----------------------------------
 
@@ -66,15 +81,23 @@ Possible causes:
 - Static address overlapping the DHCP range
 - Second DHCP server on the network
 
-Recommended checks:
+Diagnostic checks:
 1. Check that the DHCP service is running and the pool has free addresses.
 2. Look for duplicate addresses in the ARP table and lease list.
-3. Move static addresses outside the DHCP range or reserve them.
-4. Check for an unauthorised DHCP server.
+3. Check for an unauthorised DHCP server.
+
+Troubleshooting steps:
+1. Start the DHCP service if it has stopped.
+2. Release and renew the address on the affected device.
+3. Remove an unauthorised DHCP server from the network.
+4. Move static addresses outside the DHCP range or reserve them.
 
 Customer steps:
 1. Disconnect the affected device from the network and connect it again.
 2. Restart the router, then restart the device.
+
+Escalation:
+Escalate to the network team if the address pool is exhausted or an unauthorised server cannot be found.
 
 ----------------------------------
 
@@ -90,14 +113,22 @@ Possible causes:
 - Mismatched tunnel settings
 - Unstable internet connection
 
-Recommended checks:
+Diagnostic checks:
 1. Confirm that the internet connection works without the VPN.
 2. Check the user's credentials, account status and certificate expiry.
 3. Confirm that the VPN ports and protocols are allowed by the firewall.
 4. Compare the encryption and authentication settings at both ends.
 5. Review the VPN gateway log for the failure reason.
 
+Troubleshooting steps:
+1. Reset the user's VPN credentials or renew the certificate.
+2. Correct tunnel settings that do not match.
+3. Update or reinstall the VPN application.
+
 Customer steps:
 1. Check that normal websites open while the VPN is off.
 2. Restart the VPN application and sign in again.
 3. Send us the error message or code that the VPN shows.
+
+Escalation:
+Escalate to the network security team if several users are affected or the gateway rejects valid credentials.

@@ -1,0 +1,90 @@
+AUTHENTICATION TROUBLESHOOTING GUIDE
+====================================
+
+Issue: Customer cannot log in to the portal
+
+Symptoms:
+- Login fails, "invalid username or password"
+- Account is locked after several attempts
+
+Possible causes:
+- Wrong or forgotten password
+- Locked account
+- Unverified email address
+- Portal authentication service fault
+
+Diagnostic checks:
+1. Confirm the username and that the account is active.
+2. Check for a lockout and recent failed login attempts.
+3. Check the status of the authentication service if several users are affected.
+
+Troubleshooting steps:
+1. Unlock the account after verifying the customer's identity.
+2. Ask the customer to try a private browser window.
+3. Send a password reset link to the registered email address.
+
+Customer steps:
+1. Use the "Forgot password" link on the login page.
+2. Check your spam folder if the reset email does not arrive.
+3. Try a private browser window. Please never send us your password.
+
+Escalation:
+Escalate to the application team if a password reset does not restore access.
+Escalate to the security team if the account shows login attempts the customer does not recognise.
+
+----------------------------------
+
+Issue: Password reset or verification email not received
+
+Symptoms:
+- Reset email or one-time PIN never arrives
+
+Possible causes:
+- Email in the spam folder
+- Old email address or phone number on the account
+- Mail delivery delay or blocked sender
+
+Diagnostic checks:
+1. Confirm the registered email address and phone number.
+2. Check the mail delivery log for bounces.
+
+Troubleshooting steps:
+1. Ask the customer to check the spam folder and allow the sender.
+2. Resend the message once and check delivery.
+3. Update contact details only after verifying the customer's identity.
+
+Customer steps:
+1. Check your spam and junk folders.
+2. Confirm which email address you expect the message to go to.
+
+Escalation:
+Escalate to the application team if the mail log shows bounces or delays for several customers.
+
+----------------------------------
+
+Issue: Authentication service failure
+
+Symptoms:
+- Many users cannot sign in at the same time
+- Logs show repeated authentication failed, RADIUS or LDAP errors
+
+Possible causes:
+- RADIUS, LDAP or identity provider down
+- Expired service account password or shared secret
+- Clock difference between servers
+
+Diagnostic checks:
+1. Check whether one user or many users are affected.
+2. Confirm that the RADIUS, LDAP or identity service is reachable.
+3. Check service account expiry and shared secrets.
+4. Compare server clocks.
+
+Troubleshooting steps:
+1. Restart the authentication service or switch to the standby server.
+2. Renew an expired service account password or shared secret.
+3. Correct the time synchronisation on servers with the wrong time.
+4. Treat repeated failures from one source as a possible security event.
+
+Escalation:
+Escalate to the identity team if many users cannot sign in.
+Escalate to the security team if the failures look like password guessing.

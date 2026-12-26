@@ -1,11 +1,15 @@
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from modules.knowledge_base import (
+    DEFAULT_MIN_SIMILARITY,
     PROJECT_ROOT,
     KnowledgeBase,
+    configured_threshold,
     parse_guide,
+    remove_filler,
     section_lines,
 )
 from tests.fakes import GUIDE, FakeModel
@@ -22,6 +26,17 @@ class TestGuides(unittest.TestCase):
         self.assertEqual(sections[1]["guide"], "Test guide")
         self.assertNotIn("TEST GUIDE", sections[0]["document"])
 
+    def test_remove_filler(self):
+        cases = {
+            "Customer has intermittent connection": "intermittent connection",
+            "The customer reports that WiFi is slow": "WiFi is slow",
+            "Customers are reporting an outage": "an outage",
+            "Router is slow": "Router is slow",
+            "Customer": "Customer",
+        }
+        for text, expected in cases.items():
+            self.assertEqual(remove_filler(text), expected)
+
     def test_section_lines(self):
         document = parse_guide(GUIDE, "guide.txt")[0]["document"]
         self.assertEqual(
@@ -37,7 +52,13 @@ class TestGuides(unittest.TestCase):
             for section in parse_guide(path.read_text(encoding="utf-8"), path.name):
                 titles.append(section["title"])
                 self.assertTrue(section["document"].startswith("Issue:"), path.name)
-                for heading in ("Symptoms", "Possible causes", "Recommended checks"):
+                for heading in (
+                    "Symptoms",
+                    "Possible causes",
+                    "Diagnostic checks",
+                    "Troubleshooting steps",
+                    "Escalation",
+                ):
                     self.assertTrue(
                         section_lines(section["document"], heading),
                         f"{section['title']}: {heading}",
@@ -74,6 +95,29 @@ class TestIndex(unittest.TestCase):
         self.knowledge_base.load_documents()
         self.assertEqual(self.knowledge_base.search("pizza recipe"), [])
         self.assertEqual(self.knowledge_base.search("   "), [])
+
+    def test_threshold_can_be_changed(self):
+        self.knowledge_base.load_documents()
+        query = "disk is almost full today"
+        score = self.knowledge_base.search(query, min_similarity=0)[0]["similarity"]
+
+        self.knowledge_base.min_similarity = score - 0.01
+        self.assertEqual(len(self.knowledge_base.search(query)), 1)
+        self.knowledge_base.min_similarity = score + 0.01
+        self.assertEqual(self.knowledge_base.search(query), [])
+
+    def test_threshold_from_environment(self):
+        for value, expected in (("", DEFAULT_MIN_SIMILARITY), ("0.5", 0.5)):
+            with patch.dict("os.environ", KB_MIN_SIMILARITY=value):
+                self.assertEqual(configured_threshold(), expected)
+
+        for value in ("high", "35", "-1", "nan"):
+            with (
+                self.subTest(value=value),
+                patch.dict("os.environ", KB_MIN_SIMILARITY=value),
+                self.assertRaises(ValueError),
+            ):
+                configured_threshold()
 
     def test_search_before_loading(self):
         self.assertEqual(self.knowledge_base.search("disk"), [])

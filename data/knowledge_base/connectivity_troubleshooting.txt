@@ -15,7 +15,7 @@ Possible causes:
 - Network provisioning issue
 - Authentication failure
 
-Recommended checks:
+Diagnostic checks:
 1. Confirm whether the ONT device has power.
 2. Check the ONT indicator lights.
 3. Confirm that the router is powered on.
@@ -23,6 +23,11 @@ Recommended checks:
 5. Check whether the issue affects one customer or multiple customers.
 6. Review network monitoring for possible outages.
 7. Verify service provisioning status.
+
+Troubleshooting steps:
+1. Restore power to the ONT and router, then restart them in that order.
+2. Reconnect loose cables and confirm that the WAN light comes on.
+3. Correct the service profile if provisioning is wrong.
 
 Customer steps:
 1. Check that the fibre box (ONT) and the router are both plugged in and switched on.
@@ -49,18 +54,25 @@ Possible causes:
 - Network congestion
 - Wireless interference
 
-Recommended checks:
+Diagnostic checks:
 1. Establish how frequently the connection drops.
 2. Check ONT signal indicators.
 3. Review router uptime.
 4. Check whether the issue occurs over Wi-Fi and wired connections.
 5. Review network monitoring logs.
-6. Escalate suspected fibre faults to Network Operations.
+
+Troubleshooting steps:
+1. Replace damaged patch cables and reseat connectors.
+2. Restart the router and update its firmware.
+3. Monitor the line for 24 hours after each change.
 
 Customer steps:
 1. Note the times when the connection drops and how long each drop lasts.
 2. Connect one device to the router with a network cable and check whether it also drops.
 3. Check that the fibre cable is firmly connected and is not bent or damaged.
+
+Escalation:
+Escalate to Network Operations if ONT signal is unstable or drops continue on a wired connection.
 
 ----------------------------------
 
@@ -76,15 +88,22 @@ Possible causes:
 - Router performance limitations
 - Device-related problems
 
-Recommended checks:
+Diagnostic checks:
 1. Confirm the customer's subscribed package.
 2. Run a speed test using a wired connection.
 3. Compare the results against the subscribed package.
 4. Check whether multiple devices experience the issue.
 5. Review network monitoring for congestion.
-6. Escalate persistent network performance issues.
+
+Troubleshooting steps:
+1. Move the customer to a wired connection or the 5 GHz band.
+2. Restart the router and limit background downloads.
+3. Correct the speed profile if it does not match the package.
 
 Customer steps:
 1. Run a speed test on a device connected to the router with a network cable.
 2. Pause large downloads and streaming, then run the test again.
 3. Send us both results and the time you ran each test.
+
+Escalation:
+Escalate to Network Operations if wired speed stays below the subscribed package or monitoring shows congestion.

@@ -10,6 +10,8 @@ import unittest
 from modules.knowledge_base import MODEL_NAME, KnowledgeBase
 
 RELEVANT = [
+    ("Customer has intermittent internet connection",
+     "Intermittent internet connection"),
     ("Customer reports intermittent internet connection and frequent disconnections",
      "Intermittent internet connection"),
     ("Our internet has been completely dead since this morning",

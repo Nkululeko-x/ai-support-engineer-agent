@@ -1,0 +1,112 @@
+import re
+import unittest
+
+from modules.knowledge_base import PROJECT_ROOT, parse_guide
+from modules.response_generator import (
+    ESCALATION,
+    REVIEW_STATUS,
+    URGENCY,
+    generate_response,
+)
+from tests.fakes import match
+
+# Words that would tell the customer that the fault is over.
+RESOLVED = re.compile(
+    r"\b(resolved|fixed|restored|repaired|solved|working again|back to normal)\b",
+    re.I,
+)
+
+
+class TestResponseGenerator(unittest.TestCase):
+
+    def respond(
+        self,
+        description="Customer reports intermittent internet connection.",
+        category="Connectivity",
+        priority="Medium",
+        matches=None,
+        **options,
+    ):
+        return generate_response(
+            description,
+            {"category": category, "priority": priority},
+            [match()] if matches is None else matches,
+            **options,
+        )
+
+    def test_example_ticket(self):
+        response = self.respond()
+        body = response["body"]
+
+        self.assertEqual(response["status"], REVIEW_STATUS)
+        self.assertEqual(response["source"], "test_guide.txt")
+        self.assertIn(
+            "Thank you for reporting the intermittent connectivity issue.", body
+        )
+        self.assertIn("1. Note when the connection drops.", body)
+        self.assertIn("If the issue persists, the case should be escalated", body)
+
+    def test_acknowledges_the_reported_issue(self):
+        cases = (
+            ("There is a major outage", "Connectivity", "the service outage"),
+            ("The internet is slow", "Connectivity", "the slow connection"),
+            ("Customer wants a refund", "Billing", "your refund request"),
+            ("Customer cannot log in", "App/Portal", "the sign-in issue"),
+            ("Something odd happened", "Other", "this issue"),
+        )
+        for description, category, wording in cases:
+            with self.subTest(description=description):
+                body = self.respond(description, category)["body"]
+                self.assertIn(f"Thank you for reporting {wording}.", body)
+
+    def test_explains_findings_without_confirming_a_cause(self):
+        body = self.respond()["body"]
+        self.assertIn("unstable fibre signal or ONT fault", body)
+        self.assertIn("We have not confirmed the cause yet.", body)
+
+    def test_mentions_logs_only_when_they_are_related(self):
+        self.assertNotIn("system logs", self.respond()["body"])
+        self.assertIn(
+            "events that may be connected",
+            self.respond(related_log_events=True)["body"],
+        )
+
+    def test_priority_changes_urgency_and_escalation(self):
+        for priority in URGENCY:
+            with self.subTest(priority=priority):
+                body = self.respond(priority=priority)["body"]
+                self.assertIn(URGENCY[priority].strip(), body)
+                self.assertIn(ESCALATION[priority], body)
+
+        self.assertEqual(self.respond(priority="Unknown")["priority"], "Low")
+
+    def test_internal_checks_are_left_out(self):
+        self.assertNotIn("internal monitoring", self.respond()["body"])
+
+    def test_no_match_asks_for_details(self):
+        response = self.respond(matches=[])
+        self.assertIn("not have enough information yet", response["body"])
+        self.assertIn("please tell us when this started", response["body"])
+        self.assertIsNone(response["source"])
+
+    def test_customer_name(self):
+        body = self.respond(customer_name="  Thandi \n")["body"]
+        self.assertIn("Dear Thandi,", body)
+        self.assertIn("Dear [customer name],", self.respond()["body"])
+
+    def test_no_draft_claims_that_the_fault_is_resolved(self):
+        for path in (PROJECT_ROOT / "data" / "knowledge_base").glob("*.txt"):
+            for section in parse_guide(path.read_text(encoding="utf-8"), path.name):
+                for priority in URGENCY:
+                    with self.subTest(title=section["title"], priority=priority):
+                        body = self.respond(
+                            priority=priority, matches=[section]
+                        )["body"]
+                        self.assertNotRegex(body, RESOLVED)
+
+    def test_missing_description(self):
+        self.assertIn("the connectivity issue", self.respond(None)["body"])
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -35,15 +35,17 @@ To try it, open **Combined analysis**, enter "Customer reports intermittent inte
 
 **Semantic search uses a language model.** The Sentence Transformers model `all-MiniLM-L6-v2` turns text into a list of 384 numbers (an embedding), so that texts with similar meanings have similar numbers. The app embeds the title and symptoms of each guide section and stores them in ChromaDB. It embeds a new ticket in the same way and returns the closest sections by cosine similarity. This is why "Terrible lag and high ping when gaming" finds the guide called "High latency or packet loss", although they share almost no words.
 
-Two rules keep unrelated guides out. A match needs a similarity of at least 0.35, and it must reach at least 60% of the best match's similarity.
+ChromaDB returns distances, and the app shows `1 - distance` as a similarity score. The score ranks the guides. It is not a confidence percentage.
 
-**Everything else uses rules.** Ticket classification, log severity, suggested fixes and links between tickets and logs come from keywords and patterns. Replies are templates filled with the "Customer steps" of the best guide. Rules are easy to test and explain, and they can't invent a troubleshooting step. No text is sent to an online AI service.
+Two rules keep unrelated guides out. A match needs a similarity of at least 0.35, and it must reach at least 60% of the best match's similarity. To use another threshold, set the `KB_MIN_SIMILARITY` environment variable before you start the app. [docs/architecture.md](docs/architecture.md#relevance-threshold) shows how the default was chosen.
+
+**Everything else uses rules.** Ticket classification, log severity, suggested fixes and links between tickets and logs come from keywords and patterns. Replies are templates filled with the possible causes and "Customer steps" of the best guide. Rules are easy to test and explain, and they can't invent a troubleshooting step. No text is sent to an online AI service.
 
 ### Search quality
 
-`tests/test_search_relevance.py` checks the search with 36 labelled queries:
+`tests/test_search_relevance.py` checks the search with 37 labelled queries:
 
-- For 23 of 26 support queries (88%), the first result is the correct guide.
+- For 24 of 27 support queries (89%), the first result is the correct guide.
 - For all 10 unrelated queries, the search returns nothing.
 
 The three misses are "I paid last week but my account still says overdue", "The OTP never arrives on my phone" and "Whole neighbourhood has no service". The threshold was chosen using these same queries, so expect lower accuracy on real tickets.
@@ -73,7 +75,7 @@ flowchart LR
 .\.venv\Scripts\python.exe -m unittest discover -s tests -t .
 ```
 
-The 91 tests cover classification, log parsing, search, replies, reports, file checks and the dashboard pages, including empty files, malformed logs and unusual tickets. The search quality tests are skipped if the language model has not been downloaded yet.
+The 99 tests cover classification, log parsing, search, replies, reports, file checks and the dashboard pages, including empty files, malformed logs and unusual tickets. The search quality tests are skipped if the language model has not been downloaded yet.
 
 ## Screenshots
 

@@ -1,5 +1,5 @@
 from modules.knowledge_base import KnowledgeBase
-from modules.reply_generator import generate_reply
+from modules.response_generator import generate_response
 from modules.ticket_triage import classify_ticket
 
 ESCALATION_GUIDANCE = {
@@ -38,7 +38,8 @@ class RecommendationEngine:
             "classification": classification,
             "recommendations": recommendations,
             "escalation": ESCALATION_GUIDANCE[classification["priority"]],
-            "suggested_reply": generate_reply(
+            "suggested_reply": generate_response(
+                ticket.get("description"),
                 classification,
                 recommendations,
                 str(ticket.get("customer_name") or "")

@@ -12,7 +12,11 @@ Issue: Intermittent internet connection
 Symptoms:
 - Connection drops
 
-Recommended checks:
+Possible causes:
+- Unstable fibre signal
+- ONT fault
+
+Diagnostic checks:
 1. Review internal monitoring.
 
 Customer steps:
@@ -26,7 +30,7 @@ Issue: Disk full
 Symptoms:
 - No space left on device
 
-Recommended checks:
+Diagnostic checks:
 1. Rotate the logs.
 """
 

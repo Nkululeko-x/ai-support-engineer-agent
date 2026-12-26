@@ -108,9 +108,14 @@ def show_recommendations(recommendations):
         )
         return
 
+    st.caption(
+        "Similarity compares meaning, and 1.00 is the closest. It ranks the "
+        "guides and is not a confidence percentage."
+    )
+
     for index, item in enumerate(recommendations):
         with st.expander(
-            f"{item['title']} ({item['similarity']:.0%} match)",
+            f"{item['title']} (similarity {item['similarity']:.2f})",
             expanded=index == 0,
         ):
             source = f"Source: {item['source']} ({item['guide']})"
@@ -137,7 +142,7 @@ def show_reply(reply, report_id):
     st.code(body, language=None, wrap_lines=True)
 
     if reply["source"]:
-        st.caption(f"Steps taken from {reply['source']}")
+        st.caption(f"Based on {reply['source']}")
 
 
 def show_log_counts(report):
