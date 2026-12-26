@@ -2,6 +2,8 @@ APPLICATION TROUBLESHOOTING GUIDE
 =================================
 
 Issue: Portal or mobile app error
+Category: App/Portal
+Usual priority: Medium
 
 Symptoms:
 - App crashes, blank page or "something went wrong"
@@ -34,6 +36,8 @@ Escalate to the application team if the error can be reproduced or affects sever
 ----------------------------------
 
 Issue: Service crash or service not running
+Category: App/Portal
+Usual priority: High
 
 Symptoms:
 - Service stopped unexpectedly, process exited
@@ -60,6 +64,8 @@ Escalate to the application team with the log extract if the service crashes aga
 ----------------------------------
 
 Issue: Database connection failure
+Category: App/Portal
+Usual priority: High
 
 Symptoms:
 - "Could not connect to database", connection refused or connection pool exhausted
@@ -88,6 +94,8 @@ Escalate to the database administrator if the service does not recover or data m
 ----------------------------------
 
 Issue: Disk full or low storage space
+Category: App/Portal
+Usual priority: High
 
 Symptoms:
 - "No space left on device", writes fail
@@ -114,6 +122,8 @@ Escalate to the infrastructure team if space cannot be freed safely or the volum
 ----------------------------------
 
 Issue: Request timeout or slow application response
+Category: App/Portal
+Usual priority: Medium
 
 Symptoms:
 - "Request timed out", gateway timeout, HTTP 504
@@ -142,6 +152,8 @@ Escalate to the application team if timeouts continue after load returns to norm
 ----------------------------------
 
 Issue: Expired or invalid SSL certificate
+Category: App/Portal
+Usual priority: Medium
 
 Symptoms:
 - Browser warns that the connection is not private

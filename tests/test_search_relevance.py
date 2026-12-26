@@ -8,6 +8,8 @@ import tempfile
 import unittest
 
 from modules.knowledge_base import MODEL_NAME, MODEL_REVISION, KnowledgeBase
+from modules.recommendations import RecommendationEngine
+from scripts.evaluate_tickets import TICKET_SETS, load_tickets
 
 RELEVANT = [
     ("Customer has intermittent internet connection",
@@ -118,6 +120,26 @@ class TestSearchRelevance(unittest.TestCase):
         for query in UNRELATED:
             with self.subTest(query=query):
                 self.assertEqual(self.knowledge_base.search(query), [])
+
+    def test_practice_tickets_are_sorted_correctly(self):
+        # The rules were tuned on these, so this only catches a change for the worse.
+        engine = RecommendationEngine(self.knowledge_base)
+        folder = TICKET_SETS["practice"].parent
+        tickets = [
+            *load_tickets(TICKET_SETS["practice"]),
+            *load_tickets(folder / "practice_extra.json"),
+        ]
+        wrong = {"category": [], "priority": []}
+
+        for ticket in tickets:
+            result = engine.analyse_ticket(ticket)["classification"]
+            for label, misses in wrong.items():
+                if result[label] != ticket[label]:
+                    misses.append((ticket["id"], result[label]))
+
+        for label, misses in wrong.items():
+            with self.subTest(label=label):
+                self.assertLessEqual(len(misses), 5, misses)
 
 
 if __name__ == "__main__":

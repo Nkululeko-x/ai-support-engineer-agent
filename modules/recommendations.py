@@ -1,7 +1,7 @@
 from modules.knowledge_base import KnowledgeBase
 from modules.masking import remove_invisible
 from modules.response_generator import generate_response
-from modules.ticket_triage import classify_ticket
+from modules.ticket_triage import classify_ticket, refine_classification
 from modules.utils import drop_denied_outage
 
 ESCALATION_GUIDANCE = {
@@ -39,6 +39,7 @@ class RecommendationEngine:
             drop_denied_outage(description),
             limit=3
         )
+        classification = refine_classification(classification, recommendations)
 
         return {
             "classification": classification,

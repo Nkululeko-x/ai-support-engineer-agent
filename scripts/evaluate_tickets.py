@@ -3,22 +3,27 @@
 Run from the project folder:
 
     .\\.venv\\Scripts\\python.exe -m scripts.evaluate_tickets
+
+Add "practice" to use the practice tickets, which the rules were tuned on.
 """
 
 import json
+import sys
 import tempfile
 from pathlib import Path
 
 from modules.knowledge_base import KnowledgeBase
 from modules.recommendations import RecommendationEngine
+from modules.utils import SEVERITY_ORDER
 
-TICKETS_PATH = (
-    Path(__file__).resolve().parent.parent
-    / "data" / "evaluation" / "fresh_tickets.json"
-)
+FOLDER = Path(__file__).resolve().parent.parent / "data" / "evaluation"
+TICKET_SETS = {
+    "test": FOLDER / "test_tickets.json",
+    "practice": FOLDER / "practice_tickets.json",
+}
 
 
-def load_tickets(path=TICKETS_PATH):
+def load_tickets(path=TICKET_SETS["test"]):
     return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
@@ -41,6 +46,15 @@ def evaluate(tickets, engine):
             "priority_correct": classification["priority"] == ticket["priority"],
             "first_correct": titles[:1] == [ticket["guide"]],
             "listed": ticket["guide"] in titles,
+            "critical": ticket["priority"] == "Critical",
+            "rated_too_low": (
+                SEVERITY_ORDER.index(classification["priority"])
+                < SEVERITY_ORDER.index(ticket["priority"])
+            ),
+            "rated_too_high": (
+                SEVERITY_ORDER.index(classification["priority"])
+                > SEVERITY_ORDER.index(ticket["priority"])
+            ),
         })
 
     return rows
@@ -73,6 +87,11 @@ def summarise(rows):
         "Correct priority for unrelated tickets": count(
             unrelated, "priority_correct"
         ),
+        "Critical tickets rated too low": count(
+            [row for row in rows if row["critical"]], "rated_too_low"
+        ),
+        "All tickets rated too low": count(rows, "rated_too_low"),
+        "All tickets rated too high": count(rows, "rated_too_high"),
     }
 
 
@@ -103,14 +122,14 @@ def print_report(rows):
                 print(f"  {problem}")
 
 
-def main():
+def main(name="test"):
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
         knowledge_base = KnowledgeBase(db_path=folder)
         # Without this the search is empty and every guide counts as missed.
         knowledge_base.load_documents()
         engine = RecommendationEngine(knowledge_base)
-        print_report(evaluate(load_tickets(), engine))
+        print_report(evaluate(load_tickets(TICKET_SETS[name]), engine))
 
 
 if __name__ == "__main__":
-    main()
+    main(*sys.argv[1:2])

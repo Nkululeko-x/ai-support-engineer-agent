@@ -2,6 +2,8 @@ ROUTER AND HARDWARE GUIDE
 =========================
 
 Issue: Weak Wi-Fi signal or poor wireless coverage
+Category: Hardware/Router
+Usual priority: Medium
 
 Symptoms:
 - Wi-Fi is slow or drops in some rooms but works near the router
@@ -39,6 +41,8 @@ Escalate to the hardware team if the signal is weak close to the router after a 
 ----------------------------------
 
 Issue: Router keeps restarting or freezing
+Category: Hardware/Router
+Usual priority: Medium
 
 Symptoms:
 - Router reboots by itself, lights go off and on
@@ -77,6 +81,8 @@ Escalate to the hardware team if a replacement router also restarts.
 ----------------------------------
 
 Issue: ONT loss of signal or red LOS light
+Category: Hardware/Router
+Usual priority: High
 
 Symptoms:
 - Red or flashing LOS light on the fibre box

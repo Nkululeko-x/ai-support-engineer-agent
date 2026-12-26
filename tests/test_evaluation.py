@@ -8,6 +8,7 @@ from modules.knowledge_base import KnowledgeBase, read_guides
 from modules.recommendations import ESCALATION_GUIDANCE, RecommendationEngine
 from modules.ticket_triage import CATEGORIES
 from scripts.evaluate_tickets import (
+    TICKET_SETS,
     evaluate,
     load_tickets,
     main,
@@ -20,7 +21,8 @@ from tests.fakes import FakeKnowledgeBase, FakeModel, match
 class TestTicketSet(unittest.TestCase):
 
     def setUp(self):
-        self.tickets = load_tickets()
+        self.sets = {name: load_tickets(path) for name, path in TICKET_SETS.items()}
+        self.tickets = [ticket for tickets in self.sets.values() for ticket in tickets]
 
     def test_labels_are_valid(self):
         guides = {section["title"] for section in read_guides()}
@@ -32,7 +34,9 @@ class TestTicketSet(unittest.TestCase):
                 self.assertIn(ticket["guide"], {*guides, None})
 
         # A new guide needs tickets too, or its accuracy is not measured.
-        self.assertEqual({ticket["guide"] for ticket in self.tickets} - {None}, guides)
+        for name, tickets in self.sets.items():
+            with self.subTest(ticket_set=name):
+                self.assertEqual({item["guide"] for item in tickets} - {None}, guides)
 
     def test_ids_and_descriptions_are_unique(self):
         for key in ("id", "description"):
@@ -77,6 +81,9 @@ class TestScoring(unittest.TestCase):
             "Correct priority for faults and requests": (1, 3),
             "Correct category for unrelated tickets": (0, 1),
             "Correct priority for unrelated tickets": (0, 1),
+            "Critical tickets rated too low": (1, 1),
+            "All tickets rated too low": (2, 4),
+            "All tickets rated too high": (1, 4),
         })
 
     def test_report_names_each_wrong_answer(self):

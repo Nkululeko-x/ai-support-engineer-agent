@@ -1,0 +1,302 @@
+[
+  {
+    "id": "P01",
+    "description": "How much does it cost to move up to the 200 Mbps package?",
+    "category": "Provisioning",
+    "priority": "Low"
+  },
+  {
+    "id": "P02",
+    "description": "Can I pay my invoice at a supermarket?",
+    "category": "Billing",
+    "priority": "Low"
+  },
+  {
+    "id": "P03",
+    "description": "Please email me a copy of my February invoice.",
+    "category": "Billing",
+    "priority": "Low"
+  },
+  {
+    "id": "P04",
+    "description": "How do I change the name of my wifi network?",
+    "category": "Hardware/Router",
+    "priority": "Low"
+  },
+  {
+    "id": "P05",
+    "description": "Which router do you recommend for a double-storey house?",
+    "category": "Hardware/Router",
+    "priority": "Low"
+  },
+  {
+    "id": "P06",
+    "description": "Where in the app can I see how much data I have used?",
+    "category": "App/Portal",
+    "priority": "Low"
+  },
+  {
+    "id": "P07",
+    "description": "I want to cancel my contract at the end of the month.",
+    "category": "Other",
+    "priority": "Low"
+  },
+  {
+    "id": "P08",
+    "description": "Is there maintenance planned for Rondebosch tonight?",
+    "category": "Connectivity",
+    "priority": "Low"
+  },
+  {
+    "id": "P09",
+    "description": "The technician you sent was brilliant and everything is working perfectly now. Thanks!",
+    "category": "Other",
+    "priority": "Low"
+  },
+  {
+    "id": "P10",
+    "description": "My internet was off this morning but it came back on its own and is fine now.",
+    "category": "Connectivity",
+    "priority": "Low"
+  },
+  {
+    "id": "P11",
+    "description": "My neighbours all have internet but I've had nothing since last night.",
+    "category": "Connectivity",
+    "priority": "High"
+  },
+  {
+    "id": "P12",
+    "description": "Only my house is affected, next door is fine. Router says no internet.",
+    "category": "Connectivity",
+    "priority": "High"
+  },
+  {
+    "id": "P13",
+    "description": "We run a guest house and no guest can get online, the whole place is offline.",
+    "category": "Connectivity",
+    "priority": "High"
+  },
+  {
+    "id": "P14",
+    "description": "Our clinic has lost its connection and we can't open patient files.",
+    "category": "Connectivity",
+    "priority": "High"
+  },
+  {
+    "id": "P15",
+    "description": "Card machines at our shop stopped because the fibre is dead.",
+    "category": "Connectivity",
+    "priority": "High"
+  },
+  {
+    "id": "P16",
+    "description": "Everybody in our complex lost internet at about 6 pm.",
+    "category": "Connectivity",
+    "priority": "Critical"
+  },
+  {
+    "id": "P17",
+    "description": "Calls are flooding in from Soweto, looks like 400 homes have no service.",
+    "category": "Connectivity",
+    "priority": "Critical"
+  },
+  {
+    "id": "P18",
+    "description": "Several customers in Bellville say their internet has been very slow since the upgrade.",
+    "category": "Connectivity",
+    "priority": "High"
+  },
+  {
+    "id": "P19",
+    "description": "All our users get an error page when they open the portal.",
+    "category": "App/Portal",
+    "priority": "Critical"
+  },
+  {
+    "id": "P20",
+    "description": "Customers across the country can't log in to the app this morning.",
+    "category": "App/Portal",
+    "priority": "Critical"
+  },
+  {
+    "id": "P21",
+    "description": "The payment gateway is rejecting every card for all customers.",
+    "category": "Billing",
+    "priority": "Critical"
+  },
+  {
+    "id": "P22",
+    "description": "Core router in Pinetown is unreachable and the whole region has dropped.",
+    "category": "Connectivity",
+    "priority": "Critical"
+  },
+  {
+    "id": "P23",
+    "description": "MySQL on the billing server refuses connections.",
+    "category": "App/Portal",
+    "priority": "High"
+  },
+  {
+    "id": "P24",
+    "description": "The backup job failed because the disk is full.",
+    "category": "App/Portal",
+    "priority": "High"
+  },
+  {
+    "id": "P25",
+    "description": "nginx keeps restarting on web-03.",
+    "category": "App/Portal",
+    "priority": "High"
+  },
+  {
+    "id": "P26",
+    "description": "You promised me R300 back in November and I'm still waiting.",
+    "category": "Billing",
+    "priority": "Medium"
+  },
+  {
+    "id": "P27",
+    "description": "My account is suspended although I paid on the 25th, here is the proof of payment.",
+    "category": "Billing",
+    "priority": "Medium"
+  },
+  {
+    "id": "P28",
+    "description": "Why did my bill go up by R150?",
+    "category": "Billing",
+    "priority": "Medium"
+  },
+  {
+    "id": "P29",
+    "description": "I downgraded in May but you still bill me for the big package.",
+    "category": "Billing",
+    "priority": "Medium"
+  },
+  {
+    "id": "P30",
+    "description": "Your debit order went off twice.",
+    "category": "Billing",
+    "priority": "Medium"
+  },
+  {
+    "id": "P31",
+    "description": "I want a credit for the three days in March when my line was off.",
+    "category": "Billing",
+    "priority": "Medium"
+  },
+  {
+    "id": "P32",
+    "description": "New house, line installed last week, light is green but it says the service is inactive.",
+    "category": "Provisioning",
+    "priority": "Medium"
+  },
+  {
+    "id": "P33",
+    "description": "Ordered fibre on the 3rd and nobody has contacted me about activation.",
+    "category": "Provisioning",
+    "priority": "Medium"
+  },
+  {
+    "id": "P34",
+    "description": "I upgraded yesterday and my speed is still the old one.",
+    "category": "Provisioning",
+    "priority": "Medium"
+  },
+  {
+    "id": "P35",
+    "description": "Zoom freezes and people say my voice breaks up.",
+    "category": "Connectivity",
+    "priority": "Medium"
+  },
+  {
+    "id": "P36",
+    "description": "Internet comes and goes all day long.",
+    "category": "Connectivity",
+    "priority": "Medium"
+  },
+  {
+    "id": "P37",
+    "description": "Some sites open and others say server not found.",
+    "category": "Connectivity",
+    "priority": "Medium"
+  },
+  {
+    "id": "P38",
+    "description": "I can't reach the company network through the VPN client since the update.",
+    "category": "Connectivity",
+    "priority": "Medium"
+  },
+  {
+    "id": "P39",
+    "description": "It takes ten minutes to download an email attachment.",
+    "category": "Connectivity",
+    "priority": "Medium"
+  },
+  {
+    "id": "P40",
+    "description": "Wifi signal is terrible in my garage office.",
+    "category": "Hardware/Router",
+    "priority": "Medium"
+  },
+  {
+    "id": "P41",
+    "description": "The router gets very hot and then switches off.",
+    "category": "Hardware/Router",
+    "priority": "Medium"
+  },
+  {
+    "id": "P42",
+    "description": "One of the LAN ports on my router is broken.",
+    "category": "Hardware/Router",
+    "priority": "Medium"
+  },
+  {
+    "id": "P43",
+    "description": "Red LOS light since the storm, no internet.",
+    "category": "Hardware/Router",
+    "priority": "High"
+  },
+  {
+    "id": "P44",
+    "description": "Fibre box is completely dead, no lights at all.",
+    "category": "Hardware/Router",
+    "priority": "High"
+  },
+  {
+    "id": "P45",
+    "description": "The app says 'something went wrong' when I try to top up.",
+    "category": "App/Portal",
+    "priority": "Medium"
+  },
+  {
+    "id": "P46",
+    "description": "I never got the one-time pin to finish signing up.",
+    "category": "App/Portal",
+    "priority": "Medium"
+  },
+  {
+    "id": "P47",
+    "description": "I'm locked out of my profile after too many tries.",
+    "category": "App/Portal",
+    "priority": "Medium"
+  },
+  {
+    "id": "P48",
+    "description": "Chrome says my connection to your payment page is not private.",
+    "category": "App/Portal",
+    "priority": "Medium"
+  },
+  {
+    "id": "P49",
+    "description": "The self-service website is painfully slow today.",
+    "category": "App/Portal",
+    "priority": "Medium"
+  },
+  {
+    "id": "P50",
+    "description": "My order for a new router hasn't been delivered.",
+    "category": "Provisioning",
+    "priority": "Medium"
+  }
+]

@@ -2,6 +2,8 @@ PROVISIONING TROUBLESHOOTING GUIDE
 ==================================
 
 Issue: New service not activated
+Category: Provisioning
+Usual priority: Medium
 
 Symptoms:
 - Installation is complete but the service does not work yet
@@ -34,6 +36,8 @@ Escalate to Provisioning if the activation order fails twice or the ONT does not
 ----------------------------------
 
 Issue: Package upgrade or change not applied
+Category: Provisioning
+Usual priority: Medium
 
 Symptoms:
 - Customer upgraded but still gets the old speed
