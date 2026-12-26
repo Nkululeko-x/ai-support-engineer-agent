@@ -20,7 +20,7 @@ This is a portfolio prototype. All tickets, logs and guides in this repository a
 You need Python 3.13, the version this project was built and tested with. The commands are for Windows PowerShell.
 
 ```powershell
-git clone <repository-url>
+git clone https://github.com/Nkululeko-x/ai-support-engineer-agent.git
 cd ai-support-engineer-agent
 py -3.13 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
