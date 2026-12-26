@@ -10,7 +10,7 @@ in data/evaluation and the README use the same definitions.
 
 import re
 
-from modules.utils import SIGN_IN, drop_denied_outage, highest_severity
+from modules.utils import DENIED_OUTAGE, SIGN_IN, drop_denied_outage, highest_severity
 
 PRIORITY_MEANINGS = {
     "Critical": (
@@ -333,12 +333,16 @@ def combine_with_examples(classification, suggestion):
         return classification
 
     category, priority = suggestion
-    description = drop_denied_outage(str(classification["description"]).lower())
+    original = str(classification["description"]).lower()
+    description = drop_denied_outage(original)
     ruled = classification["priority"]
 
     unrelated = category == "Other" and priority != "Critical"
 
-    if unrelated or not reports_a_fault(description):
+    # "There are no outages affecting all customers" resembles the outage examples.
+    denied = DENIED_OUTAGE.search(original.replace("\u2019", "'"))
+
+    if unrelated or denied or not reports_a_fault(description):
         priority = ruled
 
     return {

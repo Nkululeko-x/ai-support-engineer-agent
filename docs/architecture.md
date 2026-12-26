@@ -10,7 +10,8 @@ The dashboard pages collect input and show results. All analysis happens in `mod
 | `app_pages/` | One file for each page |
 | `modules/dashboard.py` | Display helpers shared by the pages. It contains the session history and is the only module that uses Streamlit |
 | `modules/validation.py` | Checks ticket text and decodes uploaded log files |
-| `modules/ticket_triage.py` | Category and priority from keyword rules |
+| `modules/ticket_triage.py` | Category and priority from keyword rules, combined with the result of the examples. It holds the priority definitions |
+| `modules/ticket_examples.py` | Learns category and priority from `data/ticket_examples.json` |
 | `modules/knowledge_base.py` | Splits guides into sections, stores embeddings and searches them |
 | `modules/recommendations.py` | Runs classification, search, escalation guidance and the draft reply |
 | `modules/response_generator.py` | Drafts a response from the ticket, its category and priority, and the best guide |
@@ -26,7 +27,7 @@ The dashboard pages collect input and show results. All analysis happens in `mod
 ## Data flow
 
 1. **Guides.** Each file in `data/knowledge_base` holds several issues. On the first search in a run, the app compares the files with the index and embeds only sections that are new or changed. The index in `data/chroma_db` can be deleted at any time, because the app rebuilds it.
-2. **Tickets.** Rules choose the category with the most keyword matches and the highest matching priority. The description is embedded and compared with the guide sections.
+2. **Tickets.** Rules choose the category with the most keyword matches and the highest matching priority. On the first ticket in a run, the app embeds the labelled examples and trains two small classifiers on them, which takes a few seconds. Their category is used, and the higher of the two priorities. The description is embedded and compared with the guide sections.
 3. **Logs.** Each line is split into timestamp, level and message. Values that change between repeats, such as IP addresses and numbers, are replaced so that repeats of one failure are counted together.
 4. **Combined report.** Topics that appear in both the ticket and a warning, error or critical event become possible connections. Overall severity is the higher of ticket priority and log severity.
 
@@ -45,7 +46,9 @@ The dashboard pages collect input and show results. All analysis happens in `mod
 - **Never claim that a fault is resolved.** Drafts call causes possible and say that the cause is not confirmed. A test checks every guide at every priority for words such as "fixed" and "restored".
 - **Search long tickets in parts.** The model reads only the start of a long text. Tickets over 120 words are searched in overlapping parts, and each guide keeps its best score.
 - **Ignore filler words in search.** Tickets and guide titles often start with "Customer has". Left in, those words made "Customer has intermittent internet connection" match the "no internet" guide.
-- **Keep a ticket set that is never tuned on.** The tickets in `data/evaluation` were labelled before the app was run on them. Changing the rules to suit them would make the score meaningless.
+- **Sort by examples, not by more keywords.** Keyword rules tuned on 100 tickets sorted all but a few of those correctly, but rated all 8 critical tickets of the next set too low. A classifier trained on the same model's embeddings handles new wording much better, and new wording is added as an example and not as a pattern.
+- **Prefer a priority that is too high.** The higher priority of the rules and the examples is used. The cost is some false alarms, such as one customer without service rated Critical.
+- **Keep a ticket set that the app never learns from.** The tickets in `data/evaluation/tickets_3.json` were labelled before the app was run on them. Adding them to the examples, or changing anything to suit them, would make the score meaningless, so a further change needs a fourth set.
 - **Use templates instead of a generative model.** The app runs offline after setup, costs nothing per ticket and gives the same result each time. The trade-off is less natural wording.
 
 ## Relevance threshold

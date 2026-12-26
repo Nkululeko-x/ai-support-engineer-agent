@@ -30,7 +30,7 @@ Reports download as JSON. Log entries and history also download as CSV.
 
 ```mermaid
 flowchart LR
-    T[Ticket] --> C[Classify by rules]
+    T[Ticket] --> C[Classify by rules and examples]
     T --> S[Semantic search]
     G[Text guides] --> E[Embeddings in ChromaDB] --> S
     L[Log file] --> P[Parse levels and group events]
@@ -49,20 +49,29 @@ flowchart LR
 
 ChromaDB returns distances, and the app shows `1 - distance` as a similarity score. The score ranks the guides. It is not a confidence percentage. A result needs a score of at least 0.35, and at least 60% of the best result's score. To use another threshold, set the `KB_MIN_SIMILARITY` environment variable before you start the app.
 
-**Everything else uses rules.** Ticket classification, log severity, suggested fixes and links between tickets and logs come from keywords and patterns. Responses are templates filled with the customer steps of the best guide and the causes it marks as safe to share. Rules are easy to test and explain, and they can't invent a troubleshooting step. No text is sent to an online AI service.
+**Ticket sorting uses the same model with labelled examples.** The app compares a ticket with the 334 examples in [data/ticket_examples.json](data/ticket_examples.json), and a small classifier picks the category and priority that similar examples have. Keyword rules run as well, and the higher of the two priorities is used, because missing a serious fault costs more than checking a small one. A question, or a fault that the customer says is over, is not raised by the examples. To teach the app new wording, add examples to that file and restart the app.
+
+| Priority | Meaning |
+| --- | --- |
+| Critical | Many customers have lost a service, or a system that everyone needs, such as sign-in, has stopped |
+| High | One customer, a home or a business, has no service at all, many customers have a poor service, or an internal system has stopped |
+| Medium | Something works badly or not as it should, or there is a problem with a payment, an account, an order or equipment |
+| Low | A question, a request or a comment. Nothing is broken |
+
+**Everything else uses rules.** Log severity, suggested fixes and links between tickets and logs come from keywords and patterns. Responses are templates filled with the customer steps of the best guide and the causes it marks as safe to share. Rules are easy to test and explain, and they can't invent a troubleshooting step. No text is sent to an online AI service.
 
 ### Accuracy
 
-The first check uses 50 made-up tickets that were written and labelled before the app was run on them. The app has not been tuned on them, so this is the fairer of the two checks:
+The first check uses 60 made-up tickets that were written and labelled before the app was run on them, and that are not among its examples:
 
-| Measure on [50 fresh tickets](data/evaluation/README.md) | Result |
-| --- | --- |
-| Search: the correct guide is the first result | 37 of 42 (88%) |
-| Search: nothing is returned for an unrelated ticket | 8 of 8 |
-| Rules: correct category for a fault or request | 13 of 42 (31%) |
-| Rules: correct priority for a fault or request | 4 of 42 (10%) |
+| Measure on the [third ticket set](data/evaluation/README.md) | Before the sorting fix | Now |
+| --- | --- | --- |
+| Correct category for a fault or request | 18 of 50 (36%) | 43 of 50 (86%) |
+| Correct priority for a fault or request | 5 of 50 (10%) | 42 of 50 (84%) |
+| Critical tickets rated Critical | 0 of 10 | 9 of 10 |
+| Search: the correct guide is the first result | 31 of 50 (62%) | 31 of 50 (62%) |
 
-The search did well on this wording. The keyword rules did not: they miss most everyday phrases, and they rated two of three critical tickets as Low. Treat the category and priority as a first guess, and check them. The set is small, and an AI model that had seen the guides wrote it. The [notes on the ticket set](data/evaluation/README.md) explain the labels and their limits.
+**Check the category and priority before you act on them.** One critical ticket, about a truck that cut a trunk fibre, was rated Low. Another 7 of the 60 tickets were rated too high. The search found the correct guide for 88% of the first ticket set but for only 62% of this one, which uses more informal wording. Often it returned no guide. The sets are small, and an AI model that had seen the guides and examples wrote them. No person has checked the labels. The [notes on the ticket sets](data/evaluation/README.md) explain them.
 
 The second check is the 37 queries in `tests/test_search_relevance.py`. The correct guide comes first for 24 of 27 support queries (89%), and all 10 unrelated queries return nothing. The [threshold was chosen](docs/architecture.md#relevance-threshold) using these queries, so this check catches a search that gets worse, but does not measure accuracy.
 
@@ -112,7 +121,7 @@ To try it, open **Combined analysis**, enter "Customer reports intermittent inte
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-The 218 tests cover the analysis modules, the accuracy check, the security checks and every dashboard page. They include empty tickets and logs, unknown severity labels, malformed entries, very long tickets, invalid uploads, unrelated searches and missing guides. The search quality tests are skipped if the language model has not been downloaded yet.
+The 231 tests cover the analysis modules, ticket sorting, the accuracy check, the security checks and every dashboard page. They include empty tickets and logs, unknown severity labels, malformed entries, very long tickets, invalid uploads, unrelated searches and missing guides. The search quality tests are skipped if the language model has not been downloaded yet.
 
 ## Screenshots
 
@@ -130,7 +139,7 @@ The 218 tests cover the analysis modules, the accuracy check, the security check
 
 ## Known limitations
 
-- Classification depends on English keywords and [misses most everyday wording](#accuracy). It understands a few ways to deny an outage or say that it is resolved, such as "there is no outage", but not every wording.
+- Category and priority are [wrong for about one ticket in six](#accuracy) and work in English only. A serious fault described in an unusual way can be rated Low. The rules understand a few ways to deny an outage or say that it is resolved, such as "there is no outage", but not every wording.
 - Links between a ticket and a log are based on shared topics. They are possible relationships, not proof of the root cause, and timestamps are not compared.
 - A log entry without a level gets one from its wording, which can be wrong. The dashboard marks these entries as "inferred", and warns you when it finds no problems but some entries have no recognisable level.
 - Passwords, tokens, private keys and email addresses in common formats are hidden in results and reports. Unusual formats can be missed, and names and phone numbers are not hidden, so use synthetic data only and check a report before you share it.
@@ -141,7 +150,8 @@ The 218 tests cover the analysis modules, the accuracy check, the security check
 
 ## Future improvements
 
-- Improve category and priority on everyday wording, using new examples and not the fresh ticket set.
+- Improve the search on informal wording.
+- Sort tickets better with examples from real, anonymised tickets, and have a person check the labels.
 - Compare timestamps when linking tickets and logs.
 - Collect feedback on search results, and use it to recalibrate the threshold with real queries.
 - Save history in a database.

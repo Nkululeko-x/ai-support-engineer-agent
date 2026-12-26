@@ -1,14 +1,20 @@
-# Fresh ticket set
+# Labelled ticket sets
 
-`fresh_tickets.json` holds 50 made-up support tickets that measure how well the app works on wording it was not tuned on.
+These made-up tickets measure how well the app works on wording it has not seen. Each set was written and labelled before the app was run on it, and Git shows the order.
 
-The tickets and their labels were written before the app was run on them, and without reading the keyword rules or the search test queries. The author, Claude (an AI model), had seen the guides, the category names and the project README, which quotes three of those queries. Don't change the rules, guides or search threshold to raise the score on this set: once the app is tuned on it, the score no longer shows how the app handles new tickets. If a rule needs work, write new examples for it.
+| File | Tickets | Use |
+| --- | --- | --- |
+| `tickets_1.json` | 50 | Seen. Used to build the sorting fix, and now among the app's examples |
+| `tickets_2.json` | 60 | Seen. It showed that the first version of the fix did not work on new wording, and is now among the examples |
+| `tickets_3.json` | 60 | **The current test.** Not among the examples |
 
-Claude wrote both the tickets and the labels, and no person has checked the labels independently. Real tickets would be messier. The 8 unrelated tickets are also easy, because none of them is about a telecoms problem.
+Don't add the third set to `data/ticket_examples.json`, and don't change the rules, guides, examples or search threshold to raise its score. Once the app has learned from a set, the score no longer shows how it handles new tickets. To measure a further change, write a fourth set first.
+
+Claude, an AI model, wrote the tickets and the labels, and no person has checked them. For the third set, Claude had seen the guides, the rules and the examples, so some wording may be closer to them than real tickets would be. Real tickets are also longer and messier.
 
 ## How the labels were chosen
 
-**Guide:** the one guide an engineer should open first. There are 42 tickets with a guide, covering all 25 guides, and 8 unrelated tickets for which the search should return nothing.
+**Guide:** the one guide an engineer should open first, or none when no guide fits. Every set covers all 25 guides. "Unrelated" below means a ticket that no guide fits. In the second and third sets, some of these are still about telecoms, such as a question about the debit date.
 
 **Category:** the team that should own the ticket.
 
@@ -21,38 +27,35 @@ Claude wrote both the tickets and the labels, and no person has checked the labe
 | Hardware/Router | The router, the fibre box and Wi-Fi coverage |
 | Other | None of the above |
 
-**Priority:**
-
-| Priority | Used for |
-| --- | --- |
-| Critical | Many people are affected at once |
-| High | One customer has no service at all, or an internal system has stopped |
-| Medium | Something works badly, or a problem with money or account access |
-| Low | A question or request with no fault |
+**Priority:** the definitions in the [main README](../../README.md#where-the-ai-is-and-where-it-is-not), which are the same as `PRIORITY_MEANINGS` in `modules/ticket_triage.py`.
 
 ## Results
 
-First measured on 26 December 2026, straight after the tickets were written:
+Measured on 26 December 2026. "Published before" is the keyword-only version, without the sorting fix.
 
-| Measure | Result |
-| --- | --- |
-| Correct guide is the first search result | 37 of 42 (88%) |
-| Nothing found for unrelated tickets | 8 of 8 |
-| Correct category for faults and requests | 13 of 42 (31%) |
-| Correct priority for faults and requests | 4 of 42 (10%) |
-| Correct category and priority for unrelated tickets | 8 of 8 |
+| Measure | First set, published before | Second set, published before | Second set, first version of the fix | Third set, published before | Third set, now |
+| --- | --- | --- | --- | --- | --- |
+| Correct guide first | 37 of 42 | 23 of 49 | 23 of 49 | 31 of 50 | 31 of 50 |
+| Correct category, faults and requests | 13 of 42 | 11 of 49 | 30 of 49 | 18 of 50 | 43 of 50 |
+| Correct priority, faults and requests | 4 of 42 | 3 of 49 | 25 of 49 | 5 of 50 | 42 of 50 |
+| Critical tickets rated Critical | 1 of 3 | 0 of 8 | 0 of 8 | 0 of 10 | 9 of 10 |
 
-- **Search works on new wording.** It found nothing for the five tickets it missed, and never showed a wrong guide first.
-- **Category and priority do not.** The keyword rules know few of the everyday phrases in these tickets, so 23 tickets got the category "Other" and 38 were rated too low.
-- **Two of the three critical tickets were rated Low.** They are T15, where 2,300 subscribers were down, and T36, where nobody in a company could sign in.
-- **The priority score depends on the definitions above.** They are stricter than the app, which rates a fault as Low unless a keyword raises it.
-- **Some tickets resemble older test queries or guide wording.** They are T05, T06, T24, T29 and T30, and this was not intended. Without them, the search score is 32 of 37 (86%).
-- **Two category labels are debatable.** T24 and T25 describe a red light on the fibre box, which could also count as a line fault. The labels were not changed after the results were seen.
+On the third set, 2 of the 60 tickets are rated too low and 7 too high. Of the 10 unrelated tickets, 8 get no guide, 8 the correct category and 9 the correct priority.
 
-Run it again with:
+- **The first version of the fix was not good enough.** It added keyword patterns that suited the first 100 tickets. On the second set it rated every critical ticket too low, so it was replaced by the labelled examples.
+- **The app changed slightly after the first run on the third set.** That run gave 45 of 50 for the category and the same priority results. Eleven examples and one rule were then added, because the sample ticket in the README was rated High instead of Medium and "There are no outages affecting all customers" was rated Critical. They were not chosen to suit the third set, and the category score fell to 43.
+- **The missed critical ticket is V03.** A truck cut a trunk fibre, and two towns "have both gone quiet". The app rated it Low.
+- **The search is weaker than the first set suggested.** It found 88% there, but 47% and 62% on the later sets, which use more informal wording and fewer words from the guides. The search was not changed.
+- **Some labels are debatable.** For example, a red light on the fibre box is labelled Hardware/Router in all sets, but it could also count as a line fault.
+
+Run it again with the first command. The second one uses an older set, whose sorting scores are now too good because the app has learned from it:
 
 ```powershell
 .\.venv\Scripts\python.exe -m scripts.evaluate_tickets
+```
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.evaluate_tickets first
 ```
 
 The first run needs an internet connection if the language model has not been downloaded yet.

@@ -70,12 +70,16 @@ class TestCombining(unittest.TestCase):
             "Will there be maintenance this weekend?",
             "The outage has been resolved, thank you",
             "My internet was off this morning but it is fine now",
+            "There are no outages affecting all customers",
         ):
             with self.subTest(description=description):
-                self.assertFalse(reports_a_fault(description.lower()))
                 self.assertEqual(
                     combine(description, ("Connectivity", "High"))[1], "Low"
                 )
+
+    def test_a_current_fault_is_recognised(self):
+        self.assertTrue(reports_a_fault("the outage is resolved but my line is dead"))
+        self.assertFalse(reports_a_fault("the outage has been resolved, thank you"))
 
     def test_request_is_not_mixed_with_a_fault(self):
         self.assertTrue(is_only_a_request("hi, how do i pay my bill? thanks!"))

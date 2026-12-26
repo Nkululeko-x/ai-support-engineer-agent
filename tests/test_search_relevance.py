@@ -128,6 +128,10 @@ class TestSearchRelevance(unittest.TestCase):
              "Connectivity", "Critical"),
             ("Multiple customers are reporting intermittent internet connectivity",
              "Connectivity", "High"),
+            ("Customer reports intermittent internet connection and frequent "
+             "disconnections.", "Connectivity", "Medium"),
+            ("There are no outages affecting all customers", "Connectivity", "Low"),
+            ("My phone won't charge", "Other", "Low"),
             ("My internet is down", "Connectivity", "High"),
             ("The app shows an error when I open my profile", "App/Portal", "Medium"),
             ("You took the money off my card two times", "Billing", "Medium"),

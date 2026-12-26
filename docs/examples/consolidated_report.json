@@ -8,7 +8,7 @@
     "description": "Customer reports intermittent internet connection and frequent disconnections.",
     "category": "Connectivity",
     "priority": "Medium",
-    "classification_method": "Rule-based"
+    "classification_method": "Rules and examples"
   },
   "log_analysis": {
     "report_id": "LOG-20261226172225-2874",
